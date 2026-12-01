@@ -28,7 +28,7 @@
                         </div>
                         @if (active)
                         {
-                            <form asp-controller="ResourceNeedHandler" asp-action="RemoveUpdate" method="post">
+                            <form asp-controller="NeedUpdate" asp-action="RemoveUpdate" method="post">
                                 <input type="hidden" name="needId" value="@Model.Id" />
                                 @if (embed)
                                 {
@@ -46,7 +46,7 @@
 
                 @if (active)
                 {
-                    <form asp-controller="ResourceNeedHandler" asp-action="PublishUpdate" method="post">
+                    <form asp-controller="NeedUpdate" asp-action="PublishUpdate" method="post">
                         <input type="hidden" name="needId" value="@Model.Id" />
                         @if (embed)
                         {

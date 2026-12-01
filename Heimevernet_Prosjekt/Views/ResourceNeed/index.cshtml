@@ -30,7 +30,7 @@
         @* «Angre» after Publiser or Fjern in "Info til innbyggere": puts back what was there before (help with AI) *@
         @if (undoText != null)
         {
-            <form asp-controller="ResourceNeedHandler" asp-action="UndoUpdate" method="post" class="ms-auto">
+            <form asp-controller="NeedUpdate" asp-action="UndoUpdate" method="post" class="ms-auto">
                 <input type="hidden" name="needId" value="@Model.Id" />
                 <input type="hidden" name="restoreText" value="@undoText" />
                 @if (embed)
@@ -71,7 +71,7 @@
         }
 
         @* One form for all lines, so the operator chooses on several lines and sends once *@
-        <form asp-controller="ResourceNeedHandler" asp-action="SendRequests" method="post" id="requestForm">
+        <form asp-controller="NeedRequest" asp-action="SendRequests" method="post" id="requestForm">
             <input type="hidden" name="needId" value="@Model.Id" />
             @if (embed)
             {

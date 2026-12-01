@@ -67,7 +67,7 @@
                     {
                         <span class="small text-body-secondary">ingen telefon</span>
                     }
-                    <form asp-controller="ResourceNeedHandler" asp-action="ExtendDeadline" method="post">
+                    <form asp-controller="NeedRequest" asp-action="ExtendDeadline" method="post">
                         <input type="hidden" name="needId" value="@Model.Id" />
                         @if (embed)
                         {
@@ -124,7 +124,7 @@
                 <div class="np-next-call">
                     <b>@x.Req.ResourceName</b>
                     <span class="text-body-secondary">· @x.Line.Type · @x.Req.OwnerName @(x.Req.Delivery == DeliveryMethod.Hentes ? "· må hentes" : "leverer")</span>
-                    <form asp-controller="ResourceNeedHandler" asp-action="MarkDelivered" method="post">
+                    <form asp-controller="NeedRequest" asp-action="MarkDelivered" method="post">
                         <input type="hidden" name="needId" value="@Model.Id" />
                         @if (embed)
                         {

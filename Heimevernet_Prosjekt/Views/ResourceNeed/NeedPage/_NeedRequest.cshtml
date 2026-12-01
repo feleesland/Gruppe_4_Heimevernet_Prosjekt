@@ -26,7 +26,7 @@
             @if (r.ConfirmedByPhone && (r.Status == RequestStatus.Godtatt || r.Status == RequestStatus.Avslatt) && active && r.DeliveredAt == null)
             {
                 <button type="submit" class="btn btn-sm btn-outline-secondary py-0"
-                        formaction="@Url.Action("UndoAnswer", "ResourceNeedHandler")"
+                        formaction="@Url.Action("UndoAnswer", "NeedRequest")"
                         name="undo" value="@r.Id"
                         data-confirm="Angre svaret som ble registrert på telefon? Forespørselen venter på svar igjen.">
                     ↩︎ Angre
@@ -48,7 +48,7 @@
     @if (r.Status == RequestStatus.Godtatt && r.DeliveredAt == null && r.ReturnedAt == null && active)
     {
         <button type="submit" class="btn btn-sm btn-success np-noprint"
-                formaction="@Url.Action("MarkDelivered", "ResourceNeedHandler")"
+                formaction="@Url.Action("MarkDelivered", "NeedRequest")"
                 name="delivered" value="@r.Id"
                 aria-label="Marker @r.ResourceName som levert">
             <i class="ti ti-package" aria-hidden="true"></i> Levert
@@ -69,19 +69,19 @@
                 {
                     <h6 class="dropdown-header">Eieren svarte på telefon:</h6>
                     <button type="submit" class="dropdown-item"
-                            formaction="@Url.Action("ConfirmByPhone", "ResourceNeedHandler")"
+                            formaction="@Url.Action("ConfirmByPhone", "NeedRequest")"
                             name="phoneAnswer" value="@r.Id:leverer"
                             data-confirm="Registrere at eieren av @r.ResourceName sa ja på telefon og leverer selv?">
                         ✓ Ja – eieren leverer selv
                     </button>
                     <button type="submit" class="dropdown-item"
-                            formaction="@Url.Action("ConfirmByPhone", "ResourceNeedHandler")"
+                            formaction="@Url.Action("ConfirmByPhone", "NeedRequest")"
                             name="phoneAnswer" value="@r.Id:hentes"
                             data-confirm="Registrere at eieren av @r.ResourceName sa ja på telefon, og at vi må hente den?">
                         ✓ Ja – vi må hente den
                     </button>
                     <button type="submit" class="dropdown-item"
-                            formaction="@Url.Action("ConfirmByPhone", "ResourceNeedHandler")"
+                            formaction="@Url.Action("ConfirmByPhone", "NeedRequest")"
                             name="phoneAnswer" value="@r.Id:nei"
                             data-confirm="Registrere at eieren av @r.ResourceName sa nei på telefon?">
                         ✗ Nei – eieren kan ikke
@@ -90,19 +90,19 @@
                     <div class="dropdown-divider"></div>
                     <h6 class="dropdown-header">Gi mer tid:</h6>
                     <button type="submit" class="dropdown-item"
-                            formaction="@Url.Action("ExtendDeadline", "ResourceNeedHandler")"
+                            formaction="@Url.Action("ExtendDeadline", "NeedRequest")"
                             name="extend" value="@r.Id:30">
                         +30 min
                     </button>
                     <button type="submit" class="dropdown-item"
-                            formaction="@Url.Action("ExtendDeadline", "ResourceNeedHandler")"
+                            formaction="@Url.Action("ExtendDeadline", "NeedRequest")"
                             name="extend" value="@r.Id:60">
                         +1 time
                     </button>
 
                     <div class="dropdown-divider"></div>
                     <button type="submit" class="dropdown-item text-danger"
-                            formaction="@Url.Action("CancelRequest", "ResourceNeedHandler")"
+                            formaction="@Url.Action("CancelRequest", "NeedRequest")"
                             name="cancel" value="@r.Id"
                             data-confirm="Trekke tilbake forespørselen til @r.ResourceName? Eieren kan ikke svare på den lenger.">
                         Trekk tilbake forespørselen
@@ -114,13 +114,13 @@
                     @if (r.DeliveredAt == null && active)
                     {
                         <button type="submit" class="dropdown-item"
-                                formaction="@Url.Action("MarkDelivered", "ResourceNeedHandler")"
+                                formaction="@Url.Action("MarkDelivered", "NeedRequest")"
                                 name="delivered" value="@r.Id">
                             📦 Marker som levert
                         </button>
                     }
                     <button type="submit" class="dropdown-item"
-                            formaction="@Url.Action("MarkReturned", "ResourceNeedHandler")"
+                            formaction="@Url.Action("MarkReturned", "NeedRequest")"
                             name="returned" value="@r.Id"
                             data-confirm="Er @r.ResourceName levert tilbake til eieren? Den blir ledig igjen.">
                         ↩︎ Marker som levert tilbake
@@ -129,7 +129,7 @@
                     {
                         <div class="dropdown-divider"></div>
                         <button type="submit" class="dropdown-item text-danger"
-                                formaction="@Url.Action("CancelRequest", "ResourceNeedHandler")"
+                                formaction="@Url.Action("CancelRequest", "NeedRequest")"
                                 name="cancel" value="@r.Id"
                                 data-confirm="Avbryte bekreftelsen? @r.ResourceName blir ledig igjen, og behovet blir ikke dekket av den.">
                             Avbryt bekreftelsen

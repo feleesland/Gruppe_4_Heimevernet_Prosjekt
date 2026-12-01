@@ -1,0 +1,87 @@
+﻿/* Kartsiden på mobil – lastes sist, så den vinner over de andre map-filene */
+
+/* ===== 10. Mobil (under 768 px) – skal ligge sist ===== */
+/* Sidepanelet blir et ark nederst, som i Google Maps. Tre høyder:
+   Liten (.is-small), Halv (ingen klasse) og Full (.is-full).
+   Docs: CSS dvh-enheter (MDN) – https://developer.mozilla.org/docs/Web/CSS/length#dynamic_viewport_units */
+
+@media (max-width: 767.98px) {
+    .side-panel {
+        top: auto !important;
+        left: 0;
+        right: 0;
+        width: 100% !important;
+        height: 50dvh;
+        border-right: 0;
+        border-radius: 16px 16px 0 0;
+        box-shadow: 0 -4px 16px rgba(0,0,0,.3);
+        transition: height .2s;
+    }
+
+        .side-panel.is-full {
+            height: calc(100dvh - var(--map-top, 76px));
+            border-radius: 0;
+        }
+
+        .side-panel.is-small {
+            height: var(--sheet-small, 35dvh);
+        }
+
+        .side-panel.dragging {
+            transition: none;
+        }
+
+            .side-panel.dragging iframe {
+                pointer-events: none;
+            }
+
+    .side-panel-resize {
+        display: none;
+    }
+
+    .side-panel-grip {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        padding: 8px 0 4px;
+        border: 0;
+        border-radius: 16px 16px 0 0;
+        background: none;
+        touch-action: none;
+        cursor: grab;
+    }
+
+        .side-panel-grip span {
+            width: 40px;
+            height: 4px;
+            border-radius: 2px;
+            background: var(--bs-secondary-color);
+        }
+
+    .side-panel.need-mode .side-panel-grip {
+        background: #ffc107;
+    }
+
+    /* «Ressurser i området» ligger bare i Filter-fanen, aldri over kartet.
+	   Tegnforklaringen skjules mens arket er åpent, siden den ville havnet under det. */
+    .radius-bar:not(.in-panel), .radius-bar-small {
+        display: none;
+    }
+
+    body.map-panel-open .map-legend {
+        display: none;
+    }
+
+    .radius-bar.in-panel {
+        position: static;
+        transform: none;
+        width: auto;
+        margin-bottom: 12px;
+        box-shadow: none;
+    }
+
+        /* Fanene er rett over, så «Vis liste» og «Ferdig» trengs ikke der */
+        .radius-bar.in-panel #radiusList, .radius-bar.in-panel #radiusDone {
+            display: none;
+        }
+}
