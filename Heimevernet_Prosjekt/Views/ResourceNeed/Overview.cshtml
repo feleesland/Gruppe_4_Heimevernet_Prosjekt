@@ -48,10 +48,6 @@
     }
 }
 @functions {
-    private static readonly TimeZoneInfo Oslo = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
-    private static string OsloShort(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(utc, Oslo).ToString("dd.MM HH:mm");
-    private static string OsloTime(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(utc, Oslo).ToString("HH:mm");
-
     // "12 min", "5 t", "9 d"
     private static string Span(TimeSpan t) =>
         t.TotalMinutes < 1 ? "nå"
@@ -232,7 +228,7 @@
                 {
                     nextIcon = "ti-hourglass";
                     nextText = "Vent på svar";
-                    nextWhy = n.NextAnswerBy != null ? $"{n.Waiting} venter · innen {OsloTime(n.NextAnswerBy.Value)}" : $"{n.Waiting} venter";
+                    nextWhy = n.NextAnswerBy != null ? $"{n.Waiting} venter · innen {OsloClock(n.NextAnswerBy.Value)}" : $"{n.Waiting} venter";
                 }
                 else
                 {
@@ -250,7 +246,7 @@
                         }
                         else
                         {
-                            <span class="ov-tag ov-tag-plan"><i class="ti ti-calendar" aria-hidden="true"></i> @(n.NeededFrom == null ? "Planlagt" : TimeZoneInfo.ConvertTimeFromUtc(n.NeededFrom.Value, Oslo).ToString("dd.MM"))</span>
+                            <span class="ov-tag ov-tag-plan"><i class="ti ti-calendar" aria-hidden="true"></i> @(n.NeededFrom == null ? "Planlagt" : ToOslo(n.NeededFrom.Value).ToString("dd.MM"))</span>
                         }
                     </div>
 
@@ -378,7 +374,7 @@
                             }
                             @* «📦 Levert»: back to Oversikt after (back=overview) *@
                             <span class="ov-loan-act">
-                                <form asp-controller="ResourceNeedHandler" asp-action="MarkDelivered" method="post">
+                                <form asp-controller="NeedRequest" asp-action="MarkDelivered" method="post">
                                     <input type="hidden" name="needId" value="@l.NeedId" />
                                     <input type="hidden" name="back" value="overview" />
                                     <button type="submit" name="delivered" value="@l.RequestId" class="btn btn-sm btn-success" aria-label="Marker @l.ResourceName som levert">

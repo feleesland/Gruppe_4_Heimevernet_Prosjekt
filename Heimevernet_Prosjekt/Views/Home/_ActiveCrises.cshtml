@@ -8,15 +8,12 @@
     var solved = ViewData["SolvedCrises"] as List<CrisisCardViewModel> ?? new List<CrisisCardViewModel>();
     var seeInternal = User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Operator);
     var nb = System.Globalization.CultureInfo.GetCultureInfo("nb-NO");
-    // Times are saved as UTC and shown in Norwegian time - Docs: Converting times between time zones
-    // https://learn.microsoft.com/dotnet/standard/datetime/converting-between-time-zones
-    var oslo = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
-    DateTime Local(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(utc, oslo);
-    var today = Local(DateTime.UtcNow).Date;
+    // Times are saved as UTC; ToOslo (Helpers/TimeFormat.cs) gives Norwegian time
+    var today = ToOslo(DateTime.UtcNow).Date;
     // "14:10" today, "i går 22:15", otherwise "12.11 22:15"
-    string When(DateTime utc) => Local(utc).Date == today ? Local(utc).ToString("HH:mm")
-        : Local(utc).Date == today.AddDays(-1) ? "i går " + Local(utc).ToString("HH:mm")
-        : Local(utc).ToString("dd.MM HH:mm");
+    string When(DateTime utc) => ToOslo(utc).Date == today ? ToOslo(utc).ToString("HH:mm")
+        : ToOslo(utc).Date == today.AddDays(-1) ? "i går " + ToOslo(utc).ToString("HH:mm")
+        : ToOslo(utc).ToString("dd.MM HH:mm");
     // "KRISTIANSAND" -> "Kristiansand"
     string Place(string place) => string.IsNullOrEmpty(place) ? "" : nb.TextInfo.ToTitleCase(place.ToLower());
 }
@@ -51,8 +48,8 @@
                 <i class="ti @(planned ? "ti-calendar" : "ti-alarm")" aria-hidden="true"></i>
                 @if (planned && c.NeededFrom != null)
                 {
-                    <b>@Local(c.NeededFrom.Value).ToString("dd.")</b>
-                    <small>@Local(c.NeededFrom.Value).ToString("MMM", nb)</small>
+                    <b>@ToOslo(c.NeededFrom.Value).ToString("dd.")</b>
+                    <small>@ToOslo(c.NeededFrom.Value).ToString("MMM", nb)</small>
                 }
                 else
                 {
@@ -69,7 +66,7 @@
                     }
                     @if (planned && c.NeededFrom != null && c.NeededTo != null)
                     {
-                        <span class="crisis-tag"><i class="ti ti-calendar" aria-hidden="true"></i> @Local(c.NeededFrom.Value).ToString("dd.MM") – @Local(c.NeededTo.Value).ToString("dd.MM")</span>
+                        <span class="crisis-tag"><i class="ti ti-calendar" aria-hidden="true"></i> @ToOslo(c.NeededFrom.Value).ToString("dd.MM") – @ToOslo(c.NeededTo.Value).ToString("dd.MM")</span>
                     }
                     <span class="crisis-tag"><i class="ti ti-clock" aria-hidden="true"></i> Oppdatert @When(c.LatestAt)</span>
                 </div>

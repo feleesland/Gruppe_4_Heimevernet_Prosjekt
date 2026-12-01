@@ -28,10 +28,9 @@
 }
 
 @functions {
-    // Times are saved as UTC and shown in Norwegian time
-    private static readonly TimeZoneInfo Oslo = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
-    private static string OsloDate(DateTime? utc) => utc == null ? "" : TimeZoneInfo.ConvertTimeFromUtc(utc.Value, Oslo).ToString("dd.MM.");
-    private static string OsloFull(DateTime? utc) => utc == null ? "" : TimeZoneInfo.ConvertTimeFromUtc(utc.Value, Oslo).ToString("dd.MM.yyyy HH:mm");
+    // Norwegian time (ToOslo / OsloTime from Helpers/TimeFormat.cs); empty when there is no time
+    private static string DayText(DateTime? utc) => utc == null ? "" : ToOslo(utc.Value).ToString("dd.MM.");
+    private static string FullText(DateTime? utc) => utc == null ? "" : OsloTime(utc.Value);
 
     // The status as plain text for Eksporter (no icons)
     private static string StatusLabel(NeedStatus s) => s switch
@@ -58,9 +57,9 @@
 
     // The small line under the name: when it was reported / is needed / was closed
     private static string When(ResourceNeedViewModel n) =>
-        n.Status == NeedStatus.LeverTilbake ? $"avsluttet {OsloDate(n.ClosedAt)} · ikke alt er levert tilbake"
-        : n.ClosedAt != null ? $"avsluttet {OsloDate(n.ClosedAt)}"
-        : n.Urgency == NeedUrgency.Planlagt ? $"trengs {OsloDate(n.NeededFrom)}"
+        n.Status == NeedStatus.LeverTilbake ? $"avsluttet {DayText(n.ClosedAt)} · ikke alt er levert tilbake"
+        : n.ClosedAt != null ? $"avsluttet {DayText(n.ClosedAt)}"
+        : n.Urgency == NeedUrgency.Planlagt ? $"trengs {DayText(n.NeededFrom)}"
         : $"meldt for {Ago(n.CreatedAt)} siden";
 
     private static string Items(ResourceNeedViewModel n) =>
@@ -161,7 +160,7 @@ else
                 <i class="ti ti-filter" aria-hidden="true"></i>
                 <strong id="needCount" aria-live="polite"></strong>
                 <div id="needChips" class="rf-chips" hidden></div>
-                <span class="ms-auto d-flex gap-2">
+                <div class="ms-auto d-flex gap-2">
                     <a href="@Url.Action("Map", "Home")" class="btn btn-sm btn-light"><i class="ti ti-map" aria-hidden="true"></i> Vis på kart</a>
                     @* Eksporter: the needs that are shown with the filter (help with AI) *@
                     <div class="dropdown">
@@ -174,7 +173,7 @@ else
                             <li><button type="button" class="dropdown-item" data-need-list-export="json"><i class="ti ti-braces" aria-hidden="true"></i> JSON</button></li>
                         </ul>
                     </div>
-                </span>
+                </div>
             </div>
 
             <p id="needNone" class="text-body-secondary" hidden>Ingen behov passer filteret.</p>
@@ -205,7 +204,7 @@ else
                                  data-status="@n.Status" data-urgency="@n.Urgency" data-place="@place"
                                  data-text="@((n.Name + " " + n.Type + " " + string.Join(" ", n.Items.Select(i => i.Type))).ToLower())"
                                  data-name="@n.Name" data-status-label="@StatusLabel(n.Status)" data-items="@Items(n)"
-                                 data-created="@OsloFull(n.CreatedAt)" data-needed="@OsloFull(n.NeededFrom)" data-closed="@OsloFull(n.ClosedAt)"
+                                 data-created="@FullText(n.CreatedAt)" data-needed="@FullText(n.NeededFrom)" data-closed="@FullText(n.ClosedAt)"
                                  data-href="@Url.Action("Index", "ResourceNeed", new { id = n.Id })" data-last-id="@n.Id">
                                 <span class="res-icon list-icon @g.IconCss"><i class="ti @g.Icon" aria-hidden="true"></i></span>
                                 <span class="res-name">

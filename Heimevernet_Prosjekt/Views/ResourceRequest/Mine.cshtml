@@ -8,10 +8,6 @@
     var earlier = Model.Where(r => !r.IsOpen(now)).ToList();
 }
 @functions {
-    // Times are saved as UTC and shown in Norwegian time
-    private static readonly TimeZoneInfo Oslo = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
-    private static string OsloShort(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(utc, Oslo).ToString("dd.MM HH:mm");
-
     // Status as text + colour (not colour alone)
     private static (string Text, string Css) Status(OwnerRequest r) => r.Status switch
     {

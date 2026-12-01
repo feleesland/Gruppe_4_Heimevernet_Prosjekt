@@ -2,17 +2,33 @@
 
 namespace Heimevernet_Prosjekt.Helpers;
 
-// Dates and times as Norwegian text (help with AI). Times are saved as UTC and shown in Norwegian time
+// Norwegian time for the whole site (help with AI). Times are saved as UTC and shown in Norwegian time.
+// Views get these through Views/_ViewImports.cshtml; C# files use "using static Heimevernet_Prosjekt.Helpers.TimeFormat"
 // Docs: Converting times between time zones - https://learn.microsoft.com/dotnet/standard/datetime/converting-between-time-zones
 public static class TimeFormat
 {
     private static readonly TimeZoneInfo Oslo = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
 
+    // UTC from the database to Norwegian time
+    public static DateTime ToOslo(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(utc, Oslo);
+    public static DateTime? ToOslo(DateTime? utc) => utc == null ? null : ToOslo(utc.Value);
+
+    // Norwegian time from a form to UTC for the database
+    public static DateTime FromOslo(DateTime norwegianTime) =>
+        TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(norwegianTime, DateTimeKind.Unspecified), Oslo);
+    public static DateTime? FromOslo(DateTime? norwegianTime) => norwegianTime == null ? null : FromOslo(norwegianTime.Value);
+
     // "08.11.2026 21:51"
-    public static string OsloTime(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(utc, Oslo).ToString("dd.MM.yyyy HH:mm");
+    public static string OsloTime(DateTime utc) => ToOslo(utc).ToString("dd.MM.yyyy HH:mm");
 
     // "08.11 21:51"
-    public static string OsloShort(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(utc, Oslo).ToString("dd.MM HH:mm");
+    public static string OsloShort(DateTime utc) => ToOslo(utc).ToString("dd.MM HH:mm");
+
+    // "08.11.2026"
+    public static string OsloDate(DateTime utc) => ToOslo(utc).ToString("dd.MM.yyyy");
+
+    // "21:51"
+    public static string OsloClock(DateTime utc) => ToOslo(utc).ToString("HH:mm");
 
     // How long something lasted: "40 min", "5 t" or "3 d"
     public static string DurationText(TimeSpan t) =>

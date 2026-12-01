@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using Heimevernet_Prosjekt.Models.Entities;
+using static Heimevernet_Prosjekt.Helpers.TimeFormat;
 
 namespace Heimevernet_Prosjekt.Controllers;
 
@@ -90,8 +91,7 @@ public class ResourceStatusController : Controller
                 TempData["Message"] = "Velg når ressursen er ledig igjen, eller kryss av for «Vet ikke når».";
                 return RedirectToAction("Index", "Resource", new { id });
             }
-            var oslo = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
-            untilUtc = TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(until.Value, DateTimeKind.Unspecified), oslo);
+            untilUtc = FromOslo(until.Value); // the form gives Norwegian time
             if (untilUtc <= DateTime.UtcNow)
             {
                 TempData["Message"] = "Tidspunktet må være fram i tid.";

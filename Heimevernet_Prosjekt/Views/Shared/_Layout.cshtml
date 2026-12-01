@@ -172,7 +172,6 @@
                                 : RequestRepository.GetForOwner(currentUser.Id).Where(r => r.IsOpen(nowUtc)).ToList();
                             var isAdmin = User.IsInRole(RoleNames.Admin);
                             var openCount = myRequests.Count + (isAdmin ? ReportRepository.CountOpen() : 0);
-                            var oslo = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
 
                             @* The bell and its list - Docs: Bootstrap Dropdowns. Number + text, not only color *@
                             <li class="nav-item dropdown">
@@ -199,7 +198,7 @@
                                            asp-controller="ResourceRequest" asp-action="Mine">
                                             <div class="fw-semibold">@(r.Urgency == NeedUrgency.Akutt ? "⏰" : "📅") @r.ResourceName trengs</div>
                                             <div class="small">@r.NeedName</div>
-                                            <div class="small opacity-75">Svar innen @TimeZoneInfo.ConvertTimeFromUtc(r.AnswerBy, oslo).ToString("dd.MM HH:mm")</div>
+                                            <div class="small opacity-75">Svar innen @OsloShort(r.AnswerBy)</div>
                                         </a>
                                     }
 
@@ -212,7 +211,7 @@
                                             var ago = minutes < 1 ? "nå nettopp"
                                                 : minutes < 60 ? $"{(int)minutes} min siden"
                                                 : minutes < 1440 ? $"{(int)(minutes / 60)} t siden"
-                                                : TimeZoneInfo.ConvertTimeFromUtc(n.CreatedAt, oslo).ToString("dd.MM.yyyy");
+                                                : OsloDate(n.CreatedAt);
 
                                             <a class="dropdown-item notification-item border-bottom py-2"
                                                asp-controller="Resource" asp-action="Index" asp-route-id="@n.ResourceId">

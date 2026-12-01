@@ -60,11 +60,7 @@
 }
 
 @functions {
-    // Times are saved as UTC and shown in Norwegian time - Docs: Converting times between time zones
-    // https://learn.microsoft.com/dotnet/standard/datetime/converting-between-time-zones
-    private static readonly TimeZoneInfo Oslo = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
-    private static string OsloTime(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(utc, Oslo).ToString("dd.MM.yyyy HH:mm");
-    private static string OsloShort(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(utc, Oslo).ToString("dd.MM HH:mm");
+    // OsloTime / OsloShort come from Helpers/TimeFormat.cs (Views/_ViewImports.cshtml)
     private static string? When(DateTime? utc) => utc == null ? null : OsloTime(utc.Value);
 
     // The status as a badge: icon + text, the same as on Ressursoversikt (status-* in site.css)
@@ -353,7 +349,7 @@
 
             <div class="np-fact">
                 <div class="np-fact-label"><i class="ti ti-calendar" aria-hidden="true"></i> Registrert</div>
-                <div class="np-fact-value">@(Model.CreatedAt != null ? TimeZoneInfo.ConvertTimeFromUtc(Model.CreatedAt.Value, TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo")).ToString("dd.MM.yyyy") : "–")</div>
+                <div class="np-fact-value">@(Model.CreatedAt != null ? OsloDate(Model.CreatedAt.Value) : "–")</div>
                 @if (Model.CanEdit || isStaff)
                 {
                     <div class="np-fact-small">@(loans.Count == 0 ? "aldri utlånt" : loans.Count == 1 ? "1 utlån i alt" : $"{loans.Count} utlån i alt")</div>

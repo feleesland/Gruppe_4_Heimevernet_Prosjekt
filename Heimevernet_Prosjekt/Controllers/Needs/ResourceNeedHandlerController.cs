@@ -7,6 +7,7 @@ using Heimevernet_Prosjekt.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using static Heimevernet_Prosjekt.Helpers.TimeFormat;
 
 namespace Heimevernet_Prosjekt.Controllers
 {
@@ -21,10 +22,6 @@ namespace Heimevernet_Prosjekt.Controllers
     {
         private readonly IResourceTypeRepository _typeRepository;
         private readonly IResourceRequestRepository _requestRepository;
-
-        // Times in the form are Norwegian time; they are saved as UTC like CreatedAt - Docs: Converting times between time zones
-        // https://learn.microsoft.com/dotnet/standard/datetime/converting-between-time-zones
-        private static readonly TimeZoneInfo Oslo = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
 
         public ResourceNeedHandlerController(
             IResourceNeedRepository resourceNeedRepository,
@@ -107,8 +104,8 @@ namespace Heimevernet_Prosjekt.Controllers
             {
                 model.NeededFrom = null;
             }
-            model.NeededFrom = ToUtc(model.NeededFrom);
-            model.NeededTo = ToUtc(model.NeededTo);
+            model.NeededFrom = FromOslo(model.NeededFrom);
+            model.NeededTo = FromOslo(model.NeededTo);
 
             var ownerId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
             var need = _resourceNeedRepository.CreateWithItems(model, ownerId);
@@ -238,8 +235,8 @@ namespace Heimevernet_Prosjekt.Controllers
             {
                 model.NeededFrom = null;
             }
-            model.NeededFrom = ToUtc(model.NeededFrom);
-            model.NeededTo = ToUtc(model.NeededTo);
+            model.NeededFrom = FromOslo(model.NeededFrom);
+            model.NeededTo = FromOslo(model.NeededTo);
 
             var oldMeeting = need.MeetingPointName ?? string.Empty;
             _resourceNeedRepository.UpdateWithItems(need.Id, model);
@@ -380,20 +377,6 @@ namespace Heimevernet_Prosjekt.Controllers
                 .ToList();
             // "Ofte brukt": the 6 types used most in needs. need-form.js fills up with a fixed list while there are few needs
             ViewData["PopularTypes"] = _resourceNeedRepository.GetPopularTypes(6);
-        }
-
-        // Norwegian time from the form to UTC for the database
-        private static DateTime? ToUtc(DateTime? norwegianTime)
-        {
-            return norwegianTime == null
-                ? null
-                : TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(norwegianTime.Value, DateTimeKind.Unspecified), Oslo);
-        }
-
-        // The other way: saved UTC to Norwegian time for the form
-        private static DateTime? ToOslo(DateTime? utc)
-        {
-            return utc == null ? null : TimeZoneInfo.ConvertTimeFromUtc(utc.Value, Oslo);
         }
 
         // "1 behov" / "3 behov" (same word in singular and plural)

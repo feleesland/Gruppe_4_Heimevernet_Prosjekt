@@ -115,7 +115,7 @@
             <i class="ti ti-filter" aria-hidden="true"></i>
             <strong id="listCount" aria-live="polite"></strong>
             <div id="rfChips" class="rf-chips" hidden></div>
-            <span class="ms-auto d-flex gap-2">
+            <div class="ms-auto d-flex gap-2">
                 <a href="@Url.Action("Map", "Home")@Context.Request.QueryString" id="listMapLink" class="btn btn-sm btn-light"><i class="ti ti-map" aria-hidden="true"></i> Vis på kart</a>
                 <div class="dropdown">
                     <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
@@ -127,7 +127,7 @@
                         <li><button type="button" class="dropdown-item" data-export="json"><i class="ti ti-braces" aria-hidden="true"></i> JSON</button></li>
                     </ul>
                 </div>
-            </span>
+            </div>
         </div>
 
         @if (!Model.Any())
