@@ -29,6 +29,9 @@ builder.Services.AddScoped<IResourceTypeRepository, EfResourceTypeRepository>();
 builder.Services.AddScoped<IResourceReportRepository, EfResourceReportRepository>();
 builder.Services.AddScoped<IResourceRequestRepository, EfResourceRequestRepository>();
 builder.Services.AddHostedService<ResourceAvailabilityService>();
+// Builders for the need pages (Services/NeedOverviewBuilder.cs and NeedLinesBuilder.cs)
+builder.Services.AddScoped<NeedOverviewBuilder>();
+builder.Services.AddScoped<NeedLinesBuilder>();
 
 // Kartverket search (places and addresses) with a typed HttpClient - Docs: Make HTTP requests using IHttpClientFactory in ASP.NET Core
 // https://learn.microsoft.com/aspnet/core/fundamentals/http-requests
