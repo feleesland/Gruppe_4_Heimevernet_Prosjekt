@@ -14,10 +14,13 @@ using Heimevernet_Prosjekt.Security.Authorization;
 namespace Heimevernet_Prosjekt.Tests.Controller.tests;
 
 /// <summary>
-///this is several unit tests for the resource controller
-/// Provides unit tests for resource controller actions.
-/// <remarks>Verifies resource lookup, authorization, result types, and view model mapping.</remarks>'
-///  <summary>
+/// Provides unit tests for the resource controller actions.
+/// <remarks>
+/// Verifies resource lookup, authorization, result types, and view model mapping.
+/// </remarks>
+/// A missing resource ID should return HTTP 404.
+/// No lookup or authorization check is needed without an ID.
+/// </summary>
 public sealed class ResourceControllerTests
 {
     [Fact]
@@ -29,15 +32,18 @@ public sealed class ResourceControllerTests
 
         var result = await controller.Index(null);
 
-        // A missing resource ID should return HTTP 404.
         Assert.IsType<NotFoundResult>(result);
 
-        // No lookup or authorization check is needed without an ID.
         repository.Verify(
             repository => repository.GetById(It.IsAny<int>()),
             Times.Never);
         authorization.VerifyNoOtherCalls();
     }
+
+    /// <summary>
+    /// When a resource exists and the user is authorized to read it, the Index action should return a view with the mapped ResourceViewModel.
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation.</returns>
 
     [Fact]
     public async Task Index_WhenResourceIsAuthorized_ReturnsMappedResourceViewModel()
@@ -77,6 +83,11 @@ public sealed class ResourceControllerTests
         Assert.Equal(resource.OwnerRemoved, model.OwnerRemoved);
     }
 
+    /// <summary>
+    /// Verifies that the index action returns a forbid result when the resource is not authorized.
+    /// </summary>
+    /// <returns>A completed task that represents the asynchronous test operation.</returns>
+
     [Fact]
     public async Task Index_WhenResourceIsNotAuthorized_ReturnsForbidResult()
     {
@@ -97,6 +108,12 @@ public sealed class ResourceControllerTests
         Assert.IsType<ForbidResult>(result);
     }
 
+    /// <summary>
+    /// Verifies that the list contains only resources the user is authorized to read.
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation.</returns>
+    /// Default answer "not allowed" for everything else: List also checks Update/Delete for the Rediger/Slett buttons (help with AI)
+
     [Fact]
     public async Task List_ReturnsOnlyResourcesTheUserCanRead()
     {
@@ -108,7 +125,6 @@ public sealed class ResourceControllerTests
             .Returns(new[] { allowedResource, deniedResource });
 
         var authorization = new Mock<IAuthorizationService>();
-        // Default answer "not allowed" for everything else: List also checks Update/Delete for the Rediger/Slett buttons (help with AI)
         authorization
             .Setup(service => service.AuthorizeAsync(
                 It.IsAny<ClaimsPrincipal>(), It.IsAny<object?>(),
@@ -126,7 +142,6 @@ public sealed class ResourceControllerTests
                 It.Is<IEnumerable<IAuthorizationRequirement>>(requirements =>
                     requirements.Contains(ResourceOperations.Read))))
             .ReturnsAsync(AuthorizationResult.Failed());
-            //.ReturnsAsync(AuthorizationResult.Failed());
         var controller = CreateController(repository, authorization);
 
         var result = await controller.List();
@@ -140,6 +155,12 @@ public sealed class ResourceControllerTests
         Assert.Equal(allowedResource.Description, returnedResource.Description);
         Assert.Equal(allowedResource.Type, returnedResource.Type);
     }
+
+    /// <summary>
+    /// Verifies that requesting a nonexistent resource returns a not-found result.
+    /// </summary>
+    /// <returns>A task that represents the asynchronous test operation.</returns>
+
     [Fact]
     public async Task Index_WhenResourceDoesNotExist_ReturnsNotFound()
     {

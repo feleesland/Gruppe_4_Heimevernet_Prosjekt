@@ -10,7 +10,37 @@ Løsningen skal bidra til å koble behov fra offentlige aktører med tilgjengeli
 
 Gruppe 4 består av følgende medlemmer:
 
-Hans Georg Hjelmeland, Christian W. Bjåland, Peter Eikenes, Astrid E. Skadberg, Filip Emil Leesland, og Ali Mirzaei
+Hans Georg Hjelmeland, Christian W. Bjåland, Peter Eikenes, Astrid E. Skadberg, Filip Emil Leesland, Ali Mirzaei
+
+# Hvordan sette opp og kjøre Ressurs-Varden
+Steg-for-steg guide for å sette opp og kjøre Ressurs-Varden på lokal maskin.
+
+**Steg 1:** Pass på at Docker Desktop er installert og kjører på maskinen din.
+
+**Steg 2:** Klon repositoryet fra GitHub til ønsket mappe på maskinen din.
+
+**Steg 3:** Åpne cloned repository i Visual Studio 2022 eller nyere.
+
+**Steg 4:** Åpne Visual Studio og naviger til mappen Heimevernet_Prosjekt.AppHost.
+
+**Steg 5:** Sjekk solution explorer om Heimevernet_Prosjekt.AppHost er satt som startprosjekt. Hvis ikke, høyreklikk på prosjektet og velg "Set as StartUp Project".
+
+**Steg 6:** Press Ctrl+F5 for å starte applikasjonen uten debugging. Dette vil starte Aspire og MariaDB i en Docker-container.
+
+**Steg 7:** Applikasjonen vil kjøre en local host i Aspire-dashbord. vent til alt starter opp og klikk på lenken bak prosjektet for å åpne Ressurs-Varden i nettleseren din.
+
+**LOGIN:**
+
+Du kan registrere en ny bruker eller logge inn med testkontoene som er opprettet i utviklingsmiljøet.
+Om du registrerer en ny bruker, vil du motta en e-post med en lenke for å bekrefte e-postadressen din. Klikk på lenken for å fullføre registreringen Lenken vil komme i Aspire sin terminal for prosjektet da du registerer.
+
+Testkontoene er:
+- admin@test.local
+- operator@test.local
+- user@test.local
+
+Passord for test kontoer: **test123**
+
 
 ## Drift
 Applikasjonen vår kjøres på .NET 10 og gjennom .NET Aspire for oppstart og sammenkobling av nettløsningen og databasen. 
@@ -128,8 +158,11 @@ Som Administrator:
 ### Komponent & Bruk
 **Views og viewmodels:** Razor-visning presentere nettsidene. Viewmodels flytter og sjekker skjemaopplysning. Bootstrap og CSS gjør det mulig for visning på forskjellige skjermstørrelser.  
 **Controllers:** Tar i mot forespørsler, behandler brukerhandling, og velger hvilken visning og svar må returneres.  
+
 **Repository og database:**	Repositories samler datatilgang, Entity Framework Core leser og lagrer data i MariaDB-databasen vår gjennom HeimevernetDbContext.  
+
 **Innlogging og tilgang:** ASP.NET Core Identity ta seg av brukerkontoer og innlogging. Roller og autorisasjonsregler styrer tilgangen.  
+
 **Kart og tjenester:** Leaflet tegner kartet i nettleseren, og kartbildene hentes fra OpenStreetMap. Kartverkets tjenester brukes til søk på adresser og steder. E-post sendes med SendGrid (Twilio). 
 
 En typisk forespørsel går fra viewet som vises i nettleseren til en controller, og deretter til databasen. Controlleren sender den nødvendige dataen til visning, for eksempel JSON, kartmarkører, eller ressursdata.
@@ -137,8 +170,11 @@ Autorisasjonshandtereren gir administratorer og frivillige tilgang til ressurser
 
 ### Prosjekter
 **Heimevernet_Prosjekt:** selve webapplikasjonen. Inneholder controllers, views, modeller, repositories, Identity, migreringer og tjenester.  
+
 **Heimevernet_Prosjekt.AppHost:** Aspire-orchestrator. Oppretter MariaDB-ressursen mariadb, databasen heimevernetdb og kobler databasen til webappen.  
+
 **Heimevernet_Prosjekt.ServiceDefaults:** felles Aspire-oppsett for health checks, service discovery, HTTP-resiliens og OpenTelemetry.  
+
 **Heimevernet_Prosjekt.Tests:** xUnit-tester for controllerlogikk og sikkerhetsregler.  
 
 ## Databaseløsning
@@ -161,7 +197,7 @@ Det ble hovedsakelig påpekt to UX problemer:
 * Vanskelig å se enkelte knapper
 * Mobil-grensesnitt har problemer med forsvinnende elementer
 
-Disse har blitt notert og vil jobber med for å fikse videre i utviklingen.
+Disse har blitt notert for å bli fikset videre i utviklingen.
 
 ### UnitTests
 Testkjøringen inneholdt **31 testkjøringer**. Alle testene bestod: **31 bestått, 0 feilet og 0 hoppet over**.

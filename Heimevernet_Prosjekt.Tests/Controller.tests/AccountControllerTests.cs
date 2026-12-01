@@ -16,6 +16,7 @@ namespace Heimevernet_Prosjekt.Tests.Controller.tests;
 
 /// <summary>
 /// Provides tests for account controller authentication and password reset behavior.
+/// 
 /// </summary>
 public sealed class AccountControllerTests
 {
