@@ -1,22 +1,12 @@
 ﻿@using Heimevernet_Prosjekt.DataAccess
 @using Heimevernet_Prosjekt.Models.Entities
+@using static Heimevernet_Prosjekt.Helpers.ResourcePageText
 @model IReadOnlyList<OwnerRequest>
 @{
     ViewData["Title"] = "Mine forespørsler";
     var now = DateTime.UtcNow;
     var open = Model.Where(r => r.IsOpen(now)).ToList();
     var earlier = Model.Where(r => !r.IsOpen(now)).ToList();
-}
-@functions {
-    // Status as text + colour (not colour alone)
-    private static (string Text, string Css) Status(OwnerRequest r) => r.Status switch
-    {
-        RequestStatus.Godtatt => (r.Delivery == DeliveryMethod.Hentes ? "✓ Du sa ja · blir hentet" : "✓ Du sa ja · du leverer", "text-bg-success"),
-        RequestStatus.Avslatt => ("Du sa nei", "text-bg-secondary"),
-        RequestStatus.IkkeLengerNodvendig => ("Ikke lenger nødvendig – takk!", "text-bg-light"),
-        RequestStatus.Avbrutt => ("Avbrutt", "text-bg-secondary"),
-        _ => ("Fristen gikk ut", "text-bg-secondary")
-    };
 }
 
 <h1>@ViewData["Title"]</h1>
@@ -81,7 +71,7 @@
     <div class="list-group">
         @foreach (var r in earlier)
         {
-            var status = Status(r);
+            var status = OwnerStatus(r);
             <div class="list-group-item d-flex justify-content-between flex-wrap gap-2">
                 <span>
                     @r.ResourceName <span class="text-muted small">· @r.NeedName · @OsloShort(r.SentAt)</span>

@@ -33,4 +33,11 @@ public static class TimeFormat
     // How long something lasted: "40 min", "5 t" or "3 d"
     public static string DurationText(TimeSpan t) =>
         t.TotalHours < 1 ? $"{(int)t.TotalMinutes} min" : t.TotalHours < 48 ? $"{(int)t.TotalHours} t" : $"{(int)t.TotalDays} d";
+
+    // How long since or until: "nå", "12 min", "5 t" or "9 d" (Oversikt and Behov)
+    public static string SinceText(TimeSpan t) =>
+        t.TotalMinutes < 1 ? "nå"
+        : t.TotalHours < 1 ? $"{(int)t.TotalMinutes} min"
+        : t.TotalDays < 1 ? $"{(int)t.TotalHours} t"
+        : $"{(int)t.TotalDays} d";
 }

@@ -4,6 +4,7 @@
 @using Heimevernet_Prosjekt.DataAccess
 @using System.Globalization
 @using System.Security.Claims
+@using static Heimevernet_Prosjekt.Helpers.ResourcePageText
 @inject IResourceReportRepository ReportRepository
 @inject IResourceRequestRepository RequestRepository
 @inject IResourceRepository ResourceRepository
@@ -59,31 +60,6 @@
     var kindNow = unavailable ? "unavailable" : Model.AvailabilityKind.ToString();
 }
 
-@functions {
-    // OsloTime / OsloShort come from Helpers/TimeFormat.cs (Views/_ViewImports.cshtml)
-    private static string? When(DateTime? utc) => utc == null ? null : OsloTime(utc.Value);
-
-    // The status as a badge: icon + text, the same as on Ressursoversikt (status-* in site.css)
-    private static (string Icon, string Css) StatusLook(string? status) => status switch
-    {
-        "Ledig" => ("ti-circle-check", "status-ok"),
-        "Ledig senere" => ("ti-clock", "status-grey"),
-        "I bruk" => ("ti-hourglass", "status-grey"),
-        "Lever tilbake" => ("ti-arrow-back-up", "status-return"),
-        "Ikke tilgjengelig" => ("ti-ban", "status-grey"),
-        "Ugyldig" => ("ti-alert-triangle", "status-bad"),
-        _ => ("ti-circle", "status-grey")
-    };
-
-    // One answer as a short chip (help with AI): "✓ Hengerfeste", "Effekt: 5 kW", "Førerkort: BE"
-    private static (string Icon, string Text) AnswerChip(ResourceAttributeValue a) => a.ResourceAttribute.Kind switch
-    {
-        AttributeKind.YesNo => ("ti-check", a.ResourceAttribute.Label),
-        AttributeKind.Number => ("ti-hash", $"{a.ResourceAttribute.Label}: {a.Value}{(string.IsNullOrEmpty(a.ResourceAttribute.Unit) ? "" : " " + a.ResourceAttribute.Unit)}"),
-        AttributeKind.Choice => ("ti-circle-dot", $"{a.ResourceAttribute.Label}: {a.Value}"),
-        _ => ("ti-pencil", $"{a.ResourceAttribute.Label}: {a.Value}")
-    };
-}
 
 <link rel="stylesheet" href="~/css/needs/need-page.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/resources/resource-page.css" asp-append-version="true" />

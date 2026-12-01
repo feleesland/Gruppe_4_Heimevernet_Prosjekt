@@ -47,14 +47,6 @@
         }
     }
 }
-@functions {
-    // "12 min", "5 t", "9 d"
-    private static string Span(TimeSpan t) =>
-        t.TotalMinutes < 1 ? "nå"
-        : t.TotalHours < 1 ? $"{(int)t.TotalMinutes} min"
-        : t.TotalDays < 1 ? $"{(int)t.TotalHours} t"
-        : $"{(int)t.TotalDays} d";
-}
 
 <link rel="stylesheet" href="~/css/needs/overview.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/shared/last-opened.css" asp-append-version="true" />
@@ -259,7 +251,7 @@
                             }
                             @if (n.StartsSoon && n.NeededFrom != null)
                             {
-                                <span class="ov-text-warn"><i class="ti ti-alarm" aria-hidden="true"></i> @(n.NeededFrom <= now ? "har startet" : $"starter om {Span(n.NeededFrom.Value - now)}")</span>
+                                <span class="ov-text-warn"><i class="ti ti-alarm" aria-hidden="true"></i> @(n.NeededFrom <= now ? "har startet" : $"starter om {SinceText(n.NeededFrom.Value - now)}")</span>
                             }
                             else if (n.Urgency == NeedUrgency.Planlagt && n.NeededFrom != null)
                             {
@@ -267,7 +259,7 @@
                             }
                             else
                             {
-                                <span>meldt for @Span(now - n.CreatedAt) siden</span>
+                                <span>meldt for @SinceText(now - n.CreatedAt) siden</span>
                             }
                         </div>
                     </div>
@@ -337,7 +329,7 @@
                 @foreach (var l in Model.InUse)
                 {
                     <div class="ov-loan" data-href="@Url.Action("Index", "ResourceNeed", new { id = l.NeedId, from = "overview" })">
-                        <span class="ov-badge ov-info"><i class="ti ti-package" aria-hidden="true"></i> @(l.Since == null ? "–" : Span(now - l.Since.Value))</span>
+                        <span class="ov-badge ov-info"><i class="ti ti-package" aria-hidden="true"></i> @(l.Since == null ? "–" : SinceText(now - l.Since.Value))</span>
                         <span class="ov-loan-what"><b>@l.ResourceName</b><span class="small text-body-secondary">på @l.NeedName</span></span>
                         @{
                             Contact(l);
@@ -367,7 +359,7 @@
                     @foreach (var l in Model.NotDelivered)
                     {
                         <div class="ov-loan" data-href="@Url.Action("Index", "ResourceNeed", new { id = l.NeedId, from = "overview" })">
-                            <span class="ov-badge @(l.Late ? "ov-warn" : "ov-muted")">@(l.Since == null ? "–" : Span(now - l.Since.Value))</span>
+                            <span class="ov-badge @(l.Late ? "ov-warn" : "ov-muted")">@(l.Since == null ? "–" : SinceText(now - l.Since.Value))</span>
                             <span class="ov-loan-what"><b>@l.ResourceName</b><span class="small text-body-secondary">til @l.NeedName</span></span>
                             @{
                                 Contact(l);
@@ -396,7 +388,7 @@
                     @foreach (var l in Model.GiveBack)
                     {
                         <div class="ov-loan" data-href="@Url.Action("Index", "ResourceNeed", new { id = l.NeedId, from = "overview" })">
-                            <span class="ov-badge ov-return"><i class="ti ti-arrow-back-up" aria-hidden="true"></i> @(l.Since == null ? "–" : Span(now - l.Since.Value))</span>
+                            <span class="ov-badge ov-return"><i class="ti ti-arrow-back-up" aria-hidden="true"></i> @(l.Since == null ? "–" : SinceText(now - l.Since.Value))</span>
                             <span class="ov-loan-what"><b>@l.ResourceName</b><span class="small text-body-secondary">fra @l.NeedName</span></span>
                             @{
                                 Contact(l);

@@ -27,51 +27,6 @@
     var hidePlace = regionPicker?.Region != null && !regionPicker.AllNorway; // one kommune: the kommune on each row is hidden
 }
 
-@functions {
-    // Norwegian time (ToOslo / OsloTime from Helpers/TimeFormat.cs); empty when there is no time
-    private static string DayText(DateTime? utc) => utc == null ? "" : ToOslo(utc.Value).ToString("dd.MM.");
-    private static string FullText(DateTime? utc) => utc == null ? "" : OsloTime(utc.Value);
-
-    // The status as plain text for Eksporter (no icons)
-    private static string StatusLabel(NeedStatus s) => s switch
-    {
-        NeedStatus.Vurderes => "Vurderes",
-        NeedStatus.Tildelt => "Tildelt",
-        NeedStatus.LeverTilbake => "Lever tilbake",
-        NeedStatus.Lost => "Løst",
-        _ => "Ny"
-    };
-
-    // How long ago: "12 min", "3 t", "2 d"
-    private static string Ago(DateTime? utc)
-    {
-        if (utc == null) return "";
-        var time = DateTime.UtcNow - utc.Value;
-        return time.TotalMinutes < 60 ? $"{(int)time.TotalMinutes} min"
-             : time.TotalHours < 24 ? $"{(int)time.TotalHours} t"
-             : $"{(int)time.TotalDays} d";
-    }
-
-    // The kommune as "Kristiansand", the same as the area at the top (Services/RegionList.cs)
-    private static string Place(ResourceNeedViewModel n) => Heimevernet_Prosjekt.Services.RegionList.PlaceOf(n.Municipality, n.City);
-
-    // The small line under the name: when it was reported / is needed / was closed
-    private static string When(ResourceNeedViewModel n) =>
-        n.Status == NeedStatus.LeverTilbake ? $"avsluttet {DayText(n.ClosedAt)} · ikke alt er levert tilbake"
-        : n.ClosedAt != null ? $"avsluttet {DayText(n.ClosedAt)}"
-        : n.Urgency == NeedUrgency.Planlagt ? $"trengs {DayText(n.NeededFrom)}"
-        : $"meldt for {Ago(n.CreatedAt)} siden";
-
-    private static string Items(ResourceNeedViewModel n) =>
-        n.Items.Count == 0 ? n.Type : string.Join(", ", n.Items.Select(i => $"{i.Quantity} × {i.Type}"));
-    // Next to the status: how much is covered, or how much is still out
-    private static string CoverText(ResourceNeedViewModel n) => n.Status switch
-    {
-        NeedStatus.Lost => "",
-        NeedStatus.LeverTilbake => $"{n.OutCount} ute",
-        _ => n.Quantity == 0 ? "" : $"{n.Covered}/{n.Quantity}"
-    };
-}
 
 <link rel="stylesheet" href="~/css/shared/last-opened.css" asp-append-version="true" />
 
