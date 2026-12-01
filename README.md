@@ -1,3 +1,23 @@
+# Hvordan sette opp og kjøre Ressurs-Varden
+Steg-for-steg guide for å sette opp og kjøre Ressurs-Varden på lokal maskin.
+steg 1: Pass på at Docker Desktop er installert og kjører på maskinen din.
+steg 2: Klon repositoryet fra GitHub til ønsket mappe på maskinen din.
+steg 3: åpne cloned repository i Visual Studio 2022 eller nyere.
+Steg 4: Åpne Visual Studio og naviger til mappen Heimevernet_Prosjekt.AppHost.
+steg 5: Sjekk solution explorer om Heimevernet_Prosjekt.AppHost er satt som startprosjekt. Hvis ikke, høyreklikk på prosjektet og velg "Set as StartUp Project".
+steg 6: Press Ctrl+F5 for å starte applikasjonen uten debugging. Dette vil starte Aspire og MariaDB i en Docker-container.
+steg 7: Applikasjonen vil kjøre en local host i Aspire-dashbord. vent til alt starter opp og klikk på lenken bak prosjektet for å åpne Ressurs-Varden i nettleseren din.
+
+LOGIN:
+Du kan registrere en ny bruker eller logge inn med testkontoene som er opprettet i utviklingsmiljøet.
+Om du registrerer en ny bruker, vil du motta en e-post med en lenke for å bekrefte e-postadressen din. Klikk på lenken for å fullføre registreringen Lenken vil komme i Aspire sin terminal for prsojektet da du registerer.
+Testkontoene er:
+admin@test.local
+operator@test.local
+user@test.local
+
+Passord for test kontoer: test123
+
 # Kriseberedskap – ressurs- og behovsportal for Totalforsvaret
 
 Dette er gruppe 4 sin løsning for tredje semester prosjektet i IS-20x ved UiA.
