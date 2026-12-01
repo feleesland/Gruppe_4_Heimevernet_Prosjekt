@@ -1995,7 +1995,7 @@ html:not([data-bs-theme]) #activeList .btn-outline-warning {
 /*[data-bs-theme="dark"] .demo-role .btn-outline-success {
     --bs-btn-color: #75b798;
     --bs-btn-border-color: #75b798;
-}*/
+}
 /* Phone: the bell list, the ⚙ menu and the account menu hung from their buttons and slid off the left edge.
    Below 576px they sit just under the header, full width with a small margin */
 @media (max-width: 575.98px) {
