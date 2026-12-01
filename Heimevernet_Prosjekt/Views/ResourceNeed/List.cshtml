@@ -74,7 +74,7 @@
     };
 }
 
-<link rel="stylesheet" href="~/css/last-opened.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/shared/last-opened.css" asp-append-version="true" />
 
 @* The top row: the title and «Meld behov». The area is at the start of the list bar (B) *@
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3 no-print">
@@ -254,8 +254,8 @@ else
 }
 
 @section Scripts {
-    <script src="~/js/resource-export.js" asp-append-version="true"></script>
-    <script src="~/js/last-opened.js" asp-append-version="true"></script>
+    <script src="~/js/resources/resource-export.js" asp-append-version="true"></script>
+    <script src="~/js/shared/last-opened.js" asp-append-version="true"></script>
     <script>
         // The filter on Behov (help with AI): search, urgency and status hide rows right away (the place is the area at the top).
         // The choices are kept in the URL,
