@@ -20,7 +20,7 @@ Heimevernet_Prosjekt.AppHost: her blir prosjektet startet og status, logg, og le
 
 Vi bruker Docker-volum for å kjøre databasen vår, det vil si at data blir bevart selv om vi starter containeren på nytt igjen. I tillegg gjør Entity Framework Core-migrering sørge for oppdatering av databasen ved start av applikasjon. Testkontoer og testressurser blir også opprettet og lagt til i utviklingsmiljøet vårt. 
 E-post blir skrevet til loggen når en kjører applikasjonen lokal. Utenfor utviklingsmiljøet vårt er SendGrid satt opp som e-post tjenestem og krever ein API-nøkkel. 
-Produksjonsutrulling og rutiner for sikkerhetskopiering er ikke dokumentert i grunnlaget som nå er gjennomgått. Et Docker-volum erstatter ikke en sikkerheitskopiering. 
+Produksjonsutrulling og rutiner for sikkerhetskopiering er ikke dokumentert i grunnlaget som nå er gjennomgått. Et Docker-volum erstatter ikke en sikkerhetskopiering. 
 
 ## Kjør applikasjonen på lokal maskin
 
@@ -127,12 +127,12 @@ Som Administrator:
 
 ### Komponent & Bruk
 **Views og viewmodels:** Razor-visning presentere nettsidene. Viewmodels flytter og sjekker skjemaopplysning. Bootstrap og CSS gjør det mulig for visning på forskjellige skjermstørrelser.  
-**Controllers:** Tar i mot fårespørsler, behandler brukerhandling, og velger hvilken visning og svar må returneres.  
+**Controllers:** Tar i mot forespørsler, behandler brukerhandling, og velger hvilken visning og svar må returneres.  
 **Repository og database:**	Repositories samler datatilgang, Entity Framework Core leser og lagrer data i MariaDB-databasen vår gjennom HeimevernetDbContext.  
 **Innlogging og tilgang:** ASP.NET Core Identity ta seg av brukerkontoer og innlogging. Roller og autorisasjonsregler styrer tilgangen.  
 **Kart og tjenester:** Leaflet tegner kartet i nettleseren, og kartbildene hentes fra OpenStreetMap. Kartverkets tjenester brukes til søk på adresser og steder. E-post sendes med SendGrid (Twilio). 
 
-En typisk fårespørsel går fra viewet som vises i nettleseren til en controller, og deretter til databasen. Controlleren sender den nødvendige dataen til visning, for eksempel JSON, kartmarkører, eller ressursdata.
+En typisk forespørsel går fra viewet som vises i nettleseren til en controller, og deretter til databasen. Controlleren sender den nødvendige dataen til visning, for eksempel JSON, kartmarkører, eller ressursdata.
 Autorisasjonshandtereren gir administratorer og frivillige tilgang til ressurser. Administratorer har full tilgang, men frivillige har kun tilgang til egne ressurser.Operatører får kun lesetilgang. Ressurs og ressursbehov følger en logisk sletting; de blir skjult ved databasefilter og ikke-personlige informasjon blir ivaretatt i databasen. 
 
 ### Prosjekter
