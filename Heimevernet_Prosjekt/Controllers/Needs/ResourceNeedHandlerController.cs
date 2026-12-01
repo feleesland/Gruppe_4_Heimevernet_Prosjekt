@@ -41,10 +41,18 @@ namespace Heimevernet_Prosjekt.Controllers
             return RedirectToAction("List", "ResourceNeed");
         }
 
-        // "Meld behov". From the map, place and radius come in the address (?lat=..&lng=..&radius=..).
-        // It always starts as a new need; the yellow box only suggests an active need nearby.
-        // ?add=5 («+ Legg til mer» on the need page): adds to that need from the start (help with AI)
-        // Docs: https://learn.microsoft.com/aspnet/core/mvc/models/model-binding
+        /// <summary>
+        /// Displays the form for creating a report need.
+        /// "Meld behov". From the map, place and radius come in the address (?lat=..&lng=..&radius=..).
+        /// It always starts as a new need; the yellow box only suggests an active need nearby.
+        /// ?add=5 («+ Legg til mer» on the need page): adds to that need from the start (help with AI)
+        /// Docs: https://learn.microsoft.com/aspnet/core/mvc/models/model-binding
+        /// </summary>
+        /// <param name="lat">The optional latitude for the report need location.</param>
+        /// <param name="lng">The optional longitude for the report need location.</param>
+        /// <param name="radius">The optional search radius in kilometers. Defaults to 2 when null or not positive.</param>
+        /// <param name="add">The optional identifier of an existing need to associate with the report.</param>
+        /// <returns>A view containing the initialized report need model.</returns>
         [HttpGet]
         public IActionResult Create(double? lat, double? lng, double? radius, int? add)
         {
@@ -59,6 +67,12 @@ namespace Heimevernet_Prosjekt.Controllers
             return View(model);
         }
 
+        /// <summary>
+        /// Creates a new resource need with its items or adds items to an existing active need.
+        /// </summary>
+        /// <param name="model">The resource need and item details to validate and create or add.</param>
+        /// <returns>A view containing the model when validation fails, a forbidden result when the user is not authorized to
+        /// update the existing need, or a completion or redirect result after the operation succeeds.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(ReportNeedViewModel model)
@@ -127,8 +141,14 @@ namespace Heimevernet_Prosjekt.Controllers
             return DoneOrRedirect(need.Id);
         }
 
-        // Asked by the form when a place is chosen: active needs whose circle contains the point (for the orange box)
-        // Docs: Return JSON from a controller action - https://learn.microsoft.com/aspnet/core/web-api/action-return-types
+        /// <summary>
+        /// Retrieves active resource needs near the specified coordinates.
+        /// Asked by the form when a place is chosen: active needs whose circle contains the point (for the orange box)
+        /// Docs: Return JSON from a controller action - https://learn.microsoft.com/aspnet/core/web-api/action-return-types
+        /// </summary>
+        /// <param name="lat">The latitude in degrees.</param>
+        /// <param name="lng">The longitude in degrees.</param>
+        /// <returns>A JSON response containing active resource needs and their distances from the specified coordinates.</returns>
         [HttpGet]
         public IActionResult ActiveAt(double lat, double lng)
         {
@@ -198,6 +218,12 @@ namespace Heimevernet_Prosjekt.Controllers
             return View("Create", model);
         }
 
+        /// <summary>
+        /// "Rediger": the same form as "Meld behov", filled in. Lines with requests are locked (help with AI)
+        /// </summary>
+        /// <param name="model">The data used to update the resource need.</param>
+        /// <returns>An action result that indicates whether the request was invalid, the resource was not found, the user is
+        /// unauthorized, the need is closed, validation failed, or the update succeeded.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(ReportNeedViewModel model)
@@ -249,6 +275,12 @@ namespace Heimevernet_Prosjekt.Controllers
             return BackToNeed(need.Id); // in the side panel it stays in the panel, without menu and a second map (help with AI)
         }
 
+        /// <summary>
+        /// Deletes the specified resource need.
+        /// </summary>
+        /// <param name="id">The identifier of the resource need to delete.</param>
+        /// <returns>A not-found result if the resource need does not exist, a forbidden result if deletion is unauthorized, or a
+        /// redirect to the resource need list after successful deletion.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Delete(int id)
@@ -347,7 +379,10 @@ namespace Heimevernet_Prosjekt.Controllers
             }
         }
 
-        // Kontaktpunkt: half a position is removed, and a place without a name is called "Kontaktpunkt" (help with AI)
+        /// <summary>
+        /// Cleans and normalizes meeting point data: Kontaktpunkt: half a position is removed, and a place without a name is called "Kontaktpunkt" (help with AI)
+        /// </summary>
+        /// <param name="model">The meeting data to clean.</param>
         private static void CleanMeeting(ReportNeedViewModel model)
         {
             model.MeetingPointName = model.MeetingPointName?.Trim();
@@ -362,7 +397,12 @@ namespace Heimevernet_Prosjekt.Controllers
             }
         }
 
-        // The types for the dropdowns and chips, same list as resources ("Annet" last)
+        /// <summary>
+        /// Loads resource types, categorized types, and the six most popular types into view data.
+        /// The types for the dropdowns and chips, same list as resources ("Annet" last)
+        /// </summary>
+        /// <remarks>Excludes categories without types and uses the category icon when a type does not
+        /// have its own icon.</remarks>
         private void LoadTypes()
         {
             ViewData["ResourceTypes"] = _typeRepository.GetAll();
@@ -385,7 +425,12 @@ namespace Heimevernet_Prosjekt.Controllers
             return $"{lines.Count} behov";
         }
 
-        // "1 × Husly og bygg, 2 × Motoriserte kjøretøy" for the green message
+        /// <summary>
+        /// Creates a comma-separated summary of the specified need lines.
+        /// "1 × Husly og bygg, 2 × Motoriserte kjøretøy" for the green message
+        /// </summary>
+        /// <param name="lines">The need lines to summarize.</param>
+        /// <returns>A comma-separated summary containing each line's quantity and type.</returns>
         private static string Summary(List<NeedLineInput> lines)
         {
             return string.Join(", ", lines.Select(line => $"{line.Quantity} × {line.Type}"));
