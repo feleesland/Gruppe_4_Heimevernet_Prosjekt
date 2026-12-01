@@ -13,34 +13,73 @@ Gruppe 4 består av følgende medlemmer:
 Hans Georg Hjelmeland, Christian W. Bjåland, Peter Eikenes, Astrid E. Skadberg, Filip Emil Leesland, Ali Mirzaei
 
 # Hvordan sette opp og kjøre Ressurs-Varden
+
 Steg-for-steg guide for å sette opp og kjøre Ressurs-Varden på lokal maskin.
 
-**Steg 1:** Pass på at Docker Desktop er installert og kjører på maskinen din.
+## 1. Installer påkrevd programvare
 
-**Steg 2:** Klon repositoryet fra GitHub til ønsket mappe på maskinen din.
+* **Git**: last ned fra [git-scm.com](https://git-scm.com/install/)
+* **Visual Studio 2026** med støtte for .NET 10
+* **Docker Desktop**: last ned fra [docker.com](https://www.docker.com/products/docker-desktop/)
 
-**Steg 3:** Åpne cloned repository i Visual Studio 2022 eller nyere.
+Start Docker Desktop etter installasjonen, og kontroller at Docker kjører (kjør i PowerShell):
 
-**Steg 4:** Åpne Visual Studio og naviger til mappen Heimevernet_Prosjekt.AppHost.
+```
+docker --version
+docker ps
+```
 
-**Steg 5:** Sjekk solution explorer om Heimevernet_Prosjekt.AppHost er satt som startprosjekt. Hvis ikke, høyreklikk på prosjektet og velg "Set as StartUp Project".
+## 2. Klon repositoryet
 
-**Steg 6:** Press Ctrl+F5 for å starte applikasjonen uten debugging. Dette vil starte Aspire og MariaDB i en Docker-container.
+Naviger til ønsket mappe og kjør:
 
-**Steg 7:** Applikasjonen vil kjøre en local host i Aspire-dashbord. vent til alt starter opp og klikk på lenken bak prosjektet for å åpne Ressurs-Varden i nettleseren din.
+```
+git clone https://github.com/feleesland/Gruppe_4_Heimevernet_Prosjekt.git
+```
 
-**LOGIN:**
+## 3. Start applikasjonen
 
-Du kan registrere en ny bruker eller logge inn med testkontoene som er opprettet i utviklingsmiljøet.
-Om du registrerer en ny bruker, vil du motta en e-post med en lenke for å bekrefte e-postadressen din. Klikk på lenken for å fullføre registreringen Lenken vil komme i Aspire sin terminal for prosjektet da du registerer.
+1. Åpne `Heimevernet_Prosjekt.slnx` i Visual Studio.
+2. Sjekk i Solution Explorer at `Heimevernet_Prosjekt.AppHost` er satt som startprosjekt. Hvis ikke: høyreklikk på prosjektet og velg **Set as Startup Project**.
+3. Trykk **Ctrl+F5** for å starte uten debugging.
 
-Testkontoene er:
-- admin@test.local
-- operator@test.local
-- user@test.local
+Aspire vil da:
 
-Passord for test kontoer: **test123**
+1. Starte MariaDB i en Docker-container.
+2. Opprette databasen `heimevernetdb` i containeren.
+3. Starte applikasjonen.
+4. Automatisk kjøre database-migreringer.
+5. Starte Aspire Dashboard.
 
+Første oppstart kan ta litt tid fordi Docker må laste ned MariaDB-imaget.
+
+## 4. Åpne applikasjonen
+
+Vent til alt har startet opp i Aspire-dashbordet. Klikk på lenken ved siden av prosjektet for å åpne Ressurs-Varden i nettleseren.
+
+## 5. Logg inn
+
+Du kan registrere en ny bruker eller logge inn med testkontoene fra utviklingsmiljøet.
+
+Hvis du registrerer en ny bruker, må e-postadressen bekreftes. Bekreftelseslenken vises i Aspire sin terminal/logg for prosjektet.
+
+Testkontoer:
+
+* admin@test.local
+* operator@test.local
+* user@test.local
+
+Passord for alle testkontoene: **test123**
+
+## Stoppe applikasjonen
+
+Lukk konsollvinduet der Aspire kjører, eller trykk Ctrl+C i det.
+
+MariaDB-containeren kan fortsatt finnes i Docker etterpå fordi prosjektet bruker et persistent data volume. Databasedata beholdes dermed ved neste oppstart. Se kjørende containere med:
+
+```
+docker ps
+```
 
 ## Drift
 Applikasjonen vår kjøres på .NET 10 og gjennom .NET Aspire for oppstart og sammenkobling av nettløsningen og databasen. 
@@ -148,71 +187,6 @@ Testkjøringen inneholdt **31 testkjøringer**. Alle testene bestod: **31 bestå
 
 Den parameteriserte sikkerhetstesten kjøres med fire ulike URL-varianter. Derfor blir det **31 testkjøringer**, selv om oversikten inneholder **28 testmetoder**.
 
-## Kjør applikasjonen på lokal maskin
-
-### Installer påkrevd programvare
-* Git
-  * Last ned fra [git-scm.com](https://git-scm.com/install/)
-* .NET 10 SDK
-  * Last ned fra [dotnet.microsoft.com](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
-  * Kontroller at .NET 10.x.x er installert med PowerShell:
-  ```
-  dotnet --version
-  ```
-  
-* Docker Desktop
-  * Last ned fra [docker.com](https://www.docker.com/products/docker-desktop/)
-  * Start Docker Desktop etter installasjonen.
-  * Kontroller at Docker kjører:
-  ```
-  docker --version
-  docker ps
-   ```
-
-### Klon repositoryet
-
-Naviger til ønsket mappe og klon repositoriet: 
-```
-git clone https://github.com/feleesland/Gruppe_4_Heimevernet_Prosjekt.git
-```
-
-Naviger til den nye mappen og kontroller at repositoryet ble klonet, mappen skal innholde blant annet:
-```
-Heimevernet_Prosjekt.slnx
-Heimevernet_Prosjekt.AppHost
-Heimevernet_Prosjekt
-```
-
-### Gjenopprett prosjektet
-Dette laste ned nødvendige NuGet-pakker og Aspire-avhengigheter.
-Kjør dette fra roten av repositoriet:
-```
-dotnet restore
-```
-
-### Start applikasjonen med Aspire
-Kjør følgende kommando for å starte AppHost-prosjektet:
-```
-dotnet run --project .\Heimevernet_Prosjekt.AppHost\Heimevernet_Prosjekt.AppHost.csproj
-```
-Ved oppstart vil Aspire:
-1. Starte MariaDB i en Docker-container.
-2. Opprette databasen heimevernetdb i containeren.
-3. Starte applikasjonen.
-4. Automatisk kjøre database-migreringer.
-5. Starte Aspire Dashboard.
-Første oppstart kan ta litt tid fordi Docker må laste ned MariaDB-imaget.
-
-For å åpne Aspire-dashboardet, Ctrl+klikk på "Dashboard" som dukker opp i PowerShell vinduet. Man kan også klippe og lime lenken inn i en nettleser.
-
-### Stoppe applikasjonen
-Trykk Ctrl+C i PowerShell-vinduet der Aspire kjører.
-
-MariaDB-containeren kan fortsatt finnes i Docker etterpå fordi prosjektet bruker et persistent data volume. Dette gjør at databasedata beholdes ved neste oppstart.
-Se kjørende containere med:
-```
-docker ps
-```
 ## Vår bruk av KI i prosjektet
 KI verktøyene gruppen har brukt har vært blant annet GitHub Copilot Chat, ChatGPT, Claude og Anara.
 
