@@ -10,7 +10,7 @@ Løsningen skal bidra til å koble behov fra offentlige aktører med tilgjengeli
 
 Gruppe 4 består av følgende medlemmer:
 
-Hans Georg Hjelmeland, Christian W. Bjåland, Peter Eikenes, Astrid E. Skadberg, Filip Emil Leesland, og Ali Mirzaei
+Hans Georg Hjelmeland, Christian W. Bjåland, Peter Eikenes, Astrid E. Skadberg, Filip Emil Leesland, og Ali Mirzaei (avmeldte seg før Wiseflow-innleveringen)
 
 ## Drift
 Applikasjonen vår kjøres på .NET 10 og gjennom .NET Aspire for oppstart og sammenkobling av nettløsningen og databasen. 
