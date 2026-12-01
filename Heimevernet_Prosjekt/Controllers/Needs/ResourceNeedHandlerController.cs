@@ -23,6 +23,13 @@ namespace Heimevernet_Prosjekt.Controllers
         private readonly IResourceTypeRepository _typeRepository;
         private readonly IResourceRequestRepository _requestRepository;
 
+        /// <summary>
+        /// Initializes a new instance of the ResourceNeedHandlerController class.
+        /// </summary>
+        /// <param name="resourceNeedRepository">The repository for managing resource needs.</param>
+        /// <param name="typeRepository">The repository for managing resource types.</param>
+        /// <param name="authorizationService">The service for performing authorization checks.</param>
+        /// <param name="requestRepository">The repository for managing resource requests.</param>
         public ResourceNeedHandlerController(
             IResourceNeedRepository resourceNeedRepository,
             IResourceTypeRepository typeRepository,
@@ -419,7 +426,12 @@ namespace Heimevernet_Prosjekt.Controllers
             ViewData["PopularTypes"] = _resourceNeedRepository.GetPopularTypes(6);
         }
 
-        // "1 behov" / "3 behov" (same word in singular and plural)
+        /// <summary>
+        /// Counts the input lines and returns the count formatted as text.
+        /// "1 behov" / "3 behov" (same word in singular and plural)
+        /// </summary>
+        /// <param name="lines">The lines to count.</param>
+        /// <returns>A string containing the number of lines followed by "behov".</returns>
         private static string CountText(List<NeedLineInput> lines)
         {
             return $"{lines.Count} behov";
