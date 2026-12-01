@@ -7,16 +7,12 @@ using Microsoft.AspNetCore.Mvc.ApiExplorer;
 using System.Security.Claims;
 using Heimevernet_Prosjekt.Models.Entities;
 
-
-
-
 namespace Heimevernet_Prosjekt.Controllers
 {
     // Must be logged in; who can edit and delete is checked by ResourceAuthorizationHandler - Docs: Introduction to authorization
     // https://learn.microsoft.com/aspnet/core/security/authorization/introduction
     // [ValidateAntiForgeryToken] on all POST methods - Docs: Prevent Cross-Site Request Forgery (XSRF/CSRF) attacks
     // https://learn.microsoft.com/aspnet/core/security/anti-request-forgery
-    //[Authorize(Roles = RoleNames.Admin)]
     [Authorize]
     public class ResourceHandlerController : Controller
     {
@@ -190,35 +186,6 @@ namespace Heimevernet_Prosjekt.Controllers
             return RedirectToAction("List", "Resource");
         }
 
-        [HttpGet]
-        [Authorize(Roles = "Admin,Operator")]
-        public IActionResult ChangeStatus(int id)
-        {
-            var resource = _resourceRepository.GetById(id);
-            if (resource == null)
-            {
-                return NotFound();
-            }
-            return View(resource);
-        }
-
-        //[HttpPost]
-        //[ValidateAntiForgeryToken]
-        //[Authorize(Roles = "Admin,Operator")]
-        //public IActionResult ChangeStatus(int id, string status)
-        //{
-        //    var resource = _resourceRepository.GetById(id);
-        //    if (resource == null)
-        //    {
-        //        return NotFound();
-        //    }
-        //    resource.Status = status;
-
-        //    _resourceRepository.Save();
-
-        //    return RedirectToAction("List", "Resource");
-
-        //}
         // Checks the uploaded picture before it is saved: only images, max 5 MB - Docs: Upload files in ASP.NET Core (security considerations)
         // https://learn.microsoft.com/aspnet/core/mvc/models/file-uploads
         private void ValidateImage(IFormFile? image)

@@ -64,8 +64,6 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     options.Password.RequireNonAlphanumeric = false;
     options.Password.RequireUppercase = false;
 
-    // Expo demo (disabled): email confirmation could be switched off in appsettings. Kept for reference, not in use (help with AI)
-    // options.SignIn.RequireConfirmedAccount = builder.Configuration.GetValue("Auth:RequireConfirmedAccount", true);
     options.SignIn.RequireConfirmedAccount = true;
     options.User.RequireUniqueEmail = true;
     options.Lockout.AllowedForNewUsers = true;

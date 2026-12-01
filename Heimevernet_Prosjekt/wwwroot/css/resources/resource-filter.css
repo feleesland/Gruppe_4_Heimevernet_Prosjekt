@@ -1,0 +1,253 @@
+﻿/* The resource filter (_ResourceFilter.cshtml, resource-filter.js): Kart, Ressursoversikt and Behov (help with AI)
+   Docs: https://getbootstrap.com/docs/5.3/forms/checks-radios/ */
+
+/* "Type ressurs" in the filter, grouped by category (resource-filter.js): ▸/▾, the category's checkbox and the sum */
+.rf-cat {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .2rem 0;
+}
+
+    .rf-cat:not(:has(.rf-cat-toggle)) {
+        padding-left: 1.9rem; /* lines up with the categories that have an arrow */
+    }
+
+.rf-cat-name {
+    font-weight: 500;
+}
+
+.rf-cat-toggle {
+    width: 1.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+}
+
+.rf-cat-types {
+    margin: 0 0 .25rem 1.9rem;
+    padding-left: .5rem;
+    border-left: 2px solid var(--bs-border-color);
+}
+
+/* The filter: each part is a card with an icon, the numbers are small pills, and a chosen row has
+   a bold name and a green pill (the tick shows it too, not only the colour) (help with AI) */
+.rf-section {
+    margin-bottom: 1rem;
+    padding: .75rem 1rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: .75rem;
+    background: var(--bs-tertiary-bg);
+}
+
+.rf-section-title {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    margin-bottom: .5rem;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.rf-pill {
+    min-width: 1.75rem;
+    padding: 0 .5rem;
+    border-radius: 999px;
+    background: var(--bs-secondary-bg);
+    color: var(--bs-secondary-color);
+    font-size: .8rem;
+    text-align: center;
+}
+
+    .rf-pill:empty {
+        display: none;
+    }
+
+.rf-cat-icon {
+    font-size: 1.15rem;
+}
+/* A chosen row: the name a little bolder and a green pill. Not too heavy, also in light mode */
+#rfPanel .is-picked > label,
+#rfPanel .is-picked > .rf-cat-name {
+    font-weight: 600;
+}
+
+#rfPanel .is-picked .rf-pill {
+    background: var(--bs-success);
+    color: #fff;
+}
+
+/* The pills keep the same height and don't shrink, so the numbers line up */
+#rfPanel .rf-pill {
+    flex-shrink: 0;
+    align-self: center;
+    line-height: 1.35rem;
+    font-weight: 600;
+}
+
+/* Green checkboxes in the filter, like the rest of the site (also the half-ticked category) */
+#rfPanel .form-check-input:checked,
+#rfPanel .form-check-input:indeterminate {
+    border-color: var(--bs-success);
+    background-color: var(--bs-success);
+}
+
+/* "Nullstill alt" and "Velg punkt på kartet": clear buttons with an icon, also in dark mode */
+.rf-reset {
+    border: 1px solid var(--bs-secondary-color);
+    color: var(--bs-body-color);
+    font-weight: 600;
+}
+
+    .rf-reset:hover {
+        background: var(--bs-secondary-bg);
+    }
+
+/* "Avstand fra et punkt": the "Fra" field, its list and the chosen place as a green tag (help with AI) */
+.rf-from {
+    position: relative;
+}
+
+/* The places under the "Fra" field, on top of the rest of the filter */
+.rf-from-list {
+    position: absolute;
+    z-index: 1200;
+    left: 0;
+    right: 0;
+    max-height: 16rem;
+    overflow-y: auto;
+    margin-top: .25rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: .5rem;
+    background: var(--bs-body-bg);
+    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .2);
+}
+
+.rf-from-item {
+    display: block;
+    width: 100%;
+    padding: .4rem .75rem;
+    border: 0;
+    background: none;
+    color: var(--bs-body-color);
+    text-align: left;
+}
+
+    .rf-from-item small {
+        display: block;
+        color: var(--bs-secondary-color);
+    }
+
+    .rf-from-item:hover,
+    .rf-from-item:focus {
+        background: var(--bs-secondary-bg);
+        outline: none;
+    }
+
+.rf-from-empty {
+    padding: .5rem .75rem;
+    color: var(--bs-secondary-color);
+}
+
+.rf-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .15rem .3rem .15rem .6rem;
+    border: 1px solid var(--bs-success-border-subtle);
+    border-radius: 999px;
+    background: var(--bs-success-bg-subtle);
+    color: var(--bs-success-text-emphasis);
+    font-weight: 600;
+}
+
+.rf-tag-clear {
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    line-height: 1;
+}
+
+    .rf-tag-clear:hover {
+        background: var(--bs-success-border-subtle);
+    }
+
+/* "Avstand fra et punkt" (help with AI): ⌖ inside the field, the links under it, the distances as chips and the warning */
+.rf-field {
+    position: relative;
+}
+
+    .rf-field .form-control {
+        padding-right: 2.25rem;
+    }
+
+.rf-field-btn {
+    position: absolute;
+    top: 50%;
+    right: .25rem;
+    transform: translateY(-50%);
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 0;
+    border-radius: .35rem;
+    background: none;
+    color: var(--bs-success-text-emphasis);
+}
+
+    .rf-field-btn:hover {
+        background: var(--bs-secondary-bg);
+    }
+
+.rf-link {
+    color: var(--bs-success-text-emphasis);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.rf-km-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+    margin-top: .6rem;
+}
+
+    .rf-km-list[hidden] {
+        display: none;
+    }
+
+.rf-km {
+    padding: .15rem .65rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 999px;
+    background: none;
+    color: var(--bs-body-color);
+    font-size: .85rem;
+}
+
+    .rf-km small {
+        margin-left: .15rem;
+        color: var(--bs-secondary-color);
+    }
+
+    .rf-km:hover {
+        background: var(--bs-secondary-bg);
+    }
+
+    .rf-km.is-on {
+        border-color: var(--bs-success-border-subtle);
+        background: var(--bs-success-bg-subtle);
+        color: var(--bs-success-text-emphasis);
+        font-weight: 600;
+    }
+
+.rf-warn {
+    color: var(--bs-warning-text-emphasis);
+}
+
+#rfRadiusCustom[hidden] {
+    display: none !important; /* d-flex would otherwise win over hidden */
+}

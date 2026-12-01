@@ -126,7 +126,6 @@ public sealed class ResourceControllerTests
                 It.Is<IEnumerable<IAuthorizationRequirement>>(requirements =>
                     requirements.Contains(ResourceOperations.Read))))
             .ReturnsAsync(AuthorizationResult.Failed());
-            //.ReturnsAsync(AuthorizationResult.Failed());
         var controller = CreateController(repository, authorization);
 
         var result = await controller.List();

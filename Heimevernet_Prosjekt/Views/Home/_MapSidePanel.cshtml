@@ -1,0 +1,50 @@
+﻿@* One side panel on the left, like Google Maps (on phones a sheet at the bottom). It shows one thing at a time: Liste, Filter,
+   a resource or a need (the pages themselves with ?embed=1). While a need is open you can look at a resource and go back with ‹ *@
+<aside id="sidePanel" class="side-panel" hidden aria-label="Sidepanel">
+	@* Phones: the grip at the top of the sheet. Tap or drag up = full height, drag down = half height or close *@
+	<button type="button" id="sidePanelGrip" class="side-panel-grip" aria-label="Gjør panelet større" aria-expanded="false"><span aria-hidden="true"></span></button>
+	@* Drag the right edge to change the width (also ← → with the keyboard) *@
+	<div id="sidePanelResize" class="side-panel-resize" role="separator" aria-orientation="vertical"
+		 aria-label="Endre bredden på panelet" tabindex="0"></div>
+	<div class="side-panel-head">
+		<button type="button" id="sidePanelBack" class="btn btn-sm btn-link p-0" hidden onclick="sidePanelBack()"></button>
+		<span id="sidePanelTitle" class="small fw-semibold"></span>
+		@* Liste | Filter (help with AI): the resources that match the filter, and the filter itself *@
+		<div id="panelTabs" class="panel-tabs" role="tablist" hidden>
+			<button type="button" id="tabHits" class="panel-tab" role="tab" onclick="showView('hits')"><i class="ti ti-list" aria-hidden="true"></i> Liste <span id="tabHitsCount" class="badge rounded-pill"></span></button>
+			<button type="button" id="tabFilter" class="panel-tab" role="tab" onclick="showView('filter')"><i class="ti ti-filter" aria-hidden="true"></i> Filter <span id="tabFilterCount" class="badge rounded-pill" hidden></span></button>
+		</div>
+		@* A button (a link that looks like one, since it opens another page), next to ✕ on the right *@
+		<a id="sidePanelFull" href="#" class="btn btn-sm btn-outline-secondary panel-full-btn ms-auto" hidden><i class="ti ti-external-link" aria-hidden="true"></i> <span class="d-none d-sm-inline">Åpne på </span>egen side</a>
+		<button type="button" class="btn-close ms-auto" onclick="closeSidePanel()" aria-label="Lukk panelet"></button>
+	</div>
+	@* Need mode: what you are doing, and what the rings on the map mean (text + icon, not only colour) *@
+	<div id="needModeInfo" class="need-mode-info" role="status" hidden>
+		<div>🎯 Klikk på en ressurs på kartet for å velge den til <strong id="needModeName"></strong></div>
+		<div class="need-mode-legend">
+			<span><span class="ring-dot" aria-hidden="true"></span>Kan velges</span>
+			<span><span class="ring-dot ring-picked" aria-hidden="true">✓</span>Valgt</span>
+		</div>
+	</div>
+	<div id="filterPanelBody" class="side-panel-list" hidden>
+		<partial name="_ResourceFilter" />
+	</div>
+	@* "Liste": the resources on the map that match the filter, with Eksporter (renderHits below) *@
+	<div id="hitsPanelBody" class="side-panel-list" hidden>
+		<div class="d-flex align-items-center gap-2">
+			<strong id="hitsSummary"></strong>
+			<div class="dropdown ms-auto">
+				<button type="button" class="btn btn-sm rf-reset dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="ti ti-download" aria-hidden="true"></i> Eksporter</button>
+				<ul class="dropdown-menu dropdown-menu-end">
+					<li><button type="button" class="dropdown-item" data-map-export="csv"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> CSV (Excel)</button></li>
+					<li><button type="button" class="dropdown-item" data-map-export="json"><i class="ti ti-braces" aria-hidden="true"></i> JSON</button></li>
+				</ul>
+			</div>
+		</div>
+		<div id="hitsList"></div>
+		<a id="hitsOpenList" class="d-block text-center small mt-3" href="#" data-url="@Url.Action("List", "Resource")">Åpne i Ressursoversikt ↗</a>
+	</div>
+	<div id="resourcePanelPick" class="px-3 pt-2" hidden></div>
+	<iframe id="resourcePanelFrame" title="Ressurs" hidden></iframe>
+	<iframe id="needPanelFrame" title="Behov" hidden></iframe>
+</aside>

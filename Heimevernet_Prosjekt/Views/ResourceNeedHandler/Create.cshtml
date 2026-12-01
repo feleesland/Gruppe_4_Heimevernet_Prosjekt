@@ -20,12 +20,12 @@
     var radiusOther = !radiusPresets.Contains(Model.RadiusKm);
 }
 
-<link rel="stylesheet" href="~/css/need-form.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/needs/need-form.css" asp-append-version="true" />
 
 <h1 class="h3 mb-3">@ViewData["Title"]</h1>
 
 @* Docs: Tag Helpers in forms (also adds the antiforgery token) - https://learn.microsoft.com/aspnet/core/mvc/views/working-with-forms
-   data-*: read by wwwroot/js/need-form.js *@
+   data-*: read by wwwroot/js/needs/need-form.js *@
 <form asp-controller="ResourceNeedHandler" asp-action="@(editing ? "Edit" : "Create")" method="post" id="needForm"
       data-editing="@(editing ? "true" : "false")" data-active-url="@Url.Action("ActiveAt", "ResourceNeedHandler")">
     <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
@@ -270,6 +270,6 @@
 <script type="application/json" id="needLines">@Json.Serialize(Model.Lines)</script>
 
 @section Scripts {
-    <script src="~/js/location-picker.js" asp-append-version="true"></script>
-    <script src="~/js/need-form.js" asp-append-version="true"></script>
+    <script src="~/js/shared/location-picker.js" asp-append-version="true"></script>
+    <script src="~/js/needs/need-form.js" asp-append-version="true"></script>
 }

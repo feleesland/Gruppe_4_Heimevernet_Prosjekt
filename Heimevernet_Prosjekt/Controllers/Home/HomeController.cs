@@ -18,9 +18,6 @@ public class HomeController : Controller
         _context = context;
     }
 
-   
-    //definerer en liste som en in-memory lagring
-    private static List<PositionModel> positions = new List<PositionModel>();
     // The front page, with "Aktive kriser": needs that have "Info til innbyggere", for everyone (help with AI)
     // Needs without an update are not public. "Nylig løst" = closed the last 7 days
     public IActionResult Index()
@@ -111,38 +108,6 @@ public class HomeController : Controller
     public IActionResult Map()
     {
         return View();
-    }
-    [HttpPost]
-    public IActionResult Map(PositionModel model)
-    {
-        if (ModelState.IsValid)
-        {
-            //Legger ny posisjon til "positions" listen
-            positions.Add(model);
-
-            return View("Kart", positions);
-        }
-        return View();
-    }
-
-
-    [HttpGet]
-    public async Task<IActionResult> PermanentMapMarker()
-    {
-        var locations = await _context.PermanentMapMarkers
-            .AsNoTracking()
-            .Select(x => new
-            {
-                id = x.Id,
-                name = x.Name,
-                type = x.Type,
-                latitude = x.Latitude,
-                longitude = x.Longitude,
-                description = x.Description
-            })
-            .ToListAsync();
-
-        return Json(locations);
     }
 
     [HttpGet]

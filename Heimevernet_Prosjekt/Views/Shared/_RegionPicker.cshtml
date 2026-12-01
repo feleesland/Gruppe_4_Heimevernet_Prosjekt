@@ -1,10 +1,10 @@
 ﻿@using Heimevernet_Prosjekt.Models.ViewModels
 @model RegionPickerViewModel
-@* The area (help with AI): one kommune, chosen once and remembered in the browser (wwwroot/js/region-picker.js), like the address
+@* The area (help with AI): one kommune, chosen once and remembered in the browser (wwwroot/js/shared/region-picker.js), like the address
    at a pizza place. Shared by Oversikt, Ressurser and Behov, so the choice follows you between them.
    Oversikt shows it as a big line; the lists at the start of the list bar (Compact, the bar turns green), with the picker as a box
    under «Bytt område». The number is in the list bar there, so it is not repeated here *@
-<link rel="stylesheet" href="~/css/region-picker.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/shared/region-picker.css" asp-append-version="true" />
 <div id="regionPage" hidden data-region="@Model.Region" data-url="@Model.Url" data-required="@(Model.OpenPicker ? "true" : "false")"></div>
 <script type="application/json" id="regionList">@Json.Serialize(Model.Regions.Select(r => new { name = r.Name, needs = r.Needs, resources = r.Resources }))</script>
 
@@ -94,4 +94,4 @@
         }
     </section>
 </div>
-<script src="~/js/region-picker.js" asp-append-version="true" defer></script>
+<script src="~/js/shared/region-picker.js" asp-append-version="true" defer></script>

@@ -1,0 +1,90 @@
+﻿@using Heimevernet_Prosjekt.Models.ViewModels.ResourceNeed
+@using Heimevernet_Prosjekt.Models.Entities
+@model ResourceNeedViewModel
+@* A closed need (help with AI): why, a few numbers, what is still out (oldest first), and the log open.
+   The reason is read from the log line «Avsluttet behovet: «…»» *@
+@{
+    var embed = Context.Request.Query["embed"] == "1";
+    var log = ViewData["Log"] as IReadOnlyList<ResourceNeedLog> ?? new List<ResourceNeedLog>();
+    var closeEntry = log.Where(e => e.Text.StartsWith("Avsluttet behovet")).OrderByDescending(e => e.At).FirstOrDefault();
+    var closeReason = closeEntry == null ? null : closeEntry.Text[(closeEntry.Text.IndexOf('«') + 1)..].TrimEnd('»');
+    var wanted = Model.Lines.Sum(l => l.Quantity);
+    var covered = Model.Lines.Sum(l => Math.Min(l.Accepted, l.Quantity));
+    var asked = Model.Lines.Sum(l => l.Requests.Count);
+    var outList = Model.Lines.SelectMany(l => l.Requests)
+        .Where(r => r.Status == RequestStatus.Godtatt && r.ReturnedAt == null)
+        .OrderBy(r => r.DeliveredAt ?? r.SentAt)
+        .ToList();
+}
+
+<section class="mb-3" aria-labelledby="npClosedTitle">
+    <h2 id="npClosedTitle" class="np-section-title">
+        <i class="ti ti-flag-check" aria-hidden="true"></i> Avsluttet @OsloShort(Model.ClosedAt!.Value)@(closeEntry != null ? $" av {closeEntry.UserName}" : "")
+    </h2>
+    @if (!string.IsNullOrEmpty(closeReason))
+    {
+        <p class="np-description mb-2">«@closeReason»</p>
+    }
+    <div class="np-stats">
+        <div class="np-stat"><b>@covered av @wanted</b><span>dekket</span></div>
+        <div class="np-stat"><b>@asked</b><span>forespørsler sendt</span></div>
+        <div class="np-stat"><b>@(Model.CreatedAt != null ? DurationText(Model.ClosedAt.Value - Model.CreatedAt.Value) : "–")</b><span>varte</span></div>
+        <div class="np-stat @(outList.Count > 0 ? "is-out" : "")"><b>@outList.Count</b><span>ikke levert tilbake</span></div>
+    </div>
+</section>
+
+@* «↩︎ Lever tilbake»: what is still out, the longest first. Red with ⚠ after 3 days (icon + text, not colour alone) *@
+@if (outList.Count > 0)
+{
+    <section class="np-return" aria-labelledby="npReturnTitle">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <h2 id="npReturnTitle" class="h6 mb-0">↩︎ Lever tilbake (@outList.Count)</h2>
+            @if (outList.Count > 1)
+            {
+                <form asp-controller="ResourceNeedHandler" asp-action="MarkAllReturned" method="post" class="ms-auto np-noprint">
+                    <input type="hidden" name="needId" value="@Model.Id" />
+                    @if (embed)
+                    {
+                        <input type="hidden" name="embed" value="1" />
+                    }
+                    <button type="submit" class="btn btn-sm np-return-btn" data-confirm="Er alle @outList.Count ressursene levert tilbake til eierne?">↩︎ Marker alle</button>
+                </form>
+            }
+        </div>
+        <p class="small text-body-secondary mb-2">Behovet blir «Løst» når alt er levert tilbake til eierne.</p>
+        <div class="np-list">
+            @foreach (var r in outList)
+            {
+                var since = r.DeliveredAt ?? r.SentAt;
+                var days = (int)(DateTime.UtcNow - since).TotalDays;
+                <div class="np-req @(days >= 3 ? "is-late" : "")">
+                    <div class="np-req-main">
+                        <b>@r.ResourceName</b>
+                        <span class="small text-body-secondary">
+                            · @r.OwnerName
+                            @if (!string.IsNullOrEmpty(r.OwnerPhone))
+                            {
+                                <text>·</text> <a href="tel:@r.OwnerPhone">☎ @r.OwnerPhone</a>
+                            }
+                        </span>
+                        <div class="small @(days >= 3 ? "text-danger-emphasis fw-semibold" : "text-body-secondary")">
+                            @(days >= 3 ? "⚠ " : "")@(r.DeliveredAt != null ? "Levert" : "Godtatt") @OsloShort(since) · @(days == 0 ? "ute i dag" : days == 1 ? "1 dag ute" : $"{days} dager ute")
+                        </div>
+                    </div>
+                    <form asp-controller="ResourceNeedHandler" asp-action="MarkReturned" method="post" class="np-noprint">
+                        <input type="hidden" name="needId" value="@Model.Id" />
+                        @if (embed)
+                        {
+                            <input type="hidden" name="embed" value="1" />
+                        }
+                        <button type="submit" name="returned" value="@r.Id" class="btn btn-sm np-return-btn"
+                                data-confirm="Er @r.ResourceName levert tilbake til eieren? Den blir ledig igjen.">
+                            ↩︎ Levert tilbake
+                        </button>
+                    </form>
+                </div>
+            }
+        </div>
+    </section>
+}
+<partial name="NeedPage/_NeedLog" model="true" />

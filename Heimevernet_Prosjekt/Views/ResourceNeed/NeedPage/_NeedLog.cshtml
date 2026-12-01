@@ -1,0 +1,36 @@
+﻿@using Heimevernet_Prosjekt.Models.ViewModels.ResourceNeed
+@using Heimevernet_Prosjekt.Models.Entities
+@model bool
+@* The log (help with AI): collapsed at the bottom with the latest entry while the need is active (model = false),
+   open at the top when it is closed (model = true) *@
+@{
+    var open = Model;
+    var log = ViewData["Log"] as IReadOnlyList<ResourceNeedLog> ?? new List<ResourceNeedLog>();
+    var latest = log.OrderByDescending(e => e.At).FirstOrDefault();
+}
+<details class="np-log" open="@open">
+    <summary>
+        <span class="fw-semibold">📋 Logg (@log.Count)</span>
+        @if (latest != null)
+        {
+            <span class="np-log-latest">· siste: @OsloShort(latest.At) @latest.UserName · @latest.Text</span>
+        }
+    </summary>
+    @if (log.Count == 0)
+    {
+        <p class="text-body-secondary small mt-2 mb-0">Ingenting er logget ennå.</p>
+    }
+    else
+    {
+        <ul class="list-group list-group-flush mt-2">
+            @foreach (var entry in log)
+            {
+                <li class="list-group-item small px-0">
+                    <span class="text-body-secondary">@OsloShort(entry.At)</span>
+                    · <strong>@entry.UserName</strong>
+                    · @entry.Text
+                </li>
+            }
+        </ul>
+    }
+</details>

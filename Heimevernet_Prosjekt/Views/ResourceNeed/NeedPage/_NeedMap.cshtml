@@ -1,0 +1,26 @@
+﻿@using Heimevernet_Prosjekt.Models.ViewModels.ResourceNeed
+@using Heimevernet_Prosjekt.Models.Entities
+@model ResourceNeedViewModel
+@* The map on the need page: the need, the circle, the ⚑ kontaktpunkt and the free resources - all lines that miss something,
+   or only the open line (need-page.js) (help with AI) *@
+@{
+    var planned = Model.Urgency == NeedUrgency.Planlagt;
+    var hasMeeting = HasMeeting(Model);
+}
+<div class="np-map-col">
+    <div id="detailMap" class="np-map rounded"
+         data-lat="@Invariant(Model.Latitude!.Value)"
+         data-lng="@Invariant(Model.Longitude!.Value)"
+         data-radius="@Invariant(Model.RadiusKm)"
+         data-planned="@(planned ? "true" : "false")"
+         data-meeting-lat="@(hasMeeting ? Invariant(Model.MeetingLatitude!.Value) : "")"
+         data-meeting-lng="@(hasMeeting ? Invariant(Model.MeetingLongitude!.Value) : "")"
+         data-meeting-name="@Model.MeetingPointName"></div>
+    @* Icon + text, not colour alone *@
+    <div class="np-legend small">
+        <span><i class="ti ti-map-pin-filled" aria-hidden="true"></i> Behovet</span>
+        <span><span class="meeting-flag np-flag-sm"><i class="ti ti-flag" aria-hidden="true"></i></span> Kontaktpunkt</span>
+        <span><span class="np-dot is-free"></span> Ledig</span>
+        <span><span class="np-dot is-picked">✓</span> Valgt</span>
+        <span><span class="np-dot is-outside"></span> Utenfor sirkelen</span>
+    </div>

@@ -36,7 +36,7 @@
     var nb = System.Globalization.CultureInfo.GetCultureInfo("nb-NO"); // "KRISTIANSAND" from Kartverket -> "Kristiansand"
 }
 
-<link rel="stylesheet" href="~/css/last-opened.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/shared/last-opened.css" asp-append-version="true" />
 
 @* The top row: the title and the buttons. The area is at the start of the list bar (B) *@
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3 no-print">
@@ -201,9 +201,9 @@
 </div>
 
 @section Scripts {
-    <script src="~/js/resource-filter.js" asp-append-version="true"></script>
-    <script src="~/js/resource-export.js" asp-append-version="true"></script>
-    <script src="~/js/last-opened.js" asp-append-version="true"></script>
+    <script src="~/js/resources/resource-filter.js" asp-append-version="true"></script>
+    <script src="~/js/resources/resource-export.js" asp-append-version="true"></script>
+    <script src="~/js/shared/last-opened.js" asp-append-version="true"></script>
     <script>
         // Ressursoversikt: the filter hides rows right away, without reloading.
         // Search and "Mine" are done by the server, so the page reloads when they change (help with AI)

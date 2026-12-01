@@ -1,0 +1,147 @@
+﻿/* The green top on all pages (_Layout.cshtml): phones, the search, the bell and account menus (help with AI)
+   Loaded last of the site files, like it was at the end of site.css
+   Docs: https://developer.mozilla.org/docs/Web/CSS/flex-basis */
+
+/* The top on phones (help with AI): logo, search, bell, A and ☰ on one line, also on 320–360 px.
+   flex-basis 0 lets the search take the space that is left instead of its placeholder's width, so nothing wraps.
+   overflow-x: clip stops the page from being wider than the screen (no white stripe on the right, no sideways scroll)
+   Docs: flex-basis (MDN) - https://developer.mozilla.org/docs/Web/CSS/flex-basis  ·  overflow clip (MDN) - https://developer.mozilla.org/docs/Web/CSS/overflow */
+
+@media (max-width: 1599.98px) {
+    .navbar .nav-search {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .navbar {
+        padding: 8px 10px;
+    }
+
+        .navbar .navbar-brand {
+            margin-right: .25rem;
+            padding: 0;
+        }
+
+            .navbar .navbar-brand img {
+                width: 30px;
+                height: auto;
+            }
+
+        .navbar .nav-search {
+            margin-left: .25rem !important;
+            margin-right: .25rem !important;
+        }
+
+    .search-box .form-control {
+        height: 38px;
+        padding-left: 2.2rem;
+        padding-right: 1.9rem;
+        font-size: .9rem;
+    }
+
+    .search-icon {
+        left: .75rem;
+    }
+
+    .navbar .account-nav .nav-link {
+        padding-left: .3rem;
+        padding-right: .3rem;
+    }
+
+        .navbar .account-nav .nav-link img {
+            width: 22px;
+        }
+
+    .navbar .account-nav .nav-item.ms-2 {
+        margin-left: .25rem !important;
+    }
+
+    .account-avatar {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+    }
+
+    .navbar .navbar-toggler {
+        margin-left: .35rem !important;
+        padding: .2rem .45rem;
+    }
+
+    /* The bell and account lists are never wider than the screen */
+    .notification-panel,
+    .account-menu {
+        max-width: calc(100vw - 1rem);
+    }
+}
+/* Phones (help with AI): the search field is hidden, and 🔍 opens it over the whole green top with ← to close.
+   PC and tablets keep the field in the menu */
+.search-back {
+    display: none;
+}
+
+@media (max-width: 575.98px) {
+    .navbar .nav-search {
+        display: none !important;
+    }
+
+    header.search-is-open .navbar .nav-search {
+        display: flex !important;
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        margin: 0 !important;
+        padding: 8px 10px;
+        background: #1e6447;
+    }
+
+    header.search-is-open .search-back {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 38px;
+        height: 38px;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        color: #fff;
+        font-size: 1.3rem;
+    }
+
+    .search-open-btn {
+        padding: .3rem .4rem !important;
+        font-size: 1.35rem;
+        line-height: 1;
+    }
+}
+/* The line under the green top: a darker green instead of Bootstrap's light grey, so it doesn't show as a white gap over the picture on the homepage */
+.navbar.border-bottom {
+    border-bottom-color: #164d36 !important;
+}
+
+/* Phone: the bell list, the ⚙ menu and the account menu hung from their buttons and slid off the left edge.
+   Below 576px they sit just under the header, full width with a small margin */
+@media (max-width: 575.98px) {
+    .navbar .dropdown-menu.account-menu,
+    .navbar .dropdown-menu.notification-panel {
+        position: fixed;
+        top: 4.75rem;
+        left: .5rem;
+        right: .5rem;
+        width: auto;
+        max-width: none;
+        max-height: calc(100vh - 6rem);
+        overflow-y: auto;
+    }
+}
+/* The links at the top never wrap: "Behov" stays on the same line, and the search shrinks instead (help with AI)
+   Docs: https://developer.mozilla.org/docs/Web/CSS/flex-wrap */
+@media (min-width: 576px) {
+    #mainNavigation > .navbar-nav:first-child {
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+}

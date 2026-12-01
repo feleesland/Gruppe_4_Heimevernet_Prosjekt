@@ -98,8 +98,6 @@ public sealed class AccountController(UserManager<ApplicationUser> userManager, 
             PhoneNumber = model.PhoneNumber,
             FirstName = model.FirstName,
             LastName = model.LastName
-            // Expo demo (disabled): without email confirmation the account was ready right away (help with AI)
-            // EmailConfirmed = !userManager.Options.SignIn.RequireConfirmedAccount
         };
         var result = await userManager.CreateAsync(user, model.Password);
         if (result.Succeeded)
@@ -107,20 +105,6 @@ public sealed class AccountController(UserManager<ApplicationUser> userManager, 
             // New accounts always get the User role, never chosen by the user - Docs: Role-based authorization
             // https://learn.microsoft.com/aspnet/core/security/authorization/roles
             await userManager.AddToRoleAsync(user, RoleNames.User);
-
-            // Expo demo (disabled): visitors could choose Operator when registering. Kept for reference, not in use (help with AI)
-            // Docs: https://learn.microsoft.com/aspnet/core/fundamentals/configuration
-            // var allowRoleChoice = HttpContext.RequestServices.GetRequiredService<IConfiguration>().GetValue("Auth:AllowRoleChoice", false);
-            // var role = allowRoleChoice && model.DemoRole == RoleNames.Operator ? RoleNames.Operator : RoleNames.User;
-            // await userManager.AddToRoleAsync(user, role);
-
-            // Expo demo (disabled): with confirmation switched off, the user was logged in right away (help with AI)
-            // Docs: https://learn.microsoft.com/aspnet/core/security/authentication/accconfirm
-            // if (!userManager.Options.SignIn.RequireConfirmedAccount)
-            // {
-            //     await signInManager.SignInAsync(user, isPersistent: false);
-            //     return RedirectToAction("Index", "Home");
-            // }
 
             // Send a link the user must click before they can log in - Docs: Account confirmation and password recovery
             // https://learn.microsoft.com/aspnet/core/security/authentication/accconfirm
@@ -146,12 +130,6 @@ public sealed class AccountController(UserManager<ApplicationUser> userManager, 
         var otherErrors = result.Errors.Where(e => !duplicateCodes.Contains(e.Code)).ToList();
         if (otherErrors.Count == 0)
         {
-            // Expo demo (disabled): without email the warning was shown on the page instead (help with AI)
-            // if (!userManager.Options.SignIn.RequireConfirmedAccount)
-            // {
-            //     ModelState.AddModelError(string.Empty, "Det finnes allerede en konto med denne e-posten.");
-            //     return View(model);
-            // }
             await emailSender.SendEmailAsync(
                 model.Email,
                 "Noen prøvde å registrere seg med e-posten din",

@@ -1,23 +1,14 @@
 ﻿@model Heimevernet_Prosjekt.Models.ViewModels.Account.RegisterViewModel
-@* Expo demo (disabled): the page read the demo switches from appsettings. Kept for reference, not in use (help with AI)
-@using Heimevernet_Prosjekt.Security.Authorization
-@inject Microsoft.Extensions.Configuration.IConfiguration Config
-*@
 
 @{
     ViewData["Title"] = "Registrer deg";
     var returnUrl = ViewData["ReturnUrl"] as string;
-    // Expo demo (disabled): the switches for the role choice and the "you don't need real details" box (help with AI)
-    // Docs: https://learn.microsoft.com/aspnet/core/mvc/views/dependency-injection
-    // var allowRoleChoice = Config.GetValue("Auth:AllowRoleChoice", false);
-    // var chosenRole = Model.DemoRole == RoleNames.Operator ? RoleNames.Operator : RoleNames.User;
-    // var demoMode = !Config.GetValue("Auth:RequireConfirmedAccount", true);
 }
 
-@* A card in the middle of the screen (.login-card in site.css). returnUrl follows along through the email link, so the user comes back to "Ny ressurs" *@
+@* A Bootstrap card in the middle of the screen. returnUrl follows along through the email link, so the user comes back to "Ny ressurs" *@
 <div class="row justify-content-center mt-5 pt-5">
     <div class="col-11 col-sm-8 col-md-6 col-lg-4">
-        <div class="card login-card shadow-sm">
+        <div class="card shadow-sm">
             <div class="card-body px-4 pt-5 pb-4">
                 <h1 class="h3 text-center fw-bold mb-4">@ViewData["Title"]</h1>
 
@@ -28,20 +19,6 @@
                 <form asp-action="Register" method="post">
                     <input type="hidden" name="returnUrl" value="@returnUrl" />
                     <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-                    @* Expo demo (disabled): a box telling visitors they don't need real details (help with AI)
-                    @if (demoMode)
-                    {
-                        <div class="demo-role mb-3" role="note">
-                            <div class="demo-role-title">
-                                <i class="ti ti-flask" aria-hidden="true"></i> Demo – bare for expoen
-                            </div>
-                            <p class="small mb-0">
-                                Du trenger ikke bruke ekte opplysninger. E-posten sjekkes ikke, så skriv gjerne noe som
-                                <strong>ola@test.no</strong> og telefon <strong>12345678</strong>.
-                            </p>
-                        </div>
-                    }
-                    *@
                     <div class="mb-3">
                         <label asp-for="FirstName" class="form-label"></label>
                         <input asp-for="FirstName" class="form-control" autocomplete="given-name" />
@@ -73,35 +50,6 @@
                         <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
                         <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
                     </div>
-
-                    @* Expo demo (disabled): visitors could choose Bruker or Operatør. Kept for reference, not in use (help with AI)
-                       Docs: Bootstrap toggle buttons - https://getbootstrap.com/docs/5.3/forms/checks-radios/#toggle-buttons
-                    @if (allowRoleChoice)
-                    {
-                        <fieldset class="demo-role mb-3">
-                            <legend class="demo-role-title">
-                                <i class="ti ti-flask" aria-hidden="true"></i> Demo: velg rolle
-                            </legend>
-                            <p class="small mb-2">Velg hvilken rolle du vil prøve:</p>
-
-                            <input type="radio" class="btn-check" name="DemoRole" id="roleUser" value="@RoleNames.User" checked="@(chosenRole == RoleNames.User)" />
-                            <label class="btn btn-outline-success w-100 text-start mb-2" for="roleUser">
-                                <i class="ti ti-user" aria-hidden="true"></i> <strong>Bruker</strong>
-                                <span class="d-block small">Legg til ressurser</span>
-                            </label>
-
-                            <input type="radio" class="btn-check" name="DemoRole" id="roleOperator" value="@RoleNames.Operator" checked="@(chosenRole == RoleNames.Operator)" />
-                            <label class="btn btn-outline-success w-100 text-start" for="roleOperator">
-                                <i class="ti ti-headset" aria-hidden="true"></i> <strong>Operatør</strong>
-                                <span class="d-block small">Håndter behov på kartet, legg<br/> til og administrer ressurser</span>
-                            </label>
-
-                            <p class="small text-body-secondary mt-2 mb-0">
-                                I den ekte løsningen blir alle nye kontoer Bruker. Bare admin kan gi operatør-tilgang.
-                            </p>
-                        </fieldset>
-                    }
-                    *@
 
                     <div class="d-grid">
                         <button type="submit" class="button">Registrer deg</button>

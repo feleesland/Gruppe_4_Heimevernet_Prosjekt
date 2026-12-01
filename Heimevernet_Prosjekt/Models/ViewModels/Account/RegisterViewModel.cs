@@ -37,7 +37,4 @@ public sealed class RegisterViewModel
     [Display(Name = "Gjenta passord")]
     public string ConfirmPassword { get; set; } = string.Empty;
 
-    // Expo demo (disabled): the role the visitor wanted to try. Kept for reference, not in use (help with AI)
-    // Docs: https://learn.microsoft.com/aspnet/core/security/authorization/roles
-    // public string? DemoRole { get; set; }
 }
