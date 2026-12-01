@@ -92,14 +92,25 @@ Databaseforbindelsen leveres gjennom connection string-en `heimevernetdb`. I pro
 
 ## Testing scenarioer og resultater
 
-### Brukervennlighetstester
-Brukervennlighets tester ble utført til en begrenset grad grunnet tidspress. Det er planlagt å utføre flere bruker-tester videre.
+### Brukervennlighetstesting
 
-Det ble hovedsakelig påpekt to UX problemer:
-* Vanskelig å se enkelte knapper
-* Mobil-grensesnitt har problemer med forsvinnende elementer
+Det ble gjennomført to runder med brukervennlighetstesting i sluttfasen av utviklingen for å avdekke feil og forbedre grensesnittet på tvers av enheter. Flere ble planlagt men aldri gjennomført.
 
-Disse har blitt notert for å bli fikset videre i utviklingen.
+#### Funn fra brukertest 1
+* **Visuell tydelighet:** Flere knapper hadde lav kontrast og var vanskelige å se.
+* **Responsivitet og kartfeil (mobilvisning):** Ved testing på mobilvisning oppstod det en feil som gjorde at hele applikasjonen frøs når brukeren flyttet på lokasjoner i kartet.
+
+#### Funn fra brukertest 2
+* **Layout på forsiden:** Teksten var plassert for høyt med for mye luft under, og brukeren måtte scrolle unødvendig for å se bunnen av kartvisningen.
+* **Opprettelse av ressurser:** Kartet var for lite og burde flyttes opp til høyre side av skjermen, mens beskrivelsesfeltene burde flyttes lenger mot venstre. Det ble også avdekket en feil der siden kunne fryse under bruk.
+* **Tilgangskontroll i UI:** Knappen for «Behov» var synlig for vanlige brukere selv om de ikke hadde tilgang til funksjonen.
+* **Manglende profilside:** Testbrukeren etterspurte en «Min side»-funksjon for å kunne se og administrere egen brukerinformasjon.
+
+#### Gjennomførte tiltak og forbedringer
+Basert på tilbakemeldingene fra brukertestene ble følgende endringer implementert i applikasjonen:
+* **Oppdatert UI og responsivt design:** Kontrast og synlighet på knapper er forbedret, layouten på forsiden og opprettelsessiden er omstrukturert for bedre plassutnyttelse, og feilen som fikk kartet til å fryse er rettet.
+* **Rollebasert visning:** «Behov»-knappen skjules nå for brukere uten nødvendige rettigheter.
+* **Implementert «Min side»:** Brukere har nå tilgang til en egen profilside der de kan se og redigere egen informasjon (som telefonnummer), tilbakestille passord og slette sin egen brukerkonto.
 
 ### UnitTests
 Testkjøringen inneholdt **31 testkjøringer**. Alle testene bestod: **31 bestått, 0 feilet og 0 hoppet over**.
