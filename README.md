@@ -54,7 +54,7 @@ Produksjonsutrulling og rutiner for sikkerheitskopiering er ikke dokumentert i g
 
 ## System arkitektur
 ### Oversikt
-![Diagram](https://cdn.discordapp.com/attachments/1473294871182708863/1568327902620024853/System_Architecture.png?ex=6aef6aae&is=6aee192e&hm=861fbd0ff532c4176073781eda97a6c17c681ea8cb4e9d2afc11d9a5ae359f36&)
+![Diagram](https://i.imgur.com/DNMOA2Q.png)
 
 ### Komponent & Bruk
 **Views og viewmodels:** Razor-visning presentere nettsidene. Viewmodels flytter og sjekker skjemaopplysning. Bootstrap og CSS gjør det mulig for visning på forskjellige skjermstørrelser.  
