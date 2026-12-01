@@ -7,18 +7,27 @@ using Heimevernet_Prosjekt.Models.Entities;
 
 namespace Heimevernet_Prosjekt.Controllers;
 
-// The status buttons on the resource page. Only those who may edit the resource (owner, admin) - Docs: Resource-based authorization
-// https://learn.microsoft.com/aspnet/core/security/authorization/resourcebased
+/// <summary>
+/// Manages resource status and availability.
+/// The status buttons on the resource page. Only those who may edit the resource (owner, admin) - Docs: Resource-based authorization
+/// https://learn.microsoft.com/aspnet/core/security/authorization/resourcebased
+/// Gyldig (= "Ledig") or Ugyldig. "I bruk" and "Lever tilbake" come from the needs, "Ikke tilgjengelig" from SetUnavailable
+/// </summary>
 [Authorize]
 public class ResourceStatusController : Controller
 {
-    // Gyldig (= "Ledig") or Ugyldig. "I bruk" and "Lever tilbake" come from the needs, "Ikke tilgjengelig" from SetUnavailable
     private static readonly string[] Allowed = { "Ledig", "Ugyldig" };
 
     private readonly IResourceRepository _resourceRepository;
     private readonly IResourceRequestRepository _requestRepository;
     private readonly IAuthorizationService _authorizationService;
 
+    /// <summary>
+    /// Initializes a new instance of the ResourceStatusController class.
+    /// </summary>
+    /// <param name="resourceRepository">The repository for accessing resource data.</param>
+    /// <param name="requestRepository">The repository for accessing resource request data.</param>
+    /// <param name="authorizationService">The service for evaluating authorization requirements.</param>
     public ResourceStatusController(IResourceRepository resourceRepository,
         IResourceRequestRepository requestRepository, IAuthorizationService authorizationService)
     {
@@ -27,6 +36,15 @@ public class ResourceStatusController : Controller
         _authorizationService = authorizationService;
     }
 
+    /// <summary>
+    /// Sets the status of a resource.
+    /// Lent out to a need: it becomes free when it is marked as returned, not by hand
+    /// </summary>
+    /// <remarks>The status is not changed when the resource is currently lent out to a need.</remarks>
+    /// <param name="id">The identifier of the resource.</param>
+    /// <param name="status">The new status. Must be an allowed status value.</param>
+    /// <returns>An action result that indicates whether the status was updated, the request was invalid, the resource was not
+    /// found, access was denied, or the resource is currently in use.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Set(int id, string status)
@@ -48,7 +66,6 @@ public class ResourceStatusController : Controller
             return Forbid();
         }
 
-        // Lent out to a need: it becomes free when it is marked as returned, not by hand
         if (_requestRepository.GetResourceIdsInUse().Contains(id))
         {
             TempData["Message"] = "Ressursen er utlånt til et behov. Den blir ledig når den er markert som levert tilbake.";
@@ -59,7 +76,16 @@ public class ResourceStatusController : Controller
         TempData["Message"] = $"Status er endret til «{status}».";
         return RedirectToAction("Index", "Resource", new { id });
     }
-    // "⏸ Ikke tilgjengelig": the time in the form is Norwegian time, saved as UTC
+    /// <summary>
+    /// Marks a resource as unavailable:
+    /// "⏸ Ikke tilgjengelig": the time in the form is Norwegian time, saved as UTC
+    /// </summary>
+    /// <param name="id">The identifier of the resource.</param>
+    /// <param name="reason">The reason the resource is unavailable, if known.</param>
+    /// <param name="until">The local date and time when the resource is expected to become available.</param>
+    /// <param name="unknown">A value indicating whether the availability date is unknown.</param>
+    /// <returns>An action result that redirects to the resource index, or indicates that the resource was not found or the
+    /// operation is forbidden.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SetUnavailable(int id, string? reason, DateTime? until, bool unknown)
@@ -108,8 +134,23 @@ public class ResourceStatusController : Controller
         TempData["Message"] = "Ressursen er satt til «Ikke tilgjengelig».";
         return RedirectToAction("Index", "Resource", new { id });
     }
-    // "Endre" on Tilgjengelig (help with AI): Hele tiden, faste tider (also over midnight, e.g. 16:00-08:00) or a period.
-    // Only the owner: the times belong to them. Admin can set "Ikke tilgjengelig" (SetUnavailable) or "Ugyldig" (Set)
+
+    /// <summary>
+    /// Sets the availability for a resource.
+    /// "Endre" on Tilgjengelig (help with AI): "Hele tiden", "faste tider" (also over midnight, e.g. 16:00-08:00) or a period.
+    /// Only the owner: the times belong to them. Admin can set "Ikke tilgjengelig" (SetUnavailable) or "Ugyldig" (Set)
+    /// Also only real weekdays (1, 2, 4 ... 64), added together to one number.
+    /// </summary>
+    /// <remarks>Weekly availability requires a start time, an end time, and at least one day. Period
+    /// availability requires a valid start and end date.</remarks>
+    /// <param name="id">The resource identifier.</param>
+    /// <param name="kind">The availability kind.</param>
+    /// <param name="fromTime">The start time for weekly availability.</param>
+    /// <param name="toTime">The end time for weekly availability.</param>
+    /// <param name="days">The days of the week for weekly availability.</param>
+    /// <param name="fromDate">The start date for period availability.</param>
+    /// <param name="toDate">The end date for period availability.</param>
+    /// <returns>An action result that redirects to the resource or returns a failure result.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SetAvailability(int id, AvailabilityKind kind, TimeSpan? fromTime, TimeSpan? toTime,
@@ -132,7 +173,6 @@ public class ResourceStatusController : Controller
             return RedirectToAction("Index", "Resource", new { id });
         }
 
-        // Only real weekdays (1, 2, 4 ... 64), added together to one number
         var dayBits = (days ?? new List<int>()).Where(d => d is >= 1 and <= 64 && (d & (d - 1)) == 0).Distinct().Sum();
 
         if (kind == AvailabilityKind.Weekly && (fromTime == null || toTime == null || dayBits == 0))

@@ -6,9 +6,12 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Heimevernet_Prosjekt.Controllers;
 
-// Admin page for resource types: add, rename and delete (help with AI)
-// Only admin can use this page - Docs: Role-based authorization
-// https://learn.microsoft.com/aspnet/core/security/authorization/roles
+/// <summary>
+/// Provides administrative actions for managing resource types.
+/// Admin page for resource types: add, rename and delete (help with AI)
+/// Only admin can use this page - Docs: Role-based authorization
+/// https://learn.microsoft.com/aspnet/core/security/authorization/roles
+/// </summary>
 [Authorize(Roles = RoleNames.Admin)]
 public class ResourceTypeController : Controller
 {
@@ -22,7 +25,10 @@ public class ResourceTypeController : Controller
         this.typeRepository = typeRepository;
     }
 
-    // List of all types, with how many resources use each one
+    /// <summary>
+    /// Displays all types and the number of resources associated with each type.
+    /// </summary>
+    /// <returns></returns>
     [HttpGet]
     public IActionResult Index()
     {
@@ -31,7 +37,12 @@ public class ResourceTypeController : Controller
         return View(types);
     }
 
-    // New type from the form at the top of the list
+    /// <summary>
+    /// Creates a new resource type.
+    /// </summary>
+    /// <param name="name">The name of the new type.</param>
+    /// <param name="examples">Examples of the new type.</param>
+    /// <returns></returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Create(string? name, string? examples)
@@ -51,6 +62,11 @@ public class ResourceTypeController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    /// <summary>
+    /// Displays the edit view for the specified type.
+    /// </summary>
+    /// <param name="id">The identifier of the type to edit.</param>
+    /// <returns>An edit view for the type, or a not-found result if the type does not exist.</returns>
     [HttpGet]
     public IActionResult Edit(int id)
     {
@@ -62,7 +78,16 @@ public class ResourceTypeController : Controller
         return View(type);
     }
 
-    // Renaming also updates the resources that use the old name (done in EfResourceTypeRepository.Update)
+    /// <summary> 
+    /// Renaming also updates the resources that use the old name (done in EfResourceTypeRepository.Update)
+    /// Show the form again with what the user typed - Docs: Model validation
+    /// https://learn.microsoft.com/aspnet/core/mvc/models/validation
+    /// </summary>
+    /// <param name="id">The identifier of the resource type to update.</param>
+    /// <param name="name">The new name of the resource type.</param>
+    /// <param name="examples">The examples associated with the resource type.</param>
+    /// <returns>A not-found result if the resource type does not exist, the edit view with validation errors if the input is
+    /// invalid, or a redirect to the index action after a successful update.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Edit(int id, string? name, string? examples)
@@ -85,8 +110,6 @@ public class ResourceTypeController : Controller
 
         if (error != null)
         {
-            // Show the form again with what the user typed - Docs: Model validation
-            // https://learn.microsoft.com/aspnet/core/mvc/models/validation
             ModelState.AddModelError(string.Empty, error);
             return View(new ResourceType { Id = id, Name = name ?? string.Empty, Examples = examples });
         }
@@ -99,7 +122,14 @@ public class ResourceTypeController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // Deleting is allowed even if resources use the type: they keep the old name and are marked "Gammel type"
+    /// <summary>
+    /// Deletes the type identified by the specified ID.
+    /// Deleting is allowed even if resources use the type: they keep the old names and are marked "Gammel type"
+    /// </summary>
+    /// <remarks>The reserved type cannot be deleted. Resources using the deleted type may need a new
+    /// type.</remarks>
+    /// <param name="id">The ID of the type to delete.</param>
+    /// <returns>A not-found result if the type does not exist; otherwise, a redirect to the index action.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Delete(int id)
@@ -124,7 +154,14 @@ public class ResourceTypeController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // Same rules as on ResourceType (Required, MaxLength 100 / 300). currentName lets a type keep its own name when editing
+    /// <summary>
+    /// Validates a name and its examples.
+    /// Same rules as on ResourceType (Required, MaxLength 100 / 300). currentName lets a type keep its own name when editing
+    /// </summary>
+    /// <param name="name">The name to validate.</param>
+    /// <param name="examples">The examples to validate, or <c>null</c>.</param>
+    /// <param name="currentName">The current name, used to allow an unchanged name.</param>
+    /// <returns>An error message if validation fails; otherwise, <c>null</c>.</returns>
     private string? Validate(string? name, string? examples, string? currentName)
     {
         if (string.IsNullOrEmpty(name))

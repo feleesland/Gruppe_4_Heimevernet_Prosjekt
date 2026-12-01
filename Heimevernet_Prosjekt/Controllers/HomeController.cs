@@ -9,7 +9,9 @@ using Heimevernet_Prosjekt.Models.ViewModels.Home;
 
 namespace Heimevernet_Prosjekt.Controllers;
 
-
+/// <summary>
+/// Provides actions for displaying the home page, public crises, maps, privacy information, and error details.
+/// </summary>
 public class HomeController : Controller
 {
     private readonly HeimevernetDbContext _context;
@@ -20,10 +22,12 @@ public class HomeController : Controller
     }
 
    
-    //definerer en liste som en in-memory lagring
     private static List<PositionModel> positions = new List<PositionModel>();
-    // The front page, with "Aktive kriser": needs that have "Info til innbyggere", for everyone (help with AI)
-    // Needs without an update are not public. "Nylig løst" = closed the last 7 days
+    /// <summary>
+    /// Displays the front page with active and recently solved crises.The front page, with "Aktive kriser": needs that have "Info til innbyggere", for everyone
+    /// Needs without an update are not public. "Nylig løst" = closed the last 7 days
+    /// </summary>
+    /// <returns>An action result containing the front page view.</returns>
     public IActionResult Index()
     {
         // All updates, newest first per need (a small table, so it is grouped in C#)
