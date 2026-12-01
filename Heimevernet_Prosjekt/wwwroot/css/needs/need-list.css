@@ -1,0 +1,137 @@
+﻿/* Behov (ResourceNeed/List.cshtml): the Akutt and Planlagt boxes, the need filter, and the purple kontaktpunkt flag (help with AI)
+   Builds on resources/resource-list.css, which is loaded before this file
+   Docs: https://developer.mozilla.org/docs/Web/CSS/Cascade */
+
+/* Kontaktpunkt on the maps: a purple flag (help with AI) */
+.meeting-flag {
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #7A5AF8;
+    color: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .4);
+}
+/* «↩︎ Lever tilbake» (help with AI): the need is closed, but resources are still out. Purple like the kontaktpunkt, icon + text */
+.need-status-return {
+    background: rgba(122, 90, 248, .15);
+    color: var(--bs-body-color);
+    border: 1px solid #7A5AF8;
+}
+
+/* The small purple flag next to text: the map legend and «Mine forespørsler» (help with AI) */
+.meeting-flag.meeting-flag-xs {
+    display: inline-flex;
+    width: 18px;
+    height: 18px;
+    font-size: 10px;
+    border-width: 1px;
+    vertical-align: -4px;
+    margin-right: 6px;
+}
+/* Behov (help with AI): the same boxes and rows as Ressursoversikt, with a red Akutt box and a yellow Planlagt box */
+.res-group-akutt {
+    border-left-color: #E24B4A;
+}
+
+    .res-group-akutt > .res-group-head {
+        background: var(--bs-danger-bg-subtle);
+        color: var(--bs-danger-text-emphasis);
+        border-bottom-color: #E24B4A;
+    }
+
+.res-group-planlagt {
+    border-left-color: #E69500;
+}
+
+    .res-group-planlagt > .res-group-head {
+        background: var(--bs-warning-bg-subtle);
+        color: var(--bs-warning-text-emphasis);
+        border-bottom-color: #E69500;
+    }
+
+.list-icon-akutt {
+    background: #E24B4A;
+}
+
+.list-icon-planlagt {
+    background: #E69500;
+}
+
+/* The name and "meldt for 3 d siden" under it; both get "…" when they are too long */
+.need-list .res-name {
+    white-space: normal;
+}
+
+    .need-list .res-name .list-name {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+.need-when {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: .8rem;
+    color: color-mix(in srgb, var(--bs-body-color) 70%, transparent);
+}
+
+/* Rediger and ⋯ need a little more room than Rediger alone */
+@media (min-width: 1400px) {
+    .need-list .res-row {
+        grid-template-columns: 2.4rem minmax(9rem, 16rem) minmax(0, 24rem) 1fr 11rem 9rem;
+    }
+}
+
+/* "Nullstill alt" at the top of the filter (Behov, Ressursoversikt and Kart): a small link, grey while nothing is chosen */
+.rf-reset-link {
+    padding: 0;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--hv-link);
+}
+
+    .rf-reset-link:disabled {
+        color: var(--bs-secondary-color);
+        opacity: .6;
+    }
+
+/* The Behov filter: the same look as the resource filter (#rfPanel) */
+#needFilter .form-check-input:checked {
+    border-color: var(--bs-success);
+    background-color: var(--bs-success);
+}
+
+#needFilter .is-picked > label {
+    font-weight: 600;
+}
+
+#needFilter .rf-pill {
+    flex-shrink: 0;
+    align-self: center;
+    line-height: 1.35rem;
+    font-weight: 600;
+}
+
+#needFilter .is-picked .rf-pill {
+    background: var(--bs-success);
+    color: #fff;
+}
+/* "· 2/4" next to the status of a need */
+.need-cover {
+    margin-left: .25rem;
+    font-size: .85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: color-mix(in srgb, var(--bs-body-color) 75%, transparent);
+}
+
+.res-status {
+    white-space: nowrap;
+}

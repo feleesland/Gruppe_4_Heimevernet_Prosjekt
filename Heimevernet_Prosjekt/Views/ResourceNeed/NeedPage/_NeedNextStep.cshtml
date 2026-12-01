@@ -1,0 +1,141 @@
+﻿@using Heimevernet_Prosjekt.Models.ViewModels.ResourceNeed
+@using Heimevernet_Prosjekt.Models.Entities
+@model ResourceNeedViewModel
+@* «Neste steg» on the need page (help with AI): the same words as on Oversikt, with the buttons that do the work.
+   Ring (who has not answered in time), spør (the lines nobody is being asked for), vent, or all covered *@
+@{
+    var active = Model.ClosedAt == null;
+    var embed = Context.Request.Query["embed"] == "1";
+    var radiusText = RadiusText(Model.RadiusKm);
+
+    // «Neste steg»: one «Finn …» button per line that can be searched (it opens the line), and «Øk radius» when nothing
+    // is free inside the circle (help with AI)
+    void NextButtons(IEnumerable<NeedLineViewModel> lines, bool far)
+    {
+        var first = true;
+        <div class="np-next-actions">
+            @foreach (var l in lines.Where(l => l.Suggestions.Count > 0))
+            {
+                <button type="button" class="btn btn-sm @(first ? "btn-danger" : "rf-reset")" data-open-line="@l.ItemId">
+                    <i class="ti ti-search" aria-hidden="true"></i> Finn @l.Type
+                </button>
+                first = false;
+            }
+            @if (far)
+            {
+                <a class="btn btn-sm rf-reset" href="@Url.Action("Edit", "ResourceNeedHandler", new { id = Model.Id, embed = embed ? "1" : null })">
+                    <i class="ti ti-circle-dashed" aria-hidden="true"></i> Øk radius
+                </a>
+            }
+        </div>
+    }
+}
+@if (active && Model.Lines.Count > 0)
+{
+    var missingLines = Model.Lines.Where(l => !l.IsCovered).ToList();
+    // Each overdue request with its line, so the same resource asked on two lines shows which line it is (help with AI)
+    var overdueReqs = Model.Lines
+        .SelectMany(l => l.Requests.Where(r => r.Status == RequestStatus.Sendt && r.Unanswered).Select(r => (Line: l, Req: r)))
+        .ToList();
+    var waitingReqs = Model.Lines.SelectMany(l => l.Requests).Where(r => r.Status == RequestStatus.Sendt && !r.Unanswered).ToList();
+    var idleLines = missingLines.Where(l => !l.Requests.Any(r => r.Status == RequestStatus.Sendt)).ToList();
+    // The same type on two lines is said once ("Lokaler", not "Lokaler. Lokaler")
+    var idleTypes = idleLines.GroupBy(l => l.Type).Select(g => g.First()).ToList();
+    var far = idleTypes.Any(l => !l.Suggestions.Any(s => s.InsideCircle));
+    // Said yes, not delivered yet: shown with a «📦 Levert» button each, under the next step (help with AI)
+    var undelivered = Model.Lines
+        .SelectMany(l => l.Requests.Where(r => r.Status == RequestStatus.Godtatt && r.DeliveredAt == null && r.ReturnedAt == null).Select(r => (Line: l, Req: r)))
+        .OrderBy(x => x.Req.SentAt)
+        .ToList();
+
+    if (overdueReqs.Count > 0)
+    {
+        var owners = overdueReqs.Select(x => x.Req.ResourceName).Distinct().Count();
+        <section class="np-next is-hot np-noprint" aria-labelledby="npNextTitle">
+            <div id="npNextTitle" class="np-next-title"><i class="ti ti-phone" aria-hidden="true"></i> Neste steg: ring @(owners == 1 ? "1 eier" : $"{owners} eiere")</div>
+            <div class="np-next-why">@overdueReqs.Count har ikke svart innen fristen. Ring dem, eller gi mer tid.</div>
+            @foreach (var x in overdueReqs)
+            {
+                <div class="np-next-call">
+                    <b>@x.Req.ResourceName</b>
+                    <span class="text-body-secondary">· @x.Line.Type · @x.Req.OwnerName</span>
+                    @if (!string.IsNullOrEmpty(x.Req.OwnerPhone))
+                    {
+                        <a href="tel:@x.Req.OwnerPhone" class="btn btn-sm btn-outline-danger"><i class="ti ti-phone" aria-hidden="true"></i> @x.Req.OwnerPhone</a>
+                    }
+                    else
+                    {
+                        <span class="small text-body-secondary">ingen telefon</span>
+                    }
+                    <form asp-controller="NeedRequest" asp-action="ExtendDeadline" method="post">
+                        <input type="hidden" name="needId" value="@Model.Id" />
+                        @if (embed)
+                        {
+                            <input type="hidden" name="embed" value="1" />
+                        }
+                        <button type="submit" name="extend" value="@x.Req.Id:30" class="btn btn-sm rf-reset">+30 min</button>
+                    </form>
+                </div>
+            }
+            @if (idleTypes.Count > 0)
+            {
+                <div class="np-next-why mt-2">Mangler også: @string.Join(". ", idleTypes.Select(l => $"{l.Type}: {FreeText(l, radiusText)}")).</div>
+                NextButtons(idleTypes, far);
+            }
+        </section>
+    }
+    else if (idleTypes.Count > 0)
+    {
+        <section class="np-next is-hot np-noprint" aria-labelledby="npNextTitle">
+            <div id="npNextTitle" class="np-next-title">
+                <i class="ti @(far ? "ti-current-location" : "ti-plus")" aria-hidden="true"></i> Neste steg: @(far ? "spør lenger unna" : "spør ressurser")
+            </div>
+            <div class="np-next-why">@string.Join(". ", idleTypes.Select(l => $"{l.Type}: {(l.Requests.Count == 0 ? "ingen spurt, " : "")}{FreeText(l, radiusText)}")).</div>
+            @{
+                NextButtons(idleTypes, far);
+            }
+        </section>
+    }
+    else if (missingLines.Count > 0)
+    {
+        <section class="np-next is-wait np-noprint" aria-labelledby="npNextTitle">
+            <div id="npNextTitle" class="np-next-title"><i class="ti ti-hourglass" aria-hidden="true"></i> Neste steg: vent på svar</div>
+            <div class="np-next-why">@waitingReqs.Count venter@(waitingReqs.Count > 0 ? $" · første frist {OsloShort(waitingReqs.Min(r => r.AnswerBy))}" : "").</div>
+        </section>
+    }
+    else if (undelivered.Count == 0)
+    {
+        <section class="np-next is-ok np-noprint" aria-label="Neste steg">
+            <i class="ti ti-circle-check" aria-hidden="true"></i> Alt er dekket og levert.
+        </section>
+    }
+
+    @* «📦 Sagt ja – ikke levert»: one row per resource with «📦 Levert», so nobody has to open the line to find it.
+       Alone it is the next step (all covered); otherwise it comes under the red/yellow box *@
+    if (undelivered.Count > 0)
+    {
+        <section class="np-next is-deliver np-noprint" aria-labelledby="npDeliverTitle">
+            <div id="npDeliverTitle" class="np-next-title">
+                <i class="ti ti-package" aria-hidden="true"></i> @(missingLines.Count == 0 ? "Neste steg: marker som levert" : "Sagt ja – ikke levert") (@undelivered.Count)
+            </div>
+            <div class="np-next-why">Trykk «Levert» når ressursen er kommet fram.</div>
+            @foreach (var x in undelivered)
+            {
+                <div class="np-next-call">
+                    <b>@x.Req.ResourceName</b>
+                    <span class="text-body-secondary">· @x.Line.Type · @x.Req.OwnerName @(x.Req.Delivery == DeliveryMethod.Hentes ? "· må hentes" : "leverer")</span>
+                    <form asp-controller="NeedRequest" asp-action="MarkDelivered" method="post">
+                        <input type="hidden" name="needId" value="@Model.Id" />
+                        @if (embed)
+                        {
+                            <input type="hidden" name="embed" value="1" />
+                        }
+                        <button type="submit" name="delivered" value="@x.Req.Id" class="btn btn-sm btn-success" aria-label="Marker @x.Req.ResourceName som levert">
+                            <i class="ti ti-package" aria-hidden="true"></i> Levert
+                        </button>
+                    </form>
+                </div>
+            }
+        </section>
+    }
+}

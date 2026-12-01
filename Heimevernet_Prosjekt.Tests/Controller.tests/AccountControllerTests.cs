@@ -1,16 +1,16 @@
-using Heimevernet_Prosjekt.Controllers;
 using Heimevernet_Prosjekt.Models.ViewModels.Account;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
-using Heimevernet_Prosjekt.Models.Entities;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moq;
 using Xunit;
 using IdentitySignInResult = Microsoft.AspNetCore.Identity.SignInResult;
+using Heimevernet_Prosjekt.Controllers;
+using Heimevernet_Prosjekt.Models.Entities;
 
 namespace Heimevernet_Prosjekt.Tests.Controller.tests;
 

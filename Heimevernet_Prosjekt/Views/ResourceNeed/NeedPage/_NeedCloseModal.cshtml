@@ -1,0 +1,38 @@
+﻿@using Heimevernet_Prosjekt.Models.ViewModels.ResourceNeed
+@using Heimevernet_Prosjekt.Models.Entities
+@model ResourceNeedViewModel
+@* "Avslutt" on the need page: the reason must be written. Warns when resources are still out (help with AI) *@
+@{
+    var embed = Context.Request.Query["embed"] == "1";
+    var stillOut = Model.Lines.SelectMany(l => l.Requests).Count(r => r.Status == RequestStatus.Godtatt && r.ReturnedAt == null);
+}
+<div class="modal fade" id="closeModal" tabindex="-1" aria-labelledby="closeModalTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <form asp-controller="ResourceNeedHandler" asp-action="Close" method="post" class="modal-content">
+            <input type="hidden" name="needId" value="@Model.Id" />
+            @if (embed)
+            {
+                <input type="hidden" name="embed" value="1" />
+            }
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="closeModalTitle">Avslutt behov</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Lukk"></button>
+            </div>
+            <div class="modal-body">
+                @if (stillOut > 0)
+                {
+                    <div class="alert alert-warning py-2 small" role="alert">
+                        ⚠ @stillOut ressurs(er) er ikke markert som levert tilbake. Det kan gjøres etterpå også.
+                    </div>
+                }
+                <label for="closeNote" class="form-label">Hvorfor avsluttes behovet? <span class="text-danger">*</span></label>
+                <textarea id="closeNote" name="closeNote" class="form-control" rows="3" maxlength="400" required
+                          placeholder="F.eks. «Flommen er over, alle har fått hjelp»"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn rf-reset" data-bs-dismiss="modal">Avbryt</button>
+                <button type="submit" class="btn btn-danger">Avslutt behov</button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,430 @@
+﻿using Heimevernet_Prosjekt.DataAccess;
+using Heimevernet_Prosjekt.Models;
+using Heimevernet_Prosjekt.Models.Entities;
+using Heimevernet_Prosjekt.Models.ViewModels.ResourceNeed;
+using Heimevernet_Prosjekt.Security.Authorization;
+using Heimevernet_Prosjekt.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
+
+namespace Heimevernet_Prosjekt.Controllers
+{
+    // The need itself (help with AI): "Meld behov", "Rediger", "Avslutt" and delete.
+    // The requests are in NeedRequestController, "Info til innbyggere" in NeedUpdateController
+    // Needs are the operators' work: only admin and operator - Docs: Role-based authorization
+    // https://learn.microsoft.com/aspnet/core/security/authorization/roles
+    // [ValidateAntiForgeryToken] on all POST methods - Docs: Prevent Cross-Site Request Forgery (XSRF/CSRF) attacks
+    // https://learn.microsoft.com/aspnet/core/security/anti-request-forgery
+    [Authorize(Roles = RoleNames.Admin + "," + RoleNames.Operator)]
+    public class ResourceNeedHandlerController : NeedControllerBase
+    {
+        private readonly IResourceTypeRepository _typeRepository;
+        private readonly IResourceRequestRepository _requestRepository;
+
+        // Times in the form are Norwegian time; they are saved as UTC like CreatedAt - Docs: Converting times between time zones
+        // https://learn.microsoft.com/dotnet/standard/datetime/converting-between-time-zones
+        private static readonly TimeZoneInfo Oslo = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
+
+        public ResourceNeedHandlerController(
+            IResourceNeedRepository resourceNeedRepository,
+            IResourceTypeRepository typeRepository,
+            IAuthorizationService authorizationService,
+            IResourceRequestRepository requestRepository)
+            : base(resourceNeedRepository, authorizationService)
+        {
+            _typeRepository = typeRepository;
+            _requestRepository = requestRepository;
+        }
+
+        // The list is on the Behov page
+        [HttpGet]
+        public IActionResult Index()
+        {
+            return RedirectToAction("List", "ResourceNeed");
+        }
+
+        // "Meld behov". From the map, place and radius come in the address (?lat=..&lng=..&radius=..).
+        // It always starts as a new need; the yellow box only suggests an active need nearby.
+        // ?add=5 («+ Legg til mer» on the need page): adds to that need from the start (help with AI)
+        // Docs: https://learn.microsoft.com/aspnet/core/mvc/models/model-binding
+        [HttpGet]
+        public IActionResult Create(double? lat, double? lng, double? radius, int? add)
+        {
+            LoadTypes();
+            var model = new ReportNeedViewModel
+            {
+                Latitude = lat,
+                Longitude = lng,
+                RadiusKm = radius is > 0 ? radius.Value : 2,
+                ExistingNeedId = add
+            };
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(ReportNeedViewModel model)
+        {
+            ValidateNeed(model);
+            CleanMeeting(model);
+
+            // "Legg til i ...": the need must exist, be active and the user must be allowed to change it
+            ResourceNeed? existing = null;
+            if (model.ExistingNeedId != null)
+            {
+                existing = _resourceNeedRepository.GetById(model.ExistingNeedId.Value);
+                if (existing == null || existing.ClosedAt != null)
+                {
+                    ModelState.AddModelError(string.Empty, "Behovet finnes ikke lenger eller er avsluttet. Velg «Nytt behov».");
+                }
+                else
+                {
+                    var canUpdate = await _authorizationService.AuthorizeAsync(User, existing, ResourceNeedOperations.Update);
+                    if (!canUpdate.Succeeded)
+                    {
+                        return Forbid();
+                    }
+                }
+            }
+
+            if (!ModelState.IsValid)
+            {
+                LoadTypes();
+                return View(model);
+            }
+
+            if (existing != null)
+            {
+                _resourceNeedRepository.AddItems(existing.Id, model.Lines);
+                TempData["Message"] = $"{CountText(model.Lines)} lagt til i «{existing.Name}»: {Summary(model.Lines)}.";
+                Log(existing.Id, $"La til {Summary(model.Lines)}");
+                return DoneOrRedirect(existing.Id);
+            }
+
+            // New need: times to UTC, Akutt has no "from" (it is now)
+            if (model.Urgency == NeedUrgency.Akutt)
+            {
+                model.NeededFrom = null;
+            }
+            model.NeededFrom = ToUtc(model.NeededFrom);
+            model.NeededTo = ToUtc(model.NeededTo);
+
+            var ownerId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+            var need = _resourceNeedRepository.CreateWithItems(model, ownerId);
+
+            TempData["Message"] = $"«{need.Name}» er meldt med {CountText(model.Lines)}: {Summary(model.Lines)}.";
+            Log(need.Id, $"Meldte behovet ({need.Urgency}): {Summary(model.Lines)}");
+            if (!string.IsNullOrEmpty(need.MeetingPointName))
+            {
+                Log(need.Id, $"Satte kontaktpunkt: {need.MeetingPointName}");
+            }
+            // «+ Info til innbyggere» in the form: published as the first update, so the need is on the front page at once (help with AI)
+            var publicText = model.PublicText?.Trim();
+            if (!string.IsNullOrEmpty(publicText))
+            {
+                if (publicText.Length > 300) publicText = publicText[..300];
+                _resourceNeedRepository.SetUpdate(need.Id, ownerId, User.Identity?.Name ?? "Ukjent", publicText);
+                Log(need.Id, $"Publiserte info til innbyggere: «{publicText}»");
+            }
+            return DoneOrRedirect(need.Id);
+        }
+
+        // Asked by the form when a place is chosen: active needs whose circle contains the point (for the orange box)
+        // Docs: Return JSON from a controller action - https://learn.microsoft.com/aspnet/core/web-api/action-return-types
+        [HttpGet]
+        public IActionResult ActiveAt(double lat, double lng)
+        {
+            var needs = _resourceNeedRepository.GetActiveAt(lat, lng)
+                .Select(need => new
+                {
+                    id = need.Id,
+                    name = need.Name,
+                    urgency = need.Urgency.ToString(),
+                    distanceKm = Math.Round(GeoDistance.DistanceInKm(new Coordinate(lat, lng), new Coordinate(need.Latitude!.Value, need.Longitude!.Value)), 1),
+                    items = need.Items.Select(item => new { type = item.Type, quantity = item.Quantity })
+                });
+            return Json(needs);
+        }
+
+        // "Rediger": the same form as "Meld behov", filled in. Lines with requests are locked (help with AI)
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var need = _resourceNeedRepository.GetWithItems(id);
+            if (need == null)
+            {
+                return NotFound();
+            }
+            // Docs: Resource-based authorization
+            var canUpdate = await _authorizationService.AuthorizeAsync(User, need, ResourceNeedOperations.Update);
+            if (!canUpdate.Succeeded)
+            {
+                return Forbid();
+            }
+            if (need.ClosedAt != null)
+            {
+                TempData["Error"] = "Et avsluttet behov kan ikke endres.";
+                return RedirectToAction("Index", "ResourceNeed", new { id });
+            }
+
+            var requests = _requestRepository.GetForNeed(id);
+            var model = new ReportNeedViewModel
+            {
+                EditNeedId = need.Id,
+                Name = need.Name,
+                Description = need.Description,
+                Urgency = need.Urgency,
+                RadiusKm = need.RadiusKm,
+                Address = need.Address,
+                ZipCode = need.ZipCode,
+                City = need.City,
+                Municipality = need.Municipality,
+                Latitude = need.Latitude,
+                Longitude = need.Longitude,
+                NeededFrom = ToOslo(need.NeededFrom),
+                NeededTo = ToOslo(need.NeededTo),
+                MeetingPointName = need.MeetingPointName,
+                MeetingLatitude = need.MeetingLatitude,
+                MeetingLongitude = need.MeetingLongitude,
+                Lines = need.Items.Select(item => new NeedLineInput
+                {
+                    ItemId = item.Id,
+                    Type = item.Type,
+                    Quantity = item.Quantity,
+                    Accepted = requests.Count(r => r.ResourceNeedItemId == item.Id && r.Status == RequestStatus.Godtatt),
+                    HasRequests = requests.Any(r => r.ResourceNeedItemId == item.Id)
+                }).ToList()
+            };
+
+            LoadTypes();
+            return View("Create", model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(ReportNeedViewModel model)
+        {
+            if (model.EditNeedId == null)
+            {
+                return BadRequest();
+            }
+            var need = _resourceNeedRepository.GetById(model.EditNeedId.Value);
+            if (need == null)
+            {
+                return NotFound();
+            }
+            var canUpdate = await _authorizationService.AuthorizeAsync(User, need, ResourceNeedOperations.Update);
+            if (!canUpdate.Succeeded)
+            {
+                return Forbid();
+            }
+            if (need.ClosedAt != null)
+            {
+                TempData["Error"] = "Et avsluttet behov kan ikke endres.";
+                return BackToNeed(need.Id);
+            }
+
+            // Same rules as "Meld behov" (name, place, time, types)
+            model.ExistingNeedId = null;
+            ValidateNeed(model);
+            if (!ModelState.IsValid)
+            {
+                LoadTypes();
+                return View("Create", model);
+            }
+
+            if (model.Urgency == NeedUrgency.Akutt)
+            {
+                model.NeededFrom = null;
+            }
+            model.NeededFrom = ToUtc(model.NeededFrom);
+            model.NeededTo = ToUtc(model.NeededTo);
+
+            var oldMeeting = need.MeetingPointName ?? string.Empty;
+            _resourceNeedRepository.UpdateWithItems(need.Id, model);
+            if (oldMeeting != (model.MeetingPointName ?? string.Empty))
+            {
+                Log(need.Id, string.IsNullOrEmpty(model.MeetingPointName) ? "Fjernet kontaktpunktet" : $"Endret kontaktpunkt: {model.MeetingPointName}");
+            }
+            TempData["Message"] = "Endringene er lagret.";
+            Log(need.Id, $"Endret behovet: {Summary(model.Lines)}");
+            return BackToNeed(need.Id); // in the side panel it stays in the panel, without menu and a second map (help with AI)
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<ActionResult> Delete(int id)
+        {
+            var resource = _resourceNeedRepository.GetById(id);
+            if (resource == null)
+            {
+                return NotFound();
+            }
+            // Docs: Resource-based authorization
+            var authorizationResult = await _authorizationService.AuthorizeAsync(User, resource, ResourceNeedOperations.Delete);
+            if (!authorizationResult.Succeeded)
+            {
+                return Forbid();
+            }
+            var success = _resourceNeedRepository.Delete(id);
+            if (!success)
+            {
+                return NotFound();
+            }
+            Log(id, "Slettet behovet");
+
+            // Back to the Behov list (it went to the resource list before)
+            return RedirectToAction("List", "ResourceNeed");
+        }
+
+        // Close the need. The operator must write why, and the reason is saved in the log
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Close(int needId, string? closeNote)
+        {
+            closeNote = closeNote?.Trim();
+            if (string.IsNullOrEmpty(closeNote))
+            {
+                TempData["Error"] = "Skriv hvorfor behovet avsluttes.";
+                return BackToNeed(needId);
+            }
+            if (closeNote.Length > 400)
+            {
+                closeNote = closeNote[..400];
+            }
+
+            if (_resourceNeedRepository.Close(needId))
+            {
+                TempData["Message"] = "Behovet er avsluttet. Forespørsler som ventet på svar er trukket tilbake.";
+                Log(needId, $"Avsluttet behovet: «{closeNote}»");
+            }
+            else
+            {
+                TempData["Error"] = "Behovet finnes ikke, eller er allerede avsluttet.";
+            }
+
+            return BackToNeed(needId);
+        }
+
+        // Rules that depend on each other, so they can't be attributes on the ViewModel - Docs: Model validation
+        // https://learn.microsoft.com/aspnet/core/mvc/models/validation
+        private void ValidateNeed(ReportNeedViewModel model)
+        {
+            if (model.Lines.Count == 0)
+            {
+                ModelState.AddModelError(string.Empty, "Legg til minst én ting som trengs.");
+            }
+
+            for (var i = 0; i < model.Lines.Count; i++)
+            {
+                if (!string.IsNullOrWhiteSpace(model.Lines[i].Type) && !_typeRepository.Exists(model.Lines[i].Type))
+                {
+                    // Shown at the top of the form (the line itself has no place for errors), with the name so you know which one (help with AI)
+                    // Docs: https://learn.microsoft.com/aspnet/core/mvc/models/validation
+                    ModelState.AddModelError(string.Empty, $"«{model.Lines[i].Type}» finnes ikke lenger som ressurstype. Fjern den med ✕ og legg til en annen.");
+                }
+            }
+
+            // Adding to an existing need: name, place and time come from that need
+            if (model.ExistingNeedId != null)
+            {
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(model.Name))
+            {
+                ModelState.AddModelError(nameof(model.Name), "Skriv inn et navn.");
+            }
+            if (model.Latitude == null || model.Longitude == null)
+            {
+                ModelState.AddModelError(string.Empty, "Velg et sted: klikk i kartet, søk en adresse eller bruk «Bruk min posisjon».");
+            }
+            if (model.Urgency == NeedUrgency.Planlagt && model.NeededFrom == null)
+            {
+                ModelState.AddModelError(nameof(model.NeededFrom), "Velg når det trengs fra.");
+            }
+            if (model.NeededFrom != null && model.NeededTo != null && model.NeededTo < model.NeededFrom)
+            {
+                ModelState.AddModelError(nameof(model.NeededTo), "«Til» må være etter «Fra».");
+            }
+        }
+
+        // Kontaktpunkt: half a position is removed, and a place without a name is called "Kontaktpunkt" (help with AI)
+        private static void CleanMeeting(ReportNeedViewModel model)
+        {
+            model.MeetingPointName = model.MeetingPointName?.Trim();
+            if (model.MeetingLatitude == null || model.MeetingLongitude == null)
+            {
+                model.MeetingLatitude = null;
+                model.MeetingLongitude = null;
+            }
+            if (string.IsNullOrEmpty(model.MeetingPointName) && model.MeetingLatitude != null)
+            {
+                model.MeetingPointName = "Kontaktpunkt";
+            }
+        }
+
+        // The types for the dropdowns and chips, same list as resources ("Annet" last)
+        private void LoadTypes()
+        {
+            ViewData["ResourceTypes"] = _typeRepository.GetAll();
+            // The categories with their types and icons, for "Legg til ressurs" (the same as in "Ny ressurs")
+            ViewData["TypeCategories"] = _typeRepository.GetCategories()
+                .Where(category => category.Types.Count > 0)
+                .Select(category => new {
+                    name = category.Name,
+                    icon = category.Icon,
+                    types = category.Types.Select(type => new { name = type.Name, icon = type.Icon ?? category.Icon })
+                })
+                .ToList();
+            // "Ofte brukt": the 6 types used most in needs. need-form.js fills up with a fixed list while there are few needs
+            ViewData["PopularTypes"] = _resourceNeedRepository.GetPopularTypes(6);
+        }
+
+        // Norwegian time from the form to UTC for the database
+        private static DateTime? ToUtc(DateTime? norwegianTime)
+        {
+            return norwegianTime == null
+                ? null
+                : TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(norwegianTime.Value, DateTimeKind.Unspecified), Oslo);
+        }
+
+        // The other way: saved UTC to Norwegian time for the form
+        private static DateTime? ToOslo(DateTime? utc)
+        {
+            return utc == null ? null : TimeZoneInfo.ConvertTimeFromUtc(utc.Value, Oslo);
+        }
+
+        // "1 behov" / "3 behov" (same word in singular and plural)
+        private static string CountText(List<NeedLineInput> lines)
+        {
+            return $"{lines.Count} behov";
+        }
+
+        // "1 × Husly og bygg, 2 × Motoriserte kjøretøy" for the green message
+        private static string Summary(List<NeedLineInput> lines)
+        {
+            return string.Join(", ", lines.Select(line => $"{line.Quantity} × {line.Type}"));
+        }
+
+        // After saving: normally go to the need's page. From the side panel on the map (embed=1),
+        // tell the map instead, so it can open the new need in the panel and draw its circle (help with AI)
+        // Docs: Window.postMessage (MDN) - https://developer.mozilla.org/docs/Web/API/Window/postMessage
+        private IActionResult DoneOrRedirect(int needId)
+        {
+            if (Request.HasFormContentType && Request.Form["embed"] == "1")
+            {
+                TempData.Remove("Message");
+                var url = Url.Action("Index", "ResourceNeed", new { id = needId });
+                var need = _resourceNeedRepository.GetById(needId);
+                var lat = need?.Latitude?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "null";
+                var lng = need?.Longitude?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "null";
+                return Content(
+                    $"<script>parent.postMessage({{ type: 'need-created', id: {needId}, url: '{url}', lat: {lat}, lng: {lng} }}, location.origin);</script>",
+                    "text/html");
+            }
+            return BackToNeed(needId);
+        }
+    }
+}

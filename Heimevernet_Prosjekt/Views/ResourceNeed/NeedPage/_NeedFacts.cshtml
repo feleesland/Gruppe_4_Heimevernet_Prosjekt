@@ -1,0 +1,106 @@
+﻿@using Heimevernet_Prosjekt.Models.ViewModels.ResourceNeed
+@using Heimevernet_Prosjekt.Models.Entities
+@model ResourceNeedViewModel
+@* Four short facts on the need page (Når, Hvor, Kontaktpunkt, Forsiden) and the description. 2×2 on phones and in the side panel (help with AI) *@
+@{
+    var planned = Model.Urgency == NeedUrgency.Planlagt;
+    var active = Model.ClosedAt == null;
+    var embed = Context.Request.Query["embed"] == "1";
+    var showMap = !embed && Model.Latitude != null && Model.Longitude != null;
+    var hasMeeting = HasMeeting(Model);
+    var meetingKm = MeetingKm(Model);
+    var radiusText = RadiusText(Model.RadiusKm);
+    var updates = ViewData["Updates"] as IReadOnlyList<NeedUpdate> ?? new List<NeedUpdate>(); // "Info til innbyggere", newest first
+}
+<div class="np-facts">
+    <div class="np-fact">
+        <div class="np-fact-label"><i class="ti ti-clock" aria-hidden="true"></i> Når</div>
+        <div class="np-fact-value">
+            @if (planned && Model.NeededFrom != null)
+            {
+                <text>@OsloShort(Model.NeededFrom.Value)</text>
+                @if (Model.NeededTo != null)
+                {
+                    <text> – @OsloShort(Model.NeededTo.Value)</text>
+                }
+            }
+            else
+            {
+                <text>Nå</text>
+                @if (Model.NeededTo != null)
+                {
+                    <text> · innen @OsloShort(Model.NeededTo.Value)</text>
+                }
+            }
+        </div>
+        @if (Model.CreatedAt != null)
+        {
+            <div class="np-fact-small">
+                Meldt @OsloShort(Model.CreatedAt.Value)
+                @if (Model.OwnerRemoved)
+                {
+                    <span class="text-warning-emphasis">· den som meldte er fjernet</span>
+                }
+                else if (!string.IsNullOrEmpty(Model.ReportedByName))
+                {
+                    <text>av @Model.ReportedByName</text>
+                    @if (!string.IsNullOrEmpty(Model.ReportedByPhone))
+                    {
+                        <text>·</text> <a href="tel:@Model.ReportedByPhone" class="np-link">☎ @Model.ReportedByPhone</a>
+                    }
+                }
+            </div>
+        }
+    </div>
+
+    <div class="np-fact">
+        <div class="np-fact-label"><i class="ti ti-map-pin" aria-hidden="true"></i> Hvor</div>
+        <div class="np-fact-value">@(string.IsNullOrEmpty(Model.Address) ? "Valgt i kartet" : Model.Address)</div>
+        <div class="np-fact-small">
+            @(string.IsNullOrEmpty(Model.City) ? "" : $"{Model.ZipCode} {Model.City} · ")radius @radiusText
+        </div>
+    </div>
+
+    <div class="np-fact">
+        <div class="np-fact-label"><span class="meeting-flag np-flag-sm"><i class="ti ti-flag" aria-hidden="true"></i></span> Kontaktpunkt</div>
+        <div class="np-fact-value">@(hasMeeting ? Model.MeetingPointName : "Samme sted som behovet")</div>
+        @if (meetingKm != null)
+        {
+            <div class="np-fact-small">
+                @KmText(meetingKm.Value) fra behovet
+                @if (showMap)
+                {
+                    <text>·</text>
+                    <button type="button" class="btn btn-link btn-sm p-0 align-baseline np-link" id="showMeeting">Vis på kartet</button>
+                }
+            </div>
+        }
+    </div>
+
+    @* "Info til innbyggere": what is on the front page now. The whole box opens the window to publish, change or remove *@
+    <button type="button" class="np-fact np-fact-button @(updates.Count > 0 && active ? "is-public" : "")" data-bs-toggle="modal" data-bs-target="#infoModal">
+        <span class="np-fact-label"><i class="ti ti-world" aria-hidden="true"></i> Forsiden</span>
+        @if (updates.Count > 0)
+        {
+            <span class="np-fact-value np-clamp">«@updates[0].Text»</span>
+            <span class="np-fact-small">@OsloShort(updates[0].At) · @updates[0].UserName</span>
+        }
+        else
+        {
+            <span class="np-fact-value text-body-secondary">Ikke publisert</span>
+            <span class="np-fact-small">@(active ? "Ingen info til innbyggere ennå" : "Ingen info ble publisert")</span>
+        }
+        @if (active)
+        {
+            @* Looks like a button, so it is clear the box can be pressed *@
+            <span class="btn btn-sm rf-reset mt-2 align-self-start np-noprint">
+                <i class="ti @(updates.Count > 0 ? "ti-pencil" : "ti-send")" aria-hidden="true"></i> @(updates.Count > 0 ? "Endre / fjern" : "Publiser info")
+            </span>
+        }
+    </button>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Description))
+{
+    <p class="np-description"><i class="ti ti-notes" aria-hidden="true"></i> @Model.Description</p>
+}

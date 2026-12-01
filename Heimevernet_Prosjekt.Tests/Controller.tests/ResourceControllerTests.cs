@@ -1,7 +1,5 @@
 using System.Security.Claims;
-using Heimevernet_Prosjekt.Controllers;
 using Heimevernet_Prosjekt.DataAccess;
-using Heimevernet_Prosjekt.Models.Entities;
 using Microsoft.AspNetCore.Identity;
 using Heimevernet_Prosjekt.Models.ViewModels.Resource;
 using Microsoft.AspNetCore.Authorization;
@@ -10,6 +8,8 @@ using Microsoft.AspNetCore.Mvc;
 using Moq;
 using Xunit;
 using Heimevernet_Prosjekt.Security.Authorization;
+using Heimevernet_Prosjekt.Controllers;
+using Heimevernet_Prosjekt.Models.Entities;
 
 namespace Heimevernet_Prosjekt.Tests.Controller.tests;
 
@@ -126,7 +126,6 @@ public sealed class ResourceControllerTests
                 It.Is<IEnumerable<IAuthorizationRequirement>>(requirements =>
                     requirements.Contains(ResourceOperations.Read))))
             .ReturnsAsync(AuthorizationResult.Failed());
-            //.ReturnsAsync(AuthorizationResult.Failed());
         var controller = CreateController(repository, authorization);
 
         var result = await controller.List();

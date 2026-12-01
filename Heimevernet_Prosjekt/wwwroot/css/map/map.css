@@ -1,0 +1,209 @@
+﻿/* =====================================================================
+   map.css – kartsiden (Views/Home/Map.cshtml): layout og markører
+
+   Kartsidens CSS er delt i fire filer, lastet i denne rekkefølgen:
+     map.css           1. Layout  2. Markører
+     map-panel.css     3. Sidepanel  4. Behovsmodus
+     map-controls.css  5. Klikk-meny  6. Toast  7. Radius  8. Tegnforklaring  9. Plassering
+     map-mobile.css    10. Mobil (@media) – skal ligge sist
+
+   Farger:  grønn #2f8a3a = ledig · grå #888780 = opptatt/ledig senere
+            rød #E24B4A = akutt · oransje/gul = planlagt
+            lilla #7F77DD = lever tilbake · blå #378ADD = valgt
+   ===================================================================== */
+
+
+/* ===== 1. Layout ===== */
+
+body:has(#map) {
+    overflow: hidden;
+    margin-bottom: 0;
+}
+
+    body:has(#map) footer {
+        display: none;
+    }
+
+#map {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    height: calc(100dvh - 76px); /* reserve før JavaScript har målt menyen */
+    min-height: 300px;
+    z-index: 1 !important;
+}
+
+.leaflet-top.leaflet-left {
+    display: flex;
+    align-items: flex-start;
+    right: 0;
+}
+
+
+/* ===== 2. Markører på kartet ===== */
+
+/* Klynge: flere ressurser på samme sted */
+.resource-cluster {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #1e6447;
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    border: 3px solid #fff;
+    box-shadow: 0 1px 4px rgba(0,0,0,.5);
+}
+
+.leaflet-marker-pane img.leaflet-marker-icon {
+    filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000);
+}
+
+/* Ressursnål: grønn = ledig nå, grå = alt annet */
+.resource-pin svg {
+    position: absolute;
+    inset: 0;
+    fill: #2f8a3a;
+    stroke: #fff;
+    stroke-width: 2;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,.5));
+    z-index: 0;
+}
+
+.resource-pin-busy svg {
+    fill: #888780;
+}
+
+.resource-pin i {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 7px;
+    text-align: center;
+    color: #fff;
+    font-size: 18px;
+    z-index: 1;
+    display: block;
+    line-height: 1;
+}
+
+/* «Lever tilbake»: lilla ring, merke og navnelapp */
+.resource-pin-return::before {
+    content: "";
+    position: absolute;
+    left: -10px;
+    top: -11px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 2px dashed #7F77DD;
+    background: rgba(127,119,221,.18);
+}
+
+.return-badge, .return-tag {
+    position: absolute;
+    z-index: 2;
+}
+
+.return-badge {
+    right: -9px;
+    top: -8px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #7F77DD;
+    color: #fff;
+    border: 2px solid #fff;
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+}
+
+.return-tag {
+    top: 48px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    background: #fff;
+    color: #3C3489;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 0 5px;
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.3);
+}
+
+/* Behov: firkant med antall, og navnelapp over */
+.need-marker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
+    font-weight: 700;
+    font-size: 13px;
+    color: #fff;
+    border: 2px solid #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,.4);
+}
+
+.need-akutt {
+    background: #E24B4A;
+}
+
+.need-planlagt {
+    background: #FFC107; /* gul = planlagt behov */
+    color: #412402;
+    border-color: #7A5200;
+}
+
+.need-label {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+    .need-label.akutt {
+        color: #E24B4A;
+    }
+
+    .need-label.planlagt {
+        color: #7A5200;
+    }
+
+/* ✓ på valgt ressurs i behovsmodus */
+.picked-check {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #378ADD;
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    border: 2px solid #fff;
+}
+
+/* Knapp «↩︎ 2 skal leveres tilbake» øverst på kartet */
+.return-chip {
+    margin-left: 8px;
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: #7F77DD;
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 1px 6px rgba(0,0,0,.35);
+}
+
+    .return-chip[hidden] {
+        display: none;
+    }

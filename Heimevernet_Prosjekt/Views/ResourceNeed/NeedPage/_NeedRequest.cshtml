@@ -1,0 +1,142 @@
+﻿@using Heimevernet_Prosjekt.Models.ViewModels.ResourceNeed
+@using Heimevernet_Prosjekt.Models.Entities
+@model RequestRowViewModel
+@* One request on a need line (help with AI): the resource, the owner, the status, and what the operator can do next.
+   It is inside the form in index.cshtml, so the buttons send that form (formaction picks the action) *@
+@{
+    var r = Model;
+    var status = StatusBadge(r);
+    // The need is still open (set in index.cshtml, since this partial only gets the request)
+    var active = ViewData["NeedActive"] as bool? ?? false;
+}
+<div class="np-req">
+    <div class="np-req-main">
+        <b>@r.ResourceName</b>
+        <span class="small text-body-secondary">
+            · @r.OwnerName
+            @if (!string.IsNullOrEmpty(r.OwnerPhone))
+            {
+                <text>·</text> <a href="tel:@r.OwnerPhone">☎ @r.OwnerPhone</a>
+            }
+        </span>
+        <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
+            <span class="badge @status.Css">@status.Text</span>
+            <span class="small text-body-secondary">sendt @OsloShort(r.SentAt)</span>
+            @* Only answers the operator registered by phone can be undone (a misclick), not after delivery *@
+            @if (r.ConfirmedByPhone && (r.Status == RequestStatus.Godtatt || r.Status == RequestStatus.Avslatt) && active && r.DeliveredAt == null)
+            {
+                <button type="submit" class="btn btn-sm btn-outline-secondary py-0"
+                        formaction="@Url.Action("UndoAnswer", "NeedRequest")"
+                        name="undo" value="@r.Id"
+                        data-confirm="Angre svaret som ble registrert på telefon? Forespørselen venter på svar igjen.">
+                    ↩︎ Angre
+                </button>
+            }
+        </div>
+        @if (r.ConfirmedByPhone && (r.Status == RequestStatus.Godtatt || r.Status == RequestStatus.Avslatt))
+        {
+            <div class="small text-body-secondary">☎ Svaret ble registrert av en operatør etter en telefonsamtale.</div>
+        }
+        @if (!string.IsNullOrEmpty(r.Comment))
+        {
+            <div class="small text-body-secondary">«@r.Comment»</div>
+        }
+    </div>
+
+    @* The next step as a button you can see (help with AI): said yes, not delivered yet = «📦 Levert».
+       It was hard to find in ⋯ (it is still there too) *@
+    @if (r.Status == RequestStatus.Godtatt && r.DeliveredAt == null && r.ReturnedAt == null && active)
+    {
+        <button type="submit" class="btn btn-sm btn-success np-noprint"
+                formaction="@Url.Action("MarkDelivered", "NeedRequest")"
+                name="delivered" value="@r.Id"
+                aria-label="Marker @r.ResourceName som levert">
+            <i class="ti ti-package" aria-hidden="true"></i> Levert
+        </button>
+    }
+    @* One small menu instead of many buttons. Every choice that changes much asks "Er du sikker?" - Docs: Bootstrap Dropdowns
+       strategy fixed: the menu isn't cut off by the scrolling column *@
+    @if ((r.Status == RequestStatus.Sendt && active) || (r.Status == RequestStatus.Godtatt && r.ReturnedAt == null))
+    {
+        <div class="dropdown np-noprint">
+            <button type="button" class="btn btn-sm rf-reset" data-bs-toggle="dropdown"
+                    data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false"
+                    aria-label="Flere valg for @r.ResourceName">
+                ⋯
+            </button>
+            <div class="dropdown-menu dropdown-menu-end">
+                @if (r.Status == RequestStatus.Sendt)
+                {
+                    <h6 class="dropdown-header">Eieren svarte på telefon:</h6>
+                    <button type="submit" class="dropdown-item"
+                            formaction="@Url.Action("ConfirmByPhone", "NeedRequest")"
+                            name="phoneAnswer" value="@r.Id:leverer"
+                            data-confirm="Registrere at eieren av @r.ResourceName sa ja på telefon og leverer selv?">
+                        ✓ Ja – eieren leverer selv
+                    </button>
+                    <button type="submit" class="dropdown-item"
+                            formaction="@Url.Action("ConfirmByPhone", "NeedRequest")"
+                            name="phoneAnswer" value="@r.Id:hentes"
+                            data-confirm="Registrere at eieren av @r.ResourceName sa ja på telefon, og at vi må hente den?">
+                        ✓ Ja – vi må hente den
+                    </button>
+                    <button type="submit" class="dropdown-item"
+                            formaction="@Url.Action("ConfirmByPhone", "NeedRequest")"
+                            name="phoneAnswer" value="@r.Id:nei"
+                            data-confirm="Registrere at eieren av @r.ResourceName sa nei på telefon?">
+                        ✗ Nei – eieren kan ikke
+                    </button>
+
+                    <div class="dropdown-divider"></div>
+                    <h6 class="dropdown-header">Gi mer tid:</h6>
+                    <button type="submit" class="dropdown-item"
+                            formaction="@Url.Action("ExtendDeadline", "NeedRequest")"
+                            name="extend" value="@r.Id:30">
+                        +30 min
+                    </button>
+                    <button type="submit" class="dropdown-item"
+                            formaction="@Url.Action("ExtendDeadline", "NeedRequest")"
+                            name="extend" value="@r.Id:60">
+                        +1 time
+                    </button>
+
+                    <div class="dropdown-divider"></div>
+                    <button type="submit" class="dropdown-item text-danger"
+                            formaction="@Url.Action("CancelRequest", "NeedRequest")"
+                            name="cancel" value="@r.Id"
+                            data-confirm="Trekke tilbake forespørselen til @r.ResourceName? Eieren kan ikke svare på den lenger.">
+                        Trekk tilbake forespørselen
+                    </button>
+                }
+                else
+                {
+                    @* Accepted: delivered, returned, or cancel the yes (only before delivery) *@
+                    @if (r.DeliveredAt == null && active)
+                    {
+                        <button type="submit" class="dropdown-item"
+                                formaction="@Url.Action("MarkDelivered", "NeedRequest")"
+                                name="delivered" value="@r.Id">
+                            📦 Marker som levert
+                        </button>
+                    }
+                    <button type="submit" class="dropdown-item"
+                            formaction="@Url.Action("MarkReturned", "NeedRequest")"
+                            name="returned" value="@r.Id"
+                            data-confirm="Er @r.ResourceName levert tilbake til eieren? Den blir ledig igjen.">
+                        ↩︎ Marker som levert tilbake
+                    </button>
+                    @if (r.DeliveredAt == null && active)
+                    {
+                        <div class="dropdown-divider"></div>
+                        <button type="submit" class="dropdown-item text-danger"
+                                formaction="@Url.Action("CancelRequest", "NeedRequest")"
+                                name="cancel" value="@r.Id"
+                                data-confirm="Avbryte bekreftelsen? @r.ResourceName blir ledig igjen, og behovet blir ikke dekket av den.">
+                            Avbryt bekreftelsen
+                        </button>
+                    }
+                }
+            </div>
+        </div>
+    }
+</div>
