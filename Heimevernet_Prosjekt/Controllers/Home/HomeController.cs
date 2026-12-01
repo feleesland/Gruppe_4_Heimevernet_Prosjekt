@@ -1,4 +1,4 @@
-﻿using Heimevernet_Prosjekt.Models;
+using Heimevernet_Prosjekt.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 using Heimevernet_Prosjekt.DataAccess;
@@ -24,7 +24,7 @@ public class HomeController : Controller
    
     /// <summary>
     /// Displays the front page with active and recently solved crises.The front page, with "Aktive kriser": needs that have "Info til innbyggere", for everyone
-    /// Needs without an update are not public. "Nylig løst" = closed the last 7 days
+    /// Needs without an update are not public. "Nylig lÃ¸st" = closed the last 7 days
     /// </summary>
     /// <returns>An action result containing the front page view.</returns>
     public IActionResult Index()
@@ -40,7 +40,7 @@ public class HomeController : Controller
             .Where(need => ids.Contains(need.Id) && (need.ClosedAt == null || need.ClosedAt > weekAgo))
             .ToList();
 
-        // How many said yes per line, for "1 av 3 på plass" (admin and operator only)
+        // How many said yes per line, for "1 av 3 pÃ¥ plass" (admin and operator only)
         var itemIds = needs.SelectMany(need => need.Items).Select(item => item.Id).ToList();
         var accepted = _context.ResourceRequests
             .AsNoTracking()
@@ -127,34 +127,6 @@ public class HomeController : Controller
         return View();
     }
 
-    /// <summary>
-    /// Retrieves all permanent map markers.
-    /// </summary>
-    /// <returns>A JSON response containing the permanent map markers.</returns>
-    [HttpGet]
-    public async Task<IActionResult> PermanentMapMarker()
-    {
-        var locations = await _context.PermanentMapMarkers
-            .AsNoTracking()
-            .Select(x => new
-            {
-                id = x.Id,
-                name = x.Name,
-                type = x.Type,
-                latitude = x.Latitude,
-                longitude = x.Longitude,
-                description = x.Description
-            })
-            .ToListAsync();
-
-        return Json(locations);
-    }
-
-    /// <summary>
-    /// Retrieves all permanent map markers.
-    /// </summary>
-    /// <returns>A task representing the asynchronous operation. The result contains an HTTP 200 response with the permanent map
-    /// markers.</returns>
     [HttpGet]
     public async Task<IActionResult> PermanentMapMarkers()
     {

@@ -409,24 +409,5 @@ namespace Heimevernet_Prosjekt.Controllers
             }
             return true;
         }
-
-        /// <summary>
-        /// Distance in km between two points on the earth (Haversine formula) (help with AI)
-        /// </summary>
-        /// <param name="lat1"></param>
-        /// <param name="lng1"></param>
-        /// <param name="lat2"></param>
-        /// <param name="lng2"></param>
-        /// <returns></returns>
-        private static double DistanceKm(double lat1, double lng1, double lat2, double lng2)
-        {
-            const double EarthRadiusKm = 6371;
-            var dLat = (lat2 - lat1) * Math.PI / 180;
-            var dLng = (lng2 - lng1) * Math.PI / 180;
-            var a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2) +
-                    Math.Cos(lat1 * Math.PI / 180) * Math.Cos(lat2 * Math.PI / 180) *
-                    Math.Sin(dLng / 2) * Math.Sin(dLng / 2);
-            return EarthRadiusKm * 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
-        }
     }
 }

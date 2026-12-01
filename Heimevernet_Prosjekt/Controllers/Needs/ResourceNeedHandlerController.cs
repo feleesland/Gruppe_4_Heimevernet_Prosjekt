@@ -1,44 +1,27 @@
 ﻿using Heimevernet_Prosjekt.DataAccess;
+using Heimevernet_Prosjekt.Models;
+using Heimevernet_Prosjekt.Models.Entities;
 using Heimevernet_Prosjekt.Models.ViewModels.ResourceNeed;
 using Heimevernet_Prosjekt.Security.Authorization;
 using Heimevernet_Prosjekt.Services;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
-using System.Text.Encodings.Web;
-using Heimevernet_Prosjekt.Models;
-using Heimevernet_Prosjekt.Models.Entities;
-
-
 
 namespace Heimevernet_Prosjekt.Controllers
 {
-    /// <summary>
-    /// Provides actions for creating, managing, and fulfilling resource needs.
-    /// </summary>
-    /// <remarks>Access is restricted to administrators and operators.</remarks>
+    // The need itself (help with AI): "Meld behov", "Rediger", "Avslutt" and delete.
+    // The requests are in NeedRequestController, "Info til innbyggere" in NeedUpdateController
     // Needs are the operators' work: only admin and operator - Docs: Role-based authorization
     // https://learn.microsoft.com/aspnet/core/security/authorization/roles
     // [ValidateAntiForgeryToken] on all POST methods - Docs: Prevent Cross-Site Request Forgery (XSRF/CSRF) attacks
     // https://learn.microsoft.com/aspnet/core/security/anti-request-forgery
     [Authorize(Roles = RoleNames.Admin + "," + RoleNames.Operator)]
-    public class ResourceNeedHandlerController : Controller
+    public class ResourceNeedHandlerController : NeedControllerBase
     {
-        private readonly IResourceNeedRepository _resourceNeedRepository;
         private readonly IResourceTypeRepository _typeRepository;
-        private readonly IAuthorizationService _authorizationService;
         private readonly IResourceRequestRepository _requestRepository;
-        private readonly IResourceRepository _resourceRepository;
-        private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IEmailSender _emailSender;
 
-
-        /// <summary>
-        /// Provides time zone information for Oslo, Norway.
-        /// </summary>
-        /// <remarks>Form times use Norwegian time and are stored as UTC.</remarks>
         // Times in the form are Norwegian time; they are saved as UTC like CreatedAt - Docs: Converting times between time zones
         // https://learn.microsoft.com/dotnet/standard/datetime/converting-between-time-zones
         private static readonly TimeZoneInfo Oslo = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
@@ -57,24 +40,14 @@ namespace Heimevernet_Prosjekt.Controllers
             IResourceNeedRepository resourceNeedRepository,
             IResourceTypeRepository typeRepository,
             IAuthorizationService authorizationService,
-            IResourceRequestRepository requestRepository,
-            IResourceRepository resourceRepository,
-            UserManager<ApplicationUser> userManager,
-            IEmailSender emailSender)
+            IResourceRequestRepository requestRepository)
+            : base(resourceNeedRepository, authorizationService)
         {
-            _resourceNeedRepository = resourceNeedRepository;
             _typeRepository = typeRepository;
-            _authorizationService = authorizationService;
             _requestRepository = requestRepository;
-            _resourceRepository = resourceRepository;
-            _userManager = userManager;
-            _emailSender = emailSender;
         }
 
-        /// <summary>
-        /// Redirects to the resource need list.The list is on the Behov page
-        /// </summary>
-        /// <returns>A redirect result to the resource need list.</returns>
+        // The list is on the Behov page
         [HttpGet]
         public IActionResult Index()
         {
@@ -204,584 +177,7 @@ namespace Heimevernet_Prosjekt.Controllers
             return Json(needs);
         }
 
-        /// <summary>
-        /// The deadlines the form can choose (minutes): 30 min, 1 h, 3 h, 1 day, 2 days
-        /// </summary>
-        private static readonly int[] AnswerMinutes = { 30, 60, 180, 1440, 2880 };
-
-        /// <summary>
-        /// Sends resource requests for the selected items.
-        /// "Send forespørsler" on the need page: all ticked resources on all lines, sent in one go (help with AI)
-        /// Each tick is "lineId:resourceId", so one list can hold choices for several lines
-        /// </summary>
-        /// <param name="needId">The identifier of the resource need.</param>
-        /// <param name="picks">The selected resource item and quantity pairs.</param>
-        /// <param name="answerMinutes">The requested response deadline in minutes.</param>
-        /// <returns>An action result that redirects to the resource need, or returns a not-found or forbidden result.</returns>
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> SendRequests(int needId, List<string> picks, int answerMinutes)
-        {
-            var need = _resourceNeedRepository.GetWithItems(needId);
-            if (need == null)
-            {
-                return NotFound();
-            }
-
-            // Docs: Resource-based authorization
-            var canUpdate = await _authorizationService.AuthorizeAsync(User, need, ResourceNeedOperations.Update);
-            if (!canUpdate.Succeeded)
-            {
-                return Forbid();
-            }
-
-            // Only lines that belong to this need
-            var lineIds = need.Items.Select(item => item.Id).ToHashSet();
-            var byLine = picks
-                .Select(pick => pick.Split(':'))
-                .Where(parts => parts.Length == 2
-                                && int.TryParse(parts[0], out var lineId) && lineIds.Contains(lineId)
-                                && int.TryParse(parts[1], out _))
-                .GroupBy(parts => int.Parse(parts[0]), parts => int.Parse(parts[1]))
-                .ToList();
-
-            if (need.ClosedAt != null)
-            {
-                TempData["Error"] = "Behovet er avsluttet.";
-            }
-            else if (byLine.Count == 0)
-            {
-                TempData["Error"] = "Velg minst én ressurs.";
-            }
-            else
-            {
-                // A changed form can't choose its own deadline
-                if (!AnswerMinutes.Contains(answerMinutes))
-                {
-                    answerMinutes = need.Urgency == NeedUrgency.Akutt ? 30 : 1440;
-                }
-
-                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
-                var answerBy = DateTime.UtcNow.AddMinutes(answerMinutes);
-                var sentIds = byLine.SelectMany(line => _requestRepository.Create(line.Key, line, userId, answerBy)).ToList();
-                await NotifyOwnersAsync(need, sentIds);
-
-                TempData["Message"] = sentIds.Count == 1 ? "1 forespørsel sendt." : $"{sentIds.Count} forespørsler sendt.";
-                if (sentIds.Count > 0)
-                {
-                    var names = sentIds.Select(id => _resourceRepository.GetById(id)?.Name ?? $"#{id}");
-                    Log(needId, $"Sendte forespørsel til {string.Join(", ", names)} (svarfrist {answerMinutes} min)");
-                }
-            }
-
-            return BackToNeed(needId);
-        }
-
-        // One e-mail per request, with a link to "Mine forespørsler" - Docs: Account confirmation and password recovery (IEmailSender)
-        // https://learn.microsoft.com/aspnet/core/security/authentication/accconfirm
-        private async Task NotifyOwnersAsync(ResourceNeed need, IEnumerable<int> resourceIds)
-        {
-            var link = Url.Action("Mine", "ResourceRequest", null, Request.Scheme);
-            var when = need.Urgency == NeedUrgency.Akutt ? "Det trengs nå." : "Det er et planlagt behov.";
-            var html = HtmlEncoder.Default;
-            // Where to deliver or meet: the kontaktpunkt, or the need's address (help with AI)
-            var where = !string.IsNullOrEmpty(need.MeetingPointName)
-                ? $"Kontaktpunkt: {need.MeetingPointName}"
-                : string.Join(", ", new[] { need.Address, need.City }.Where(s => !string.IsNullOrWhiteSpace(s)));
-
-            foreach (var resourceId in resourceIds)
-            {
-                var resource = _resourceRepository.GetById(resourceId);
-                if (resource == null || string.IsNullOrEmpty(resource.OwnerId)) continue;
-
-                var owner = await _userManager.FindByIdAsync(resource.OwnerId);
-                if (owner == null || string.IsNullOrEmpty(owner.Email)) continue;
-
-                try
-                {
-                    await _emailSender.SendEmailAsync(
-                        owner.Email,
-                        $"Forespørsel: {resource.Name} trengs – {need.Name}",
-                        $"<p>Hei!</p>" +
-                        $"<p>Heimevernet spør om <strong>{html.Encode(resource.Name)}</strong> kan hjelpe til «{html.Encode(need.Name)}». {when}</p>" +
-                                                (string.IsNullOrEmpty(where) ? "" : $"<p>📍 {html.Encode(where)}</p>") +
-                        $"<p><a href=\"{link}\">Svar her</a>: ja, jeg leverer / ja, må hentes / nei.</p>");
-                }
-                catch
-                {
-                    // The request is saved anyway, and the owner also sees it under 🔔 in the app
-                }
-            }
-        }
-
-        // The buttons on each request sit in the big form on the need page and use formaction,
-        // so their value is "requestId:choice" (help with AI) - Docs: formaction (MDN)
-        // https://developer.mozilla.org/docs/Web/HTML/Element/button#formaction
-        private static readonly int[] ExtendMinutes = { 30, 60 };
-
-        /// <summary>
-        /// Records a phone response for a request.
-        ///  "Eieren svarte på telefon": "ja" ("leverer" / "hentes") or "nei"
-        /// </summary>
-        /// <param name="needId">The identifier of the need associated with the request.</param>
-        /// <param name="phoneAnswer">The phone response, including the request identifier and delivery choice.</param>
-        /// <returns>An action result that returns a bad request for invalid input or redirects to the need after recording the
-        /// response.</returns>
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ConfirmByPhone(int needId, string phoneAnswer)
-        {
-            if (!TryParsePair(phoneAnswer, out var requestId, out var choice)
-                || choice is not ("leverer" or "hentes" or "nei"))
-            {
-                return BadRequest();
-            }
-
-            var denied = await CheckRequestAsync(needId, requestId);
-            if (denied != null)
-            {
-                return denied;
-            }
-
-            var yes = choice != "nei";
-            DeliveryMethod? delivery = choice == "hentes" ? DeliveryMethod.Hentes
-                : choice == "leverer" ? DeliveryMethod.Leverer
-                : null;
-
-            var result = _requestRepository.ConfirmByPhone(requestId, yes, delivery);
-            if (result == AnswerResult.Accepted)
-            {
-                TempData["Message"] = "Registrert: eieren sa ja på telefon.";
-                Log(needId, $"Registrerte telefonsvar JA ({choice}) for {RequestName(needId, requestId)}");
-            }
-            else if (result == AnswerResult.Declined)
-            {
-                TempData["Message"] = "Registrert: eieren sa nei på telefon.";
-                Log(needId, $"Registrerte telefonsvar NEI for {RequestName(needId, requestId)}");
-            }
-            else if (result == AnswerResult.AlreadyCovered)
-            {
-                TempData["Error"] = "Behovet var allerede dekket. Forespørselen er satt til «Ikke lenger nødvendig».";
-            }
-            else
-            {
-                TempData["Error"] = "Forespørselen er ikke åpen lenger.";
-            }
-
-            return BackToNeed(needId);
-        }
-
-        /// <summary>
-        /// Reverts a telephone answer for a request.
-        /// "↩︎ Angre": undo an answer the operator registered by phone (back to "Venter")
-        /// </summary>
-        /// <param name="needId">The identifier of the request.</param>
-        /// <param name="undo">The identifier of the answer to revert.</param>
-        /// <returns>An action result that redirects to the request.</returns>
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> UndoAnswer(int needId, int undo)
-        {
-            var denied = await CheckRequestAsync(needId, undo);
-            if (denied != null)
-            {
-                return denied;
-            }
-
-            if (_requestRepository.Undo(undo))
-            {
-                TempData["Message"] = "Angret. Forespørselen venter på svar igjen.";
-                Log(needId, $"Angret telefonsvar for {RequestName(needId, undo)}");
-            }
-            else
-            {
-                TempData["Error"] = "Kan bare angre svar som ble registrert på telefon.";
-            }
-
-            return BackToNeed(needId);
-        }
-
-        /// <summary>
-        /// Cancels a request and returns to the associated need.
-        /// "Trekk tilbake forespørselen" (waiting) / "Avbryt bekreftelsen" (accepted)
-        /// </summary>
-        /// <param name="needId">The identifier of the need associated with the request.</param>
-        /// <param name="cancel">The identifier of the request to cancel.</param>
-        /// <returns>An action result that redirects to the associated need.</returns>
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> CancelRequest(int needId, int cancel)
-        {
-            var denied = await CheckRequestAsync(needId, cancel);
-            if (denied != null)
-            {
-                return denied;
-            }
-
-            if (_requestRepository.Cancel(cancel))
-            {
-                TempData["Message"] = "Forespørselen er avbrutt.";
-                Log(needId, $"Avbrøt {RequestName(needId, cancel)}");
-            }
-            else
-            {
-                TempData["Error"] = "Forespørselen kan ikke avbrytes lenger.";
-            }
-
-            return BackToNeed(needId);
-        }
-
-        /// <summary>
-        /// Marks an accepted request as delivered and redirects to the appropriate page.
-        /// "📦 Levert": the resource has arrived. From Oversikt (back=overview) it goes back to Oversikt (help with AI)
-        /// </summary>
-        /// <param name="needId">The identifier of the resource need.</param>
-        /// <param name="delivered">The identifier of the request to mark as delivered.</param>
-        /// <returns>An action result that redirects to the overview or resource need page.</returns>
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> MarkDelivered(int needId, int delivered)
-        {
-            var denied = await CheckRequestAsync(needId, delivered);
-            if (denied != null)
-            {
-                return denied;
-            }
-
-            var name = RequestName(needId, delivered);
-            if (_requestRepository.MarkDelivered(delivered))
-            {
-                TempData["Message"] = $"{name} er markert som levert.";
-                Log(needId, $"Markerte {name} som levert");
-            }
-            else
-            {
-                TempData["Error"] = "Kan bare markere godtatte forespørsler som levert.";
-            }
-
-            if (Request.HasFormContentType && Request.Form["back"] == "overview")
-            {
-                return RedirectToAction("Overview", "ResourceNeed");
-            }
-            return BackToNeed(needId);
-        }
-
-        /// <summary>
-        /// "Marker som levert tilbake": the resource is back with the owner and becomes free again
-        /// </summary>
-        /// <param name="needId">The identifier of the request.</param>
-        /// <param name="returned">The identifier of the resource marked as returned.</param>
-        /// <returns>An action result that redirects back to the request.</returns>
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> MarkReturned(int needId, int returned)
-        {
-            var denied = await CheckRequestAsync(needId, returned);
-            if (denied != null)
-            {
-                return denied;
-            }
-
-            if (_requestRepository.MarkReturned(returned))
-            {
-                TempData["Message"] = "Markert som levert tilbake. Ressursen er ledig igjen.";
-                Log(needId, $"Markerte {RequestName(needId, returned)} som levert tilbake");
-            }
-            else
-            {
-                TempData["Error"] = "Ressursen er allerede levert tilbake.";
-            }
-
-            return BackToNeed(needId);
-        }
-
-        /// <summary>
-        /// "Marker alle" in «↩︎ Lever tilbake» on a closed need: every accepted resource that is still out (help with AI)
-        /// </summary>
-        /// <param name="needId">The identifier of the resource need.</param>
-        /// <returns>An action result that indicates whether the request was denied, the need was not found, or the user was
-        /// redirected back to the need.</returns>
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> MarkAllReturned(int needId)
-        {
-            var need = _resourceNeedRepository.GetById(needId);
-            if (need == null)
-            {
-                return NotFound();
-            }
-            var canUpdate = await _authorizationService.AuthorizeAsync(User, need, ResourceNeedOperations.Update);
-            if (!canUpdate.Succeeded)
-            {
-                return Forbid();
-            }
-
-            var names = new List<string>();
-            foreach (var r in _requestRepository.GetForNeed(needId).Where(r => r.Status == RequestStatus.Godtatt && r.ReturnedAt == null))
-            {
-                if (_requestRepository.MarkReturned(r.Id))
-                {
-                    names.Add(_resourceRepository.GetById(r.ResourceId)?.Name ?? $"#{r.ResourceId}");
-                }
-            }
-
-            if (names.Count == 0)
-            {
-                TempData["Error"] = "Alt er allerede levert tilbake.";
-            }
-            else
-            {
-                TempData["Message"] = names.Count == 1 ? "1 ressurs er markert som levert tilbake." : $"{names.Count} ressurser er markert som levert tilbake.";
-                Log(needId, $"Markerte alle som levert tilbake: {string.Join(", ", names)}");
-            }
-            return BackToNeed(needId);
-        }
-
-        /// <summary>
-        /// Close the need. The operator must write why, and the reason is saved in the log
-        /// </summary>
-        /// <remarks>The closing note is trimmed and limited to 400 characters. A resource need that
-        /// cannot be found or has already been closed is not modified.</remarks>
-        /// <param name="needId">The identifier of the resource need to close.</param>
-        /// <param name="closeNote">The note explaining why the resource need is being closed.</param>
-        /// <returns>An action result that redirects to the resource need.</returns>
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult Close(int needId, string? closeNote)
-        {
-            closeNote = closeNote?.Trim();
-            if (string.IsNullOrEmpty(closeNote))
-            {
-                TempData["Error"] = "Skriv hvorfor behovet avsluttes.";
-                return BackToNeed(needId);
-            }
-            if (closeNote.Length > 400)
-            {
-                closeNote = closeNote[..400];
-            }
-
-            if (_resourceNeedRepository.Close(needId))
-            {
-                TempData["Message"] = "Behovet er avsluttet. Forespørsler som ventet på svar er trukket tilbake.";
-                Log(needId, $"Avsluttet behovet: «{closeNote}»");
-            }
-            else
-            {
-                TempData["Error"] = "Behovet finnes ikke, eller er allerede avsluttet.";
-            }
-
-            return BackToNeed(needId);
-        }
-
-        /// <summary>
-        /// Extends the response deadline for a request.
-        /// "+30 min / +1 t": more time to answer
-        /// </summary>
-        /// <param name="needId">The identifier of the need associated with the request.</param>
-        /// <param name="extend">The encoded request identifier and extension duration.</param>
-        /// <returns>An action result that redirects to the need or returns an error response.</returns>
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ExtendDeadline(int needId, string extend)
-        {
-            if (!TryParsePair(extend, out var requestId, out var choice)
-                || !int.TryParse(choice, out var minutes) || !ExtendMinutes.Contains(minutes))
-            {
-                return BadRequest();
-            }
-
-            var denied = await CheckRequestAsync(needId, requestId);
-            if (denied != null)
-            {
-                return denied;
-            }
-
-            if (_requestRepository.Extend(requestId, minutes))
-            {
-                TempData["Message"] = minutes == 60 ? "Fristen er forlenget med 1 time." : "Fristen er forlenget med 30 min.";
-                Log(needId, $"Ga +{minutes} min svarfrist til {RequestName(needId, requestId)}");
-            }
-            else
-            {
-                TempData["Error"] = "Forespørselen venter ikke på svar lenger.";
-            }
-
-            return BackToNeed(needId);
-        }
-
-        /// <summary>
-        /// Publishes an update for the specified need.
-        /// "Publiser" in "Info til innbyggere": a short public message, shown on the front page and the map (help with AI).
-        /// One message per need: a new one replaces the old. «Angre» in the green message puts the old one back
-        /// </summary>
-        /// <param name="needId">The identifier of the need to update.</param>
-        /// <param name="updateText">The update text to publish. The text is trimmed, limited to 300 characters, and must not be empty.</param>
-        /// <returns>An action result that redirects to the need or returns an access-denied response.</returns>
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> PublishUpdate(int needId, string? updateText)
-        {
-            var denied = await CheckNeedAsync(needId);
-            if (denied != null)
-            {
-                return denied;
-            }
-
-            updateText = updateText?.Trim();
-            if (string.IsNullOrEmpty(updateText))
-            {
-                TempData["Error"] = "Skriv en kort melding først.";
-                return BackToNeed(needId);
-            }
-            if (updateText.Length > 300) updateText = updateText[..300];
-
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
-            var previous = _resourceNeedRepository.SetUpdate(needId, userId, User.Identity?.Name ?? "Ukjent", updateText);
-            TempData["Message"] = previous == null ? "Publisert på forsiden." : "Meldingen på forsiden er byttet.";
-            TempData["UndoText"] = previous ?? string.Empty; // empty = «Angre» removes it again
-            Log(needId, previous == null ? $"Publiserte info til innbyggere: «{updateText}»" : $"Byttet info til innbyggere: «{updateText}»");
-            return BackToNeed(needId);
-        }
-
-        /// <summary>
-        /// «Fjern» in "Info til innbyggere": the need is no longer on the front page (help with AI)
-        /// </summary>
-        /// <param name="needId">The identifier of the need.</param>
-        /// <returns>An action result that redirects back to the need.</returns>
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> RemoveUpdate(int needId)
-        {
-            var denied = await CheckNeedAsync(needId);
-            if (denied != null)
-            {
-                return denied;
-            }
-
-            var removed = _resourceNeedRepository.RemoveUpdates(needId);
-            if (removed == null)
-            {
-                TempData["Error"] = "Ingenting er publisert.";
-            }
-            else
-            {
-                TempData["Message"] = "Fjernet fra forsiden.";
-                TempData["UndoText"] = removed;
-                Log(needId, $"Fjernet info til innbyggere: «{removed}»");
-            }
-            return BackToNeed(needId);
-        }
-
-        /// <summary>
-        /// Restores or removes the previous public update for a need.
-        /// «Angre» after Publiser or Fjern: puts back the text that was there before (empty = nothing was there)
-        /// </summary>
-        /// <param name="needId">The identifier of the need to update.</param>
-        /// <param name="restoreText">The previous public update text to restore, or null or empty to remove the update.</param>
-        /// <returns>An action result that returns to the need or indicates that access was denied.</returns>
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> UndoUpdate(int needId, string? restoreText)
-        {
-            var denied = await CheckNeedAsync(needId);
-            if (denied != null)
-            {
-                return denied;
-            }
-
-            restoreText = restoreText?.Trim();
-            if (string.IsNullOrEmpty(restoreText))
-            {
-                _resourceNeedRepository.RemoveUpdates(needId);
-                TempData["Message"] = "Angret. Behovet er ikke på forsiden lenger.";
-                Log(needId, "Angret: fjernet info til innbyggere");
-            }
-            else
-            {
-                if (restoreText.Length > 300) restoreText = restoreText[..300];
-                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
-                _resourceNeedRepository.SetUpdate(needId, userId, User.Identity?.Name ?? "Ukjent", restoreText);
-                TempData["Message"] = "Angret. Den forrige meldingen er tilbake på forsiden.";
-                Log(needId, $"Angret: info til innbyggere er «{restoreText}» igjen");
-            }
-            return BackToNeed(needId);
-        }
-
-        /// <summary>
-        /// Checks whether the specified resource need can be updated.
-        /// The need must exist, be active, and the user must be allowed to change it
-        /// </summary>
-        /// <param name="needId">The identifier of the resource need to check.</param>
-        /// <returns>A not-found, forbidden, or redirect result when the resource need cannot be updated; otherwise, `null`.</returns>
-        private async Task<IActionResult?> CheckNeedAsync(int needId)
-        {
-            var need = _resourceNeedRepository.GetById(needId);
-            if (need == null)
-            {
-                return NotFound();
-            }
-            var canUpdate = await _authorizationService.AuthorizeAsync(User, need, ResourceNeedOperations.Update);
-            if (!canUpdate.Succeeded)
-            {
-                return Forbid();
-            }
-            if (need.ClosedAt != null)
-            {
-                TempData["Error"] = "Behovet er avsluttet.";
-                return BackToNeed(needId);
-            }
-            return null;
-        }
-        /// <summary>
-        /// The request must belong to this need, and the user must be allowed to change the need
-        /// </summary>
-        /// <param name="needId">The identifier of the resource need.</param>
-        /// <param name="requestId">The identifier of the request.</param>
-        /// <returns>A not-found or forbidden result when validation or authorization fails; otherwise, null.</returns>
-        private async Task<IActionResult?> CheckRequestAsync(int needId, int requestId)
-        {
-            if (_requestRepository.GetNeedId(requestId) != needId)
-            {
-                return NotFound();
-            }
-            var need = _resourceNeedRepository.GetById(needId);
-            if (need == null)
-            {
-                return NotFound();
-            }
-            var canUpdate = await _authorizationService.AuthorizeAsync(User, need, ResourceNeedOperations.Update);
-            return canUpdate.Succeeded ? null : Forbid();
-        }
-
-        /// <summary>
-        /// Parses a string containing an integer identifier and a remainder separated by a colon.
-        /// "12:leverer" → 12 and "leverer"
-        /// </summary>
-        /// <param name="value">The string to parse.</param>
-        /// <param name="id">When this method returns, contains the parsed integer identifier if parsing succeeds; otherwise, contains
-        /// zero.</param>
-        /// <param name="rest">When this method returns, contains the text after the colon if parsing succeeds; otherwise, contains an
-        /// empty string.</param>
-        /// <returns>true if value contains exactly one colon-separated integer and remainder; otherwise, false.</returns>
-        private static bool TryParsePair(string? value, out int id, out string rest)
-        {
-            id = 0;
-            rest = string.Empty;
-            var parts = value?.Split(':');
-            if (parts is not { Length: 2 } || !int.TryParse(parts[0], out id))
-            {
-                return false;
-            }
-            rest = parts[1];
-            return true;
-        }
-
-        /// <summary>
-        /// Displays the edit form for a resource need.
-        /// "Rediger": the same form as "Meld behov", filled in. Lines with requests are locked (help with AI)
-        /// </summary>
-        /// <param name="id">The identifier of the resource need to edit.</param>
-        /// <returns>An edit view, a not-found result, a forbidden result, or a redirect for a closed resource need.</returns>
+        // "Rediger": the same form as "Meld behov", filled in. Lines with requests are locked (help with AI)
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
@@ -924,14 +320,37 @@ namespace Heimevernet_Prosjekt.Controllers
             return RedirectToAction("List", "ResourceNeed");
         }
 
-        /// <summary>
-        /// Validates the need and adds model state errors for missing or invalid values.
-        /// Rules that depend on each other, so they can't be attributes on the ViewModel - Docs: Model validation
-        /// https://learn.microsoft.com/aspnet/core/mvc/models/validation
-        /// </summary>
-        /// <remarks>Existing needs are validated only for lines and resource types; name, location, and
-        /// scheduling values are validated for new needs.</remarks>
-        /// <param name="model">The need model to validate.</param>
+        // Close the need. The operator must write why, and the reason is saved in the log
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Close(int needId, string? closeNote)
+        {
+            closeNote = closeNote?.Trim();
+            if (string.IsNullOrEmpty(closeNote))
+            {
+                TempData["Error"] = "Skriv hvorfor behovet avsluttes.";
+                return BackToNeed(needId);
+            }
+            if (closeNote.Length > 400)
+            {
+                closeNote = closeNote[..400];
+            }
+
+            if (_resourceNeedRepository.Close(needId))
+            {
+                TempData["Message"] = "Behovet er avsluttet. Forespørsler som ventet på svar er trukket tilbake.";
+                Log(needId, $"Avsluttet behovet: «{closeNote}»");
+            }
+            else
+            {
+                TempData["Error"] = "Behovet finnes ikke, eller er allerede avsluttet.";
+            }
+
+            return BackToNeed(needId);
+        }
+
+        // Rules that depend on each other, so they can't be attributes on the ViewModel - Docs: Model validation
+        // https://learn.microsoft.com/aspnet/core/mvc/models/validation
         private void ValidateNeed(ReportNeedViewModel model)
         {
             if (model.Lines.Count == 0)
@@ -1057,29 +476,10 @@ namespace Heimevernet_Prosjekt.Controllers
         {
             return string.Join(", ", lines.Select(line => $"{line.Quantity} × {line.Type}"));
         }
-        /// <summary>
-        /// Gets the formatted name of a request.
-        /// "«traktor»" instead of "#11" in the log
-        /// </summary>
-        /// <param name="needId">The identifier of the need.</param>
-        /// <param name="requestId">The identifier of the request.</param>
-        /// <returns>The request name enclosed in guillemets, or a fallback containing the request identifier when the request or
-        /// resource name is unavailable.</returns>
-        private string RequestName(int needId, int requestId)
-        {
-            var request = _requestRepository.GetForNeed(needId).FirstOrDefault(r => r.Id == requestId);
-            var name = request == null ? null : _resourceRepository.GetById(request.ResourceId)?.Name;
-            return name != null ? $"«{name}»" : $"forespørsel #{requestId}";
-        }
 
-        /// <summary>
-        /// Returns an embedded response that notifies the parent window when requested; otherwise redirects to the resource need.
-        /// After saving: normally go to the need's page. From the side panel on the map (embed=1),
-        /// tell the map instead, so it can open the new need in the panel and draw its circle (help with AI)
-        /// Docs: Window.postMessage (MDN) - https://developer.mozilla.org/docs/Web/API/Window/postMessage
-        /// </summary>
-        /// <param name="needId">The identifier of the resource need.</param>
-        /// <returns>An action result containing either an embedded notification script or a redirect to the resource need.</returns>
+        // After saving: normally go to the need's page. From the side panel on the map (embed=1),
+        // tell the map instead, so it can open the new need in the panel and draw its circle (help with AI)
+        // Docs: Window.postMessage (MDN) - https://developer.mozilla.org/docs/Web/API/Window/postMessage
         private IActionResult DoneOrRedirect(int needId)
         {
             if (Request.HasFormContentType && Request.Form["embed"] == "1")
@@ -1094,31 +494,6 @@ namespace Heimevernet_Prosjekt.Controllers
                     "text/html");
             }
             return BackToNeed(needId);
-        }
-        /// <summary>
-        /// Back to the need page. From the side panel on the map (embed=1) it stays in the panel (help with AI)
-        /// </summary>
-        /// <param name="needId">The identifier of the resource need.</param>
-        /// <returns>An action result redirecting to the resource need.</returns>
-        private IActionResult BackToNeed(int needId)
-        {
-            if (Request.HasFormContentType && Request.Form["embed"] == "1")
-            {
-                return RedirectToAction("Index", "ResourceNeed", new { id = needId, embed = 1 });
-            }
-            return RedirectToAction("Index", "ResourceNeed", new { id = needId });
-        }
-
-        /// <summary>
-        /// Writes who did what in the need's log (who and when). The name is saved as text, so it stays if the user is deleted
-        /// </summary>
-        /// <param name="needId">The identifier of the resource need.</param>
-        /// <param name="text">The text to log.</param>
-        private void Log(int needId, string text)
-        {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
-            var userName = User.Identity?.Name ?? "Ukjent";
-            _resourceNeedRepository.AddLog(needId, userId, userName, text);
         }
     }
 }

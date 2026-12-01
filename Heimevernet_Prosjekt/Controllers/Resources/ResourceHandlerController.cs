@@ -228,47 +228,7 @@ namespace Heimevernet_Prosjekt.Controllers
 
             return RedirectToAction("List", "Resource");
         }
-        /// <summary>
-        /// Displays the status change page for the specified resource.
-        /// </summary>
-        /// <param name="id">The identifier of the resource.</param>
-        /// <returns>The status change view for the resource, or a not-found result if the resource does not exist.</returns>
-        [HttpGet]
-        [Authorize(Roles = "Admin,Operator")]
-        public IActionResult ChangeStatus(int id)
-        {
-            var resource = _resourceRepository.GetById(id);
-            if (resource == null)
-            {
-                return NotFound();
-            }
-            return View(resource);
-        }
 
-        //[HttpPost]
-        //[ValidateAntiForgeryToken]
-        //[Authorize(Roles = "Admin,Operator")]
-        //public IActionResult ChangeStatus(int id, string status)
-        //{
-        //    var resource = _resourceRepository.GetById(id);
-        //    if (resource == null)
-        //    {
-        //        return NotFound();
-        //    }
-        //    resource.Status = status;
-
-        //    _resourceRepository.Save();
-
-        //    return RedirectToAction("List", "Resource");
-
-        //}
-
-        /// <summary>
-        /// Validates the uploaded image type and size.
-        /// </summary>
-        /// <remarks>Adds model-state errors when the image type is not allowed or its size exceeds the
-        /// maximum limit.</remarks>
-        /// <param name="image">The uploaded image to validate, or <c>null</c>.</param>
         // Checks the uploaded picture before it is saved: only images, max 5 MB - Docs: Upload files in ASP.NET Core (security considerations)
         // https://learn.microsoft.com/aspnet/core/mvc/models/file-uploads
         private void ValidateImage(IFormFile? image)

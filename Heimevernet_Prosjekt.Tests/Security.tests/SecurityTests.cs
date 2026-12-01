@@ -6,14 +6,12 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
-using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.Routing;
 using Moq;
 using Xunit;
 using IdentitySignInResult = Microsoft.AspNetCore.Identity.SignInResult;
 using Heimevernet_Prosjekt.Security.Authorization;
-using Heimevernet_Prosjekt.Controllers;
 using Heimevernet_Prosjekt.Controllers;
 using Heimevernet_Prosjekt.Models.Entities;
 
@@ -27,7 +25,7 @@ namespace Heimevernet_Prosjekt.Tests.Controller.tests;
 /// anti-forgery token, and Logout requires a logged-in user.
 ///
 /// Part 2 (behaviour): calls AccountController.Login with mocked Identity
-/// services and checks that it:
+/// services and checks that it
 ///   - never redirects to an external site after login (open redirect),
 ///   - gives the same error for unknown user, wrong password and lockout
 ///     (prevents user enumeration),
