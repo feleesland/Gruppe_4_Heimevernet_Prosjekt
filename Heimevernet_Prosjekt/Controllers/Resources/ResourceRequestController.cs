@@ -22,6 +22,10 @@ namespace Heimevernet_Prosjekt.Controllers
             _requestRepository = requestRepository;
         }
 
+        /// <summary>
+        /// Displays requests associated with the current user.
+        /// </summary>
+        /// <returns>A view containing the current user's requests.</returns>
         [HttpGet]
         public IActionResult Mine()
         {
