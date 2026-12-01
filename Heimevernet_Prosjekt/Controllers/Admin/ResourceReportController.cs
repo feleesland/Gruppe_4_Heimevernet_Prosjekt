@@ -6,8 +6,14 @@ using System.Security.Claims;
 
 namespace Heimevernet_Prosjekt.Controllers;
 
-// Messages from operators to admin about a resource ("Meld til admin") - Docs: Role-based authorization
-// https://learn.microsoft.com/aspnet/core/security/authorization/roles
+/// <summary>
+/// Provides endpoints for creating and resolving resource reports.
+/// Messages from operators to admin about a resource ("Meld til admin") - Docs: Role-based authorization
+/// https://learn.microsoft.com/aspnet/core/security/authorization/roles
+/// </summary>
+/// <param name="resourceRepository">Provides access to resources.</param>
+/// <param name="reportRepository">Provides access to resource reports.</param>
+/// <param name="authorizationService">Authorizes access to resources.</param>
 [Authorize(Roles = RoleNames.Admin + "," + RoleNames.Operator)]
 public class ResourceReportController(IResourceRepository resourceRepository, IResourceReportRepository reportRepository,
     IAuthorizationService authorizationService) : Controller
@@ -46,7 +52,13 @@ public class ResourceReportController(IResourceRepository resourceRepository, IR
         return RedirectToAction("Index", "Resource", new { id = resourceId });
     }
 
-    // Admin marks a message as solved; it disappears from the page, the list marker and the bell
+    /// <summary>
+    /// Marks a report as resolved and redirects to the resource index.
+    /// Admin marks a message as solved; it disappears from the page, the list marker and the bell
+    /// </summary>
+    /// <param name="id">The identifier of the report to resolve.</param>
+    /// <param name="resourceId">The identifier of the resource whose index is displayed.</param>
+    /// <returns>An action result that redirects to the resource index.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = RoleNames.Admin)]

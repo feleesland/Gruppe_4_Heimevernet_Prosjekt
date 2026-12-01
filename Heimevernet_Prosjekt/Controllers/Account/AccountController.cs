@@ -10,10 +10,18 @@ using Heimevernet_Prosjekt.Security.Authorization;
 using Heimevernet_Prosjekt.Models.Entities;
 
 namespace Heimevernet_Prosjekt.Controllers;
-
-// Login, register, logout and password reset - Teacher: AccountController.cs
-// [ValidateAntiForgeryToken] on all POST methods - Docs: Prevent Cross-Site Request Forgery (XSRF/CSRF) attacks
-// https://learn.microsoft.com/aspnet/core/security/anti-request-forgery
+/// <summary>
+/// Provides authentication and account management actions, including sign-in, registration, sign-out, email
+/// confirmation, and password recovery.
+/// </summary>
+/// <remarks>Supports local return URLs and protects account-changing POST requests against cross-site request
+/// forgery.</remarks>
+/// <param name="userManager">Manages application users and account-related operations.</param>
+/// <param name="signInManager">Handles user authentication and sign-in state.</param>
+/// <param name="emailSender">Sends account confirmation and password recovery messages.</param>
+/// <remarks> Login, register, logout and password reset - Teacher: AccountController.cs
+/// [ValidateAntiForgeryToken] on all POST methods - Docs: Prevent Cross-Site Request Forgery (XSRF/CSRF) attacks
+/// https://learn.microsoft.com/aspnet/core/security/anti-request-forgery
 public sealed class AccountController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager,
     IEmailSender emailSender) : Controller
 {
@@ -24,6 +32,10 @@ public sealed class AccountController(UserManager<ApplicationUser> userManager, 
         return View(new LoginViewModel { ReturnUrl = returnUrl });
     }
 
+    /// <summary>
+    /// Displays the access denied view.
+    /// </summary>
+    /// <returns>An action result that renders the access denied view.</returns>
     [AllowAnonymous]
     [HttpGet]
     public IActionResult AccessDenied()
@@ -31,6 +43,12 @@ public sealed class AccountController(UserManager<ApplicationUser> userManager, 
         return View();
     }
 
+    /// <summary>
+    /// Authenticates a user and redirects to the requested local URL when successful.
+    /// </summary>
+    /// <param name="model">The login credentials and authentication options.</param>
+    /// <returns>A view containing the login model when validation or authentication fails; otherwise, a redirect to the
+    /// requested local URL.</returns>
     [AllowAnonymous]
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -59,6 +77,10 @@ public sealed class AccountController(UserManager<ApplicationUser> userManager, 
         return View(model);
     }
 
+    /// <summary>
+    /// Signs out the current user and redirects to the login page.
+    /// </summary>
+    /// <returns>An action result that redirects to the login page.</returns>
     [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -68,6 +90,11 @@ public sealed class AccountController(UserManager<ApplicationUser> userManager, 
         return RedirectToAction(nameof(Login));
     }
 
+    /// <summary>
+    /// Displays the registration form.
+    /// </summary>
+    /// <param name="returnUrl">The URL to redirect to after successful registration.</param>
+    /// <returns>The registration view.</returns>
     [AllowAnonymous]
     [HttpGet]
     public IActionResult Register(string? returnUrl = null)
@@ -76,6 +103,13 @@ public sealed class AccountController(UserManager<ApplicationUser> userManager, 
         ViewData["ReturnUrl"] = Url.IsLocalUrl(returnUrl) ? returnUrl : null;
         return View(new RegisterViewModel());
     }
+
+    /// <summary>
+    /// Registers a new user.
+    /// </summary>
+    /// <param name="model">The registration model.</param>
+    /// <param name="returnUrl">The URL to redirect to after successful registration.</param>
+    /// <returns>A view containing the registration model when validation fails; otherwise, a redirect to the requested local URL.</returns>
     [AllowAnonymous]
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -146,7 +180,10 @@ public sealed class AccountController(UserManager<ApplicationUser> userManager, 
         return View(model);
     }
 
-    // "Check your email" page after registering - Docs: Account confirmation and password recovery
+    /// <summary>
+    /// Displays the registration confirmation page.
+    /// </summary>
+    /// <returns>A view displaying the registration confirmation page.</returns>
     [AllowAnonymous]
     [HttpGet]
     public IActionResult RegisterConfirmation()
@@ -154,7 +191,13 @@ public sealed class AccountController(UserManager<ApplicationUser> userManager, 
         return View();
     }
 
-    // The link in the email ends up here and confirms the account - Docs: Account confirmation and password recovery
+    /// <summary>
+    /// The link in the email ends up here and confirms the account - Docs: Account confirmation and password recovery
+    /// </summary>
+    /// <param name="userId">The ID of the user whose email is to be confirmed.</param>
+    /// <param name="code">The confirmation code.</param>
+    /// <param name="returnUrl">The URL to redirect to after successful confirmation.</param>
+    /// <returns>A view or a redirect result.</returns>
     [AllowAnonymous]
     [HttpGet]
     public async Task<IActionResult> ConfirmEmail(string? userId, string? code, string? returnUrl = null)
@@ -202,6 +245,10 @@ public sealed class AccountController(UserManager<ApplicationUser> userManager, 
         return View();
     }
 
+    /// <summary>
+    /// Displays the forgot password form.
+    /// </summary>
+    /// <returns>The forgot password view.</returns>
     [AllowAnonymous]
     [HttpGet]
     public IActionResult ForgotPassword()
@@ -209,6 +256,13 @@ public sealed class AccountController(UserManager<ApplicationUser> userManager, 
         return View(new ForgotPasswordViewModel());
     }
 
+    /// <summary>
+    /// Displays the password reset form and sends a password reset email for a confirmed user account.
+    /// </summary>
+    /// <param name="model">The password reset request containing the user's email address.</param>
+    /// <returns>An action result that redisplays the form when validation fails or redirects to the password reset confirmation
+    /// page otherwise.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when the password reset URL cannot be generated.</exception>
     [AllowAnonymous]
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -240,6 +294,11 @@ public sealed class AccountController(UserManager<ApplicationUser> userManager, 
         return RedirectToAction(nameof(ForgotPasswordConfirmation));
     }
 
+
+    /// <summary>
+    /// Displays the password reset confirmation page.
+    /// </summary>
+    /// <returns>The password reset confirmation view.</returns>
     [AllowAnonymous]
     [HttpGet]
     public IActionResult ForgotPasswordConfirmation()
@@ -247,6 +306,13 @@ public sealed class AccountController(UserManager<ApplicationUser> userManager, 
         return View();
     }
 
+    /// <summary>
+    /// Displays the password reset form.
+    /// </summary>
+    /// <param name="code">The password reset code.</param>
+    /// <param name="email">The email address associated with the password reset request.</param>
+    /// <returns>An action result containing the password reset form or a bad request response if the code or email address is
+    /// missing.</returns>
     [AllowAnonymous]
     [HttpGet]
     public IActionResult ResetPassword(string? code = null, string? email = null)
@@ -259,6 +325,14 @@ public sealed class AccountController(UserManager<ApplicationUser> userManager, 
         return View(new ResetPasswordViewModel { Code = code, Email = email });
     }
 
+
+    /// <summary>
+    /// Resets the user's password using the provided reset code.
+    /// </summary>
+    /// <param name="model">The password reset details, including the email address, reset code, and new password.</param>
+    /// <returns>An action result that displays the reset form when validation fails, redirects to the confirmation page when the
+    /// password is reset successfully or the user is not found, or redisplays the form with validation errors when the
+    /// reset code or password is invalid.</returns>
     [AllowAnonymous]
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -300,6 +374,11 @@ public sealed class AccountController(UserManager<ApplicationUser> userManager, 
         return View(model);
     }
 
+
+    /// <summary>
+    /// Displays the password reset confirmation view.
+    /// </summary>
+    /// <returns>An action result that renders the password reset confirmation view.</returns>
     [AllowAnonymous]
     [HttpGet]
     public IActionResult ResetPasswordConfirmation()

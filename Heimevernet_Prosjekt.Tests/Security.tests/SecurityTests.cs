@@ -6,14 +6,12 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
-using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.Routing;
 using Moq;
 using Xunit;
 using IdentitySignInResult = Microsoft.AspNetCore.Identity.SignInResult;
 using Heimevernet_Prosjekt.Security.Authorization;
-using Heimevernet_Prosjekt.Controllers;
 using Heimevernet_Prosjekt.Controllers;
 using Heimevernet_Prosjekt.Models.Entities;
 

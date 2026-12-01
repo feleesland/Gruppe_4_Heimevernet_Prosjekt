@@ -12,9 +12,12 @@ using Heimevernet_Prosjekt.Models.Entities;
 
 namespace Heimevernet_Prosjekt.Controllers
 {
-    // Users must log in before accessing these pages.
-    // Who can see what is checked by ResourceAuthorizationHandler - Docs: Introduction to authorization
-    // https://learn.microsoft.com/aspnet/core/security/authorization/introduction
+    /// <summary>
+    /// Provides endpoints for viewing and filtering resources.Users must log in before accessing these pages
+    /// Who can see what is checked by ResourceAuthorizationHandler - Docs: Introduction to authorization
+    /// https://learn.microsoft.com/aspnet/core/security/authorization/introduction
+    /// <remarks>Requires authenticated users.</remarks>
+    /// </summary>
     [Authorize]
     public class ResourceController : Controller
     {
@@ -44,6 +47,12 @@ namespace Heimevernet_Prosjekt.Controllers
             _needRepository = needRepository;
         }
 
+        /// <summary>
+        /// Displays the details of a resource.
+        /// </summary>
+        /// <param name="id">The identifier of the resource to display.</param>
+        /// <returns>A view containing the resource details, NotFound if the identifier is missing or the resource does not
+        /// exist, or Forbid if the user is not authorized to read the resource.</returns>
         [HttpGet]
         public async Task<IActionResult> Index(int? id)
         {
@@ -137,8 +146,14 @@ namespace Heimevernet_Prosjekt.Controllers
             return View(viewModel);
         }
 
-        // Returns the resource's picture from the database, same access as the detail page - Docs: Upload files in ASP.NET Core
-        // https://learn.microsoft.com/aspnet/core/mvc/models/file-uploads
+        /// <summary>
+        /// Returns the resource's picture from the database, same access as the detail page.
+        /// </summary>
+        /// <param name="id">The identifier of the resource whose image to retrieve.</param>
+        /// <returns>A file result containing the resource's image, NotFound if the identifier is missing or the resource does not
+        /// exist, or Forbid if the user is not authorized to read the resource.</returns>
+        /// <remarks>Docs: Upload files in ASP.NET Core</remarks>
+        /// https://learn.microsoft.com/aspnet/core/mvc/models/file-uploads
         [HttpGet]
         public async Task<IActionResult> Image(int id)
         {
@@ -158,10 +173,19 @@ namespace Heimevernet_Prosjekt.Controllers
 
             return File(resource.ImageData, resource.ImageContentType);
         }
-
+        
+        /// <summary>
+        /// Displays a list of resources based on the specified filters.
+        /// </summary>
+        /// <param name="search">The search term to filter resources by.</param>
+        /// <param name="type">The type of resources to display.</param>
+        /// <param name="lat">The latitude of the location to filter resources by.</param>
+        /// <param name="lng">The longitude of the location to filter resources by.</param>
+        /// <param name="radius">The radius around the location to filter resources by.</param>
+        /// <param name="mine">Indicates whether to display only the user's own resources.</param>
+        /// <param name="region">The region to filter resources by.</param>
+        /// <returns>A view containing the list of resources, or a redirect if the user is not authenticated.</returns>
         [HttpGet]
-        // search/type/lat/lng/radius come from the search and filter in the menu, mine from "Alle | Mine" (all optional).
-        // region (admin and operator): the area picker, the same as on Oversikt - ?region=Kristiansand or ?region=alle
         public async Task<IActionResult> List(string? search = null, string? type = null, double? lat = null, double? lng = null, double? radius = null, bool mine = false, string? region = null)
         {
             var model = new List<ResourceViewModel>();
@@ -235,8 +259,17 @@ namespace Heimevernet_Prosjekt.Controllers
             return View(model);
         }
 
+        /// <summary>
+        /// Gets resources with locations that match the specified filters for display on a map.Same search and filter as the list, so the map and the list show the same resources
+        /// </summary>
+        /// <param name="search">The search text used to filter resources.</param>
+        /// <param name="type">The resource type used to filter resources.</param>
+        /// <param name="lat">The latitude used for map filtering.</param>
+        /// <param name="lng">The longitude used for map filtering.</param>
+        /// <param name="radius">The maximum distance used for map filtering.</param>
+        /// <param name="mine">true to return only resources owned by the current user; otherwise, false.</param>
+        /// <returns>A JSON result containing the authorized resources that have coordinates and match the specified filters.</returns>
         [HttpGet]
-        // Same search and filter as the list, so the map and the list show the same resources
         public async Task<IActionResult> MapResources(string? search = null, string? type = null, double? lat = null, double? lng = null, double? radius = null, bool mine = false)
         {
             var resources = new List<object>();
@@ -287,8 +320,11 @@ namespace Heimevernet_Prosjekt.Controllers
             return Json(resources);
         }
 
-        // The types for "Type ressurs" in the filter, grouped by category in the same order as in "Ny ressurs".
-        // Only types with a category, so old or removed types (e.g. Lokaler) never show up
+        /// <summary>
+        /// Retrieves categories that contain types and returns their names, icons, and type names.The types for "Type ressurs" in the filter, grouped by category in the same order as in "Ny ressurs".
+        /// Only types with a category, so old or removed types (e.g. Lokaler) never show up
+        /// </summary>
+        /// <returns>A JSON response containing the categories and their associated types.</returns>
         [HttpGet]
         public IActionResult Types()
         {
@@ -302,9 +338,15 @@ namespace Heimevernet_Prosjekt.Controllers
                 }));
         }
 
-        // The status people see on the map and in the list (help with AI): lent out to a need and not returned = "I bruk",
-        // or "Lever tilbake" if that need is closed. "Opptatt" is shown as "I bruk". Outside its fixed times or period a free
-        // resource is "Ledig senere", with FreeFrom = "Ledig fra 16:00". The database still stores "Opptatt" and "Ledig"
+        /// <summary>
+        /// The status people see on the map and in the list (help with AI): lent out to a need and not returned = "I bruk",
+        /// or "Lever tilbake" if that need is closed. "Opptatt" is shown as "I bruk". Outside its fixed times or period a free
+        /// resource is "Ledig senere", with FreeFrom = "Ledig fra 16:00". The database still stores "Opptatt" and "Ledig"
+        /// </summary>
+        /// <param name="resource">The resource to evaluate.</param>
+        /// <param name="inUse">The resource IDs currently in use.</param>
+        /// <returns>A tuple containing the displayed status, associated need ID, associated need name, and availability
+        /// information.</returns>
         private (string Status, int? NeedId, string? NeedName, string? FreeFrom) ShownStatus(Resource resource, IReadOnlySet<int> inUse)
         {
             if (inUse.Contains(resource.Id))
@@ -324,7 +366,17 @@ namespace Heimevernet_Prosjekt.Controllers
             return (status == "Opptatt" ? "I bruk" : status, null, null, null);
         }
 
-        // Search, type, radius and "only mine" shared by the list and the map (help with AI)
+        /// <summary>
+        /// Search, type, radius and "only mine" shared by the list and the map (help with AI)
+        /// </summary>
+        /// <param name="r"></param>
+        /// <param name="search"></param>
+        /// <param name="type"></param>
+        /// <param name="lat"></param>
+        /// <param name="lng"></param>
+        /// <param name="radius"></param>
+        /// <param name="ownerId"></param>
+        /// <returns></returns>
         private static bool PassesFilter(Resource r, string? search, string? type, double? lat, double? lng, double? radius, string? ownerId)
         {
             if (ownerId != null && r.OwnerId != ownerId)

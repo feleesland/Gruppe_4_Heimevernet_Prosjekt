@@ -9,6 +9,9 @@ using Heimevernet_Prosjekt.Models.Entities;
 
 namespace Heimevernet_Prosjekt.Controllers;
 
+/// <summary>
+/// Provides actions for displaying the home page, public crises, maps, privacy information, and error details.
+/// </summary>
 public class HomeController : Controller
 {
     private readonly HeimevernetDbContext _context;
@@ -18,8 +21,12 @@ public class HomeController : Controller
         _context = context;
     }
 
-    // The front page, with "Aktive kriser": needs that have "Info til innbyggere", for everyone (help with AI)
-    // Needs without an update are not public. "Nylig løst" = closed the last 7 days
+   
+    /// <summary>
+    /// Displays the front page with active and recently solved crises.The front page, with "Aktive kriser": needs that have "Info til innbyggere", for everyone
+    /// Needs without an update are not public. "Nylig lÃƒÂ¸st" = closed the last 7 days
+    /// </summary>
+    /// <returns>An action result containing the front page view.</returns>
     public IActionResult Index()
     {
         // All updates, newest first per need (a small table, so it is grouped in C#)
@@ -33,7 +40,7 @@ public class HomeController : Controller
             .Where(need => ids.Contains(need.Id) && (need.ClosedAt == null || need.ClosedAt > weekAgo))
             .ToList();
 
-        // How many said yes per line, for "1 av 3 på plass" (admin and operator only)
+        // How many said yes per line, for "1 av 3 pÃƒÂ¥ plass" (admin and operator only)
         var itemIds = needs.SelectMany(need => need.Items).Select(item => item.Id).ToList();
         var accepted = _context.ResourceRequests
             .AsNoTracking()
@@ -55,7 +62,7 @@ public class HomeController : Controller
             LatestText = updates[need.Id][0].Text,
             LatestAt = updates[need.Id][0].At,
             UpdateCount = updates[need.Id].Count,
-            ItemsText = string.Join(", ", need.Items.Select(item => $"{item.Quantity} × {item.Type}")),
+            ItemsText = string.Join(", ", need.Items.Select(item => $"{item.Quantity} Ã— {item.Type}")),
             Quantity = need.Items.Sum(item => item.Quantity),
             Covered = need.Items.Sum(item => Math.Min(item.Quantity, accepted.GetValueOrDefault(item.Id)))
         }).ToList();
@@ -68,7 +75,10 @@ public class HomeController : Controller
         return View();
     }
 
-    // All "Info til innbyggere" updates, newest first per need (a small table, so it is grouped in C#)
+    /// <summary>
+    /// Gets updates grouped by resource need, with the newest updates first. All "Info til innbyggere" updates, newest first per need (a small table, so it is grouped in C#)
+    /// </summary>
+    /// <returns>A dictionary that maps each resource need identifier to its updates ordered from newest to oldest.</returns>
     private Dictionary<int, List<NeedUpdate>> LatestUpdates()
     {
         return _context.NeedUpdates.AsNoTracking().ToList()
@@ -76,8 +86,11 @@ public class HomeController : Controller
             .ToDictionary(group => group.Key, group => group.OrderByDescending(update => update.At).ToList());
     }
 
-    // The crises on the map for guests and users: only active needs with "Info til innbyggere",
-    // and only what is public (no resources). No [Authorize], so everyone can fetch it (help with AI)
+    /// <summary>
+    /// Returns public active crises with location and latest update information. 
+    /// The crises on the map for guests and users: only active needs with "Info til innbyggere", and only what is public (no resources). No [Authorize], so everyone can fetch it (help with AI)
+    /// </summary>
+    /// <returns>A JSON result containing public active resource needs with location, urgency, timing, and latest update details.</returns>
     [HttpGet]
     public IActionResult PublicCrises()
     {
@@ -104,6 +117,10 @@ public class HomeController : Controller
         }));
     }
 
+    /// <summary>
+    /// Displays the map view.
+    /// </summary>
+    /// <returns>An action result that renders the map view.</returns>
     [HttpGet]
     public IActionResult Map()
     {
