@@ -10,76 +10,7 @@ Løsningen skal bidra til å koble behov fra offentlige aktører med tilgjengeli
 
 Gruppe 4 består av følgende medlemmer:
 
-Hans Georg Hjelmeland, Christian W. Bjåland, Peter Eikenes, Astrid E. Skadberg, Filip Emil Leesland, Ali Mirzaei
-
-# Hvordan sette opp og kjøre Ressurs-Varden
-
-Steg-for-steg guide for å sette opp og kjøre Ressurs-Varden på lokal maskin.
-
-## 1. Installer påkrevd programvare
-
-* **Git**: last ned fra [git-scm.com](https://git-scm.com/install/)
-* **Visual Studio 2026** med støtte for .NET 10
-* **Docker Desktop**: last ned fra [docker.com](https://www.docker.com/products/docker-desktop/)
-
-Start Docker Desktop etter installasjonen, og kontroller at Docker kjører (kjør i PowerShell):
-
-```
-docker --version
-docker ps
-```
-
-## 2. Klon repositoryet
-
-Naviger til ønsket mappe og kjør:
-
-```
-git clone https://github.com/feleesland/Gruppe_4_Heimevernet_Prosjekt.git
-```
-
-## 3. Start applikasjonen
-
-1. Åpne `Heimevernet_Prosjekt.slnx` i Visual Studio.
-2. Sjekk i Solution Explorer at `Heimevernet_Prosjekt.AppHost` er satt som startprosjekt. Hvis ikke: høyreklikk på prosjektet og velg **Set as Startup Project**.
-3. Trykk **Ctrl+F5** for å starte uten debugging.
-
-Aspire vil da:
-
-1. Starte MariaDB i en Docker-container.
-2. Opprette databasen `heimevernetdb` i containeren.
-3. Starte applikasjonen.
-4. Automatisk kjøre database-migreringer.
-5. Starte Aspire Dashboard.
-
-Første oppstart kan ta litt tid fordi Docker må laste ned MariaDB-imaget.
-
-## 4. Åpne applikasjonen
-
-Vent til alt har startet opp i Aspire-dashbordet. Klikk på lenken ved siden av prosjektet for å åpne Ressurs-Varden i nettleseren.
-
-## 5. Logg inn
-
-Du kan registrere en ny bruker eller logge inn med testkontoene fra utviklingsmiljøet.
-
-Hvis du registrerer en ny bruker, må e-postadressen bekreftes. Bekreftelseslenken vises i Aspire sin terminal/logg for prosjektet.
-
-Testkontoer:
-
-* admin@test.local
-* operator@test.local
-* user@test.local
-
-Passord for alle testkontoene: **test123**
-
-## Stoppe applikasjonen
-
-Lukk konsollvinduet der Aspire kjører, eller trykk Ctrl+C i det.
-
-MariaDB-containeren kan fortsatt finnes i Docker etterpå fordi prosjektet bruker et persistent data volume. Databasedata beholdes dermed ved neste oppstart. Se kjørende containere med:
-
-```
-docker ps
-```
+Hans Georg Hjelmeland, Christian W. Bjåland, Peter Eikenes, Astrid E. Skadberg, Filip Emil Leesland, og Ali Mirzaei (avmeldte seg før Wiseflow-innleveringen)
 
 ## Drift
 Applikasjonen vår kjøres på .NET 10 og gjennom .NET Aspire for oppstart og sammenkobling av nettløsningen og databasen. 
@@ -172,17 +103,13 @@ Disse kan logges inn med brukernavn og passordet nedenfor, eller det kan opprett
 
 ## System arkitektur
 ### Oversikt
-![Diagram](https://i.imgur.com/DNMOA2Q.png)
+![Diagram](https://cdn.discordapp.com/attachments/1473294871182708863/1568327902620024853/System_Architecture.png?ex=6aef6aae&is=6aee192e&hm=861fbd0ff532c4176073781eda97a6c17c681ea8cb4e9d2afc11d9a5ae359f36&)
 
 ### Komponent & Bruk
 **Views og viewmodels:** Razor-visning presentere nettsidene. Viewmodels flytter og sjekker skjemaopplysning. Bootstrap og CSS gjør det mulig for visning på forskjellige skjermstørrelser.  
-
 **Controllers:** Tar i mot fårespørsler, behandler brukerhandling, og velger hvilken visning og svar må returneres.  
-
 **Repository og database:**	Repositories samler datatilgang, Entity Framework Core leser og lagrer data i MariaDB-databasen vår gjennom HeimevernetDbContext.  
-
 **Innlogging og tilgang:** ASP.NET Core Identity ta seg av brukerkontoer og innlogging. Roller og autorisasjonsregler styrer tilgangen.  
-
 **Kart og tjenester:** Leaflet tegner kartet i nettleseren, og kartbildene hentes fra OpenStreetMap. Kartverkets tjenester brukes til søk på adresser og steder. E-post sendes med SendGrid (Twilio). 
 
 En typisk fårespørsel går fra viewet som vises i nettleseren til en controller, og deretter til databasen. Controlleren sender den nødvendige dataen til visning, for eksempel JSON, kartmarkører, eller ressursdata.
@@ -190,11 +117,8 @@ Autorisasjonshandtereren gir administratorer og frivillige tilgang til ressurser
 
 ### Prosjekter
 **Heimevernet_Prosjekt:** selve webapplikasjonen. Inneholder controllers, views, modeller, repositories, Identity, migreringer og tjenester.  
-
 **Heimevernet_Prosjekt.AppHost:** Aspire-orchestrator. Oppretter MariaDB-ressursen mariadb, databasen heimevernetdb og kobler databasen til webappen.  
-
 **Heimevernet_Prosjekt.ServiceDefaults:** felles Aspire-oppsett for health checks, service discovery, HTTP-resiliens og OpenTelemetry.  
-
 **Heimevernet_Prosjekt.Tests:** xUnit-tester for controllerlogikk og sikkerhetsregler.  
 
 ## Databaseløsning
@@ -210,25 +134,14 @@ Databaseforbindelsen leveres gjennom connection string-en `heimevernetdb`. I pro
 
 ## Testing scenarioer og resultater
 
-### Brukervennlighetstesting
+### Brukervennlighetstester
+Brukervennlighets tester ble utført til en begrenset grad grunnet tidspress. Det er planlagt å utføre flere bruker-tester videre.
 
-Det ble gjennomført to runder med brukervennlighetstesting i sluttfasen av utviklingen for å avdekke feil og forbedre grensesnittet på tvers av enheter. Flere ble planlagt men aldri gjennomført.
+Det ble hovedsakelig påpekt to UX problemer:
+* Vanskelig å se enkelte knapper
+* Mobil-grensesnitt har problemer med forsvinnende elementer
 
-#### Funn fra brukertest 1
-* **Visuell tydelighet:** Flere knapper hadde lav kontrast og var vanskelige å se.
-* **Responsivitet og kartfeil (mobilvisning):** Ved testing på mobilvisning oppstod det en feil som gjorde at hele applikasjonen frøs når brukeren flyttet på lokasjoner i kartet.
-
-#### Funn fra brukertest 2
-* **Layout på forsiden:** Teksten var plassert for høyt med for mye luft under, og brukeren måtte scrolle unødvendig for å se bunnen av kartvisningen.
-* **Opprettelse av ressurser:** Kartet var for lite og burde flyttes opp til høyre side av skjermen, mens beskrivelsesfeltene burde flyttes lenger mot venstre. Det ble også avdekket en feil der siden kunne fryse under bruk.
-* **Tilgangskontroll i UI:** Knappen for «Behov» var synlig for vanlige brukere selv om de ikke hadde tilgang til funksjonen.
-* **Manglende profilside:** Testbrukeren etterspurte en «Min side»-funksjon for å kunne se og administrere egen brukerinformasjon.
-
-#### Gjennomførte tiltak og forbedringer
-Basert på tilbakemeldingene fra brukertestene ble følgende endringer implementert i applikasjonen:
-* **Oppdatert UI og responsivt design:** Kontrast og synlighet på knapper er forbedret, layouten på forsiden og opprettelsessiden er omstrukturert for bedre plassutnyttelse, og feilen som fikk kartet til å fryse er rettet.
-* **Rollebasert visning:** «Behov»-knappen skjules nå for brukere uten nødvendige rettigheter.
-* **Implementert «Min side»:** Brukere har nå tilgang til en egen profilside der de kan se og redigere egen informasjon (som telefonnummer), tilbakestille passord og slette sin egen brukerkonto.
+Disse har blitt notert og vil jobber med for å fikse videre i utviklingen.
 
 ### UnitTests
 Testkjøringen inneholdt **31 testkjøringer**. Alle testene bestod: **31 bestått, 0 feilet og 0 hoppet over**.
@@ -265,6 +178,7 @@ Testkjøringen inneholdt **31 testkjøringer**. Alle testene bestod: **31 bestå
 | System | Oppstart av applikasjonen | Applikasjonen starter og hjemmesiden svarer vellykket | Bestått |
 
 Den parameteriserte sikkerhetstesten kjøres med fire ulike URL-varianter. Derfor blir det **31 testkjøringer**, selv om oversikten inneholder **28 testmetoder**.
+
 
 ## Vår bruk av KI i prosjektet
 KI verktøyene gruppen har brukt har vært blant annet GitHub Copilot Chat, ChatGPT, Claude og Anara.

@@ -11,10 +11,6 @@ using Microsoft.AspNetCore.WebUtilities;
 
 namespace Heimevernet_Prosjekt.Controllers;
 
-/// <summary>
-/// Provides authenticated actions for viewing and managing the current user's profile.
-/// </summary>
-
 [Authorize]
 public class MinSideController : Controller
 {
@@ -23,13 +19,6 @@ public class MinSideController : Controller
     private readonly IResourceRepository _resourceRepository;
     private readonly IEmailSender _emailSender;
 
-    /// <summary>
-    /// Initializes a new instance of the MinSideController class.
-    /// </summary>
-    /// <param name="userManager">The user manager used to manage application users.</param>
-    /// <param name="signInManager">The sign-in manager used to authenticate application users.</param>
-    /// <param name="resourceRepository">The resource repository used to access resources.</param>
-    /// <param name="emailSender">The email sender used to send email messages.</param>
     public MinSideController(
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
@@ -42,10 +31,6 @@ public class MinSideController : Controller
         _emailSender = emailSender;
     }
 
-    /// <summary>
-    /// Displays the current user's profile and roles.
-    /// </summary>
-    /// <returns>A challenge response if no user is authenticated; otherwise, the profile view.</returns>
     public async Task<IActionResult> Index()
     {
         var user = await _userManager.GetUserAsync(User);
@@ -55,10 +40,6 @@ public class MinSideController : Controller
         return View(user);
     }
 
-    /// <summary>
-    /// Displays the current user's profile information.
-    /// </summary>
-    /// <returns>An action result containing the profile view, or a challenge result if the user is not authenticated.</returns>
     public async Task<IActionResult> EditProfile()
     {
         var user = await _userManager.GetUserAsync(User);
@@ -73,13 +54,6 @@ public class MinSideController : Controller
         return View(model);
     }
 
-    /// <summary>
-    /// Updates the authenticated user's profile information.
-    /// </summary>
-    /// <remarks>Validation and identity update errors are displayed with the submitted model.</remarks>
-    /// <param name="model">The profile information to update.</param>
-    /// <returns>An action result that displays the profile view, challenges unauthenticated users, or redirects to the profile
-    /// page after a successful update.</returns>
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> EditProfile(Models.ViewModels.Account.EditProfileViewModel model)
     {
@@ -113,11 +87,7 @@ public class MinSideController : Controller
         return RedirectToAction("Index");
     }
 
-    /// <summary>
-    /// Sends a password reset link to the authenticated user's email address.
-    /// </summary>
-    /// <returns>A redirect to the index action after sending the reset link, or a challenge result if no user email address is
-    /// available.</returns>
+
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> RequestPasswordReset()
     {
@@ -136,19 +106,9 @@ public class MinSideController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    /// <summary>
-    /// Displays the profile deletion page.
-    /// </summary>
-    /// <returns>A view result for the profile deletion page.</returns>
     [HttpGet]
     public IActionResult DeleteProfile() => View();
 
-    /// <summary>
-    /// Deletes the authenticated user's profile.
-    /// </summary>
-    /// <param name="password">The user's current password.</param>
-    /// <returns>An action result that redirects to the home page after successful deletion, displays validation errors when
-    /// deletion fails, or challenges unauthenticated users.</returns>
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteProfile(string? password)
     {

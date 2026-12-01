@@ -26,7 +26,7 @@ namespace Heimevernet_Prosjekt.Tests.Controller.tests;
 /// anti-forgery token, and Logout requires a logged-in user.
 ///
 /// Part 2 (behaviour): calls AccountController.Login with mocked Identity
-/// services and checks that it:
+/// services and checks that it
 ///   - never redirects to an external site after login (open redirect),
 ///   - gives the same error for unknown user, wrong password and lockout
 ///     (prevents user enumeration),
