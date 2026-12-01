@@ -429,30 +429,6 @@
         gap: .3rem;
     }
 
-/* ---- "Info til innbyggere": the history as a time line ---- */
-.np-timeline {
-    list-style: none;
-    padding-left: 1rem;
-    margin-bottom: 0;
-    border-left: 2px solid var(--bs-success-border-subtle);
-}
-
-    .np-timeline li {
-        position: relative;
-        padding: 0 0 .75rem .5rem;
-    }
-
-        .np-timeline li::before {
-            content: "";
-            position: absolute;
-            left: calc(-1rem - 6px);
-            top: .35rem;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: var(--bs-success);
-        }
-
 /* ---- The closed need (help with AI): four numbers, and «↩︎ Lever tilbake» in purple (like the kontaktpunkt) ---- */
 .np-stats {
     display: grid;

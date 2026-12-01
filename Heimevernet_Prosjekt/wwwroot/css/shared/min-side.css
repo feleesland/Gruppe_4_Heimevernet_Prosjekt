@@ -1,0 +1,21 @@
+﻿/* Min side (Views/MinSide): the panel and the cards over the background picture (help with AI).
+   Was the same <style> block in Index, EditProfile and DeleteProfile
+   Docs: https://getbootstrap.com/docs/5.3/customize/css-variables/ */
+
+.home-panel {
+    max-width: 720px;
+    margin: 3rem auto;
+    padding: 2rem;
+    border-radius: 12px;
+    background: rgba(var(--bs-body-bg-rgb), 0.88);
+    color: var(--bs-body-color);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+
+.home-card {
+    padding: 1.5rem;
+    border-radius: 12px;
+    background: rgba(var(--bs-body-bg-rgb), 0.88);
+    color: var(--bs-body-color);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
