@@ -88,7 +88,7 @@ Se kjørende containere med:
 docker ps
 ```
 ## Testbrukere
-I prosjektet eksisterer det tre roller som er opprettet i utviklingsmiljøet: Administrator, Frivillig og Operatør.
+I prosjektet eksisterer det tre roller som er opprettet i utviklingsmiljøet: Administrator, Bruker og Operatør.
 Disse kan logges inn med brukernavn og passordet nedenfor, eller det kan opprettes nye brukere ved å klikke på "Registrer bruker". 
 
 ### Testkontoene har følgende brukernavn og passord:
@@ -100,6 +100,26 @@ Disse kan logges inn med brukernavn og passordet nedenfor, eller det kan opprett
 **Frivillig:** user@Test.local
 
 **Felles passord:** test123
+
+## Navigasjonslogikk
+- Logg inn eller registrer ny bruker. Ny bruker kan velge mellom rollen Bruker (ressursleverandør) eller Operatør i demoen.
+
+Som Bruker:
+- Naviger til **Ressursoversikt** for å se egne ressurser
+- Opprett ny ressurs 
+- Naviger til **Kart** for å se ressursen
+- Klikk på ressursen for å se detaljer i sidepanelet som åpnes til venstre.
+
+Som Operatør:
+- Naviger til **Behov** og klikk på **Meld behov** for å opprette et nytt behov.
+- Klikk **Behov** igjen og du kan se behovet du opprettet i listen.
+- Klikk på **Kart** for å se behovet på kartet, og klikk på behov-markøren for å se info om den i sidepanelet. Behov kan også opprettes direkte fra kartet. 
+- I **Oversikt** ser man en liste med behovene som er opprettet rangert etter hastegrad, med status øverst.
+
+Som Administrator:
+- Administrator kan se alle ressurser og behov, og kan redigere eller slette disse. 
+- Administrator kan også tildele roller til brukere. Dette gjøres ved å navigere til **Oversikt** og klikke på **Brukere** over behovstatus feltet.
+- Administrator kan få varsler fra operatører om feil anngående ressurser.
 
 ## System arkitektur
 ### Oversikt
