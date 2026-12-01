@@ -1,4 +1,5 @@
 ﻿using Heimevernet_Prosjekt.DataAccess;
+using Heimevernet_Prosjekt.Models;
 using Heimevernet_Prosjekt.Models.Entities;
 using Heimevernet_Prosjekt.Security.Authorization;
 using Microsoft.AspNetCore.Authorization;
@@ -14,6 +15,8 @@ public class ResourceTypeController : Controller
 {
     // "Annet" is the fallback type for everything that doesn't fit, so it can't be renamed or deleted
     private const string OtherType = "Annet";
+    private const int NameMaxLength = 100;
+    private const int ExamplesMaxLength = 300;
 
     private readonly IResourceTypeRepository typeRepository;
 
@@ -39,10 +42,10 @@ public class ResourceTypeController : Controller
         name = name?.Trim();
         examples = string.IsNullOrWhiteSpace(examples) ? null : examples.Trim();
 
-        var error = Validate(name, examples, currentName: null);
-        if (error != null)
+        var result = Validate(name, examples, currentName: null);
+        if (result != ResourceTypeValidation.Valid)
         {
-            TempData["Error"] = error;
+            TempData["Error"] = ErrorMessage(result, name);
             return RedirectToAction(nameof(Index));
         }
 
@@ -76,18 +79,12 @@ public class ResourceTypeController : Controller
         name = name?.Trim();
         examples = string.IsNullOrWhiteSpace(examples) ? null : examples.Trim();
 
-        string? error = null;
-        if (type.Name == OtherType && name != OtherType)
-        {
-            error = $"«{OtherType}» kan ikke få nytt navn, men du kan endre eksemplene.";
-        }
-        error ??= Validate(name, examples, currentName: type.Name);
-
-        if (error != null)
+        var result = Validate(name, examples, currentName: type.Name);
+        if (result != ResourceTypeValidation.Valid)
         {
             // Show the form again with what the user typed - Docs: Model validation
             // https://learn.microsoft.com/aspnet/core/mvc/models/validation
-            ModelState.AddModelError(string.Empty, error);
+            ModelState.AddModelError(string.Empty, ErrorMessage(result, name));
             return View(new ResourceType { Id = id, Name = name ?? string.Empty, Examples = examples });
         }
 
@@ -124,25 +121,42 @@ public class ResourceTypeController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // Same rules as on ResourceType (Required, MaxLength 100 / 300). currentName lets a type keep its own name when editing
-    private string? Validate(string? name, string? examples, string? currentName)
+    // Checks the rules before saving: the same as on ResourceType (Required, MaxLength 100 / 300), a unique name,
+    // and "Annet" keeps its name. currentName is null for a new type, and lets a type keep its own name when editing (help with AI)
+    private ResourceTypeValidation Validate(string? name, string? examples, string? currentName)
     {
+        if (currentName == OtherType && name != OtherType)
+        {
+            return ResourceTypeValidation.OtherTypeCannotBeRenamed;
+        }
         if (string.IsNullOrEmpty(name))
         {
-            return "Skriv inn et navn.";
+            return ResourceTypeValidation.NameMissing;
         }
-        if (name.Length > 100)
+        if (name.Length > NameMaxLength)
         {
-            return "Navnet kan ikke være lengre enn 100 tegn.";
+            return ResourceTypeValidation.NameTooLong;
         }
-        if (examples != null && examples.Length > 300)
+        if (examples != null && examples.Length > ExamplesMaxLength)
         {
-            return "Eksemplene kan ikke være lengre enn 300 tegn.";
+            return ResourceTypeValidation.ExamplesTooLong;
         }
         if (!string.Equals(name, currentName, StringComparison.OrdinalIgnoreCase) && typeRepository.Exists(name))
         {
-            return $"Typen «{name}» finnes allerede.";
+            return ResourceTypeValidation.NameTaken;
         }
-        return null;
+        return ResourceTypeValidation.Valid;
     }
+
+    // The text shown to the admin for each rule that was broken (help with AI)
+    // Docs: switch expression - https://learn.microsoft.com/dotnet/csharp/language-reference/operators/switch-expression
+    private static string ErrorMessage(ResourceTypeValidation result, string? name) => result switch
+    {
+        ResourceTypeValidation.OtherTypeCannotBeRenamed => $"«{OtherType}» kan ikke få nytt navn, men du kan endre eksemplene.",
+        ResourceTypeValidation.NameMissing => "Skriv inn et navn.",
+        ResourceTypeValidation.NameTooLong => $"Navnet kan ikke være lengre enn {NameMaxLength} tegn.",
+        ResourceTypeValidation.ExamplesTooLong => $"Eksemplene kan ikke være lengre enn {ExamplesMaxLength} tegn.",
+        ResourceTypeValidation.NameTaken => $"Typen «{name}» finnes allerede.",
+        _ => string.Empty
+    };
 }

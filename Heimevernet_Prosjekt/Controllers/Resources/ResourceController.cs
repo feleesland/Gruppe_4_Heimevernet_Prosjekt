@@ -1,5 +1,4 @@
 ﻿using Heimevernet_Prosjekt.DataAccess;
-using Heimevernet_Prosjekt.Models.Entities;
 using Heimevernet_Prosjekt.Models.ViewModels;
 using Heimevernet_Prosjekt.Models.ViewModels.Resource;
 using Heimevernet_Prosjekt.Security.Authorization;
@@ -8,6 +7,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using Heimevernet_Prosjekt.Models;
+using Heimevernet_Prosjekt.Models.Entities;
 
 namespace Heimevernet_Prosjekt.Controllers
 {
@@ -349,24 +350,12 @@ namespace Heimevernet_Prosjekt.Controllers
                 {
                     return false;
                 }
-                if (DistanceKm(lat.Value, lng.Value, r.Latitude.Value, r.Longitude.Value) > radius.Value)
+                if (GeoDistance.DistanceInKm(new Coordinate(lat.Value, lng.Value), new Coordinate(r.Latitude.Value, r.Longitude.Value)) > radius.Value)
                 {
                     return false;
                 }
             }
             return true;
-        }
-
-        // Distance in km between two points on the earth (Haversine formula) (help with AI)
-        private static double DistanceKm(double lat1, double lng1, double lat2, double lng2)
-        {
-            const double EarthRadiusKm = 6371;
-            var dLat = (lat2 - lat1) * Math.PI / 180;
-            var dLng = (lng2 - lng1) * Math.PI / 180;
-            var a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2) +
-                    Math.Cos(lat1 * Math.PI / 180) * Math.Cos(lat2 * Math.PI / 180) *
-                    Math.Sin(dLng / 2) * Math.Sin(dLng / 2);
-            return EarthRadiusKm * 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
         }
     }
 }

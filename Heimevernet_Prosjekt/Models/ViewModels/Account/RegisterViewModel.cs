@@ -37,8 +37,7 @@ public sealed class RegisterViewModel
     [Display(Name = "Gjenta passord")]
     public string ConfirmPassword { get; set; } = string.Empty;
 
-    // Demo only (Auth:AllowRoleChoice): the role the visitor wants to try. The server only accepts User or Operator,
-    // and only when the switch is on - otherwise every new account is User (help with AI)
+    // Expo demo (disabled): the role the visitor wanted to try. Kept for reference, not in use (help with AI)
     // Docs: https://learn.microsoft.com/aspnet/core/security/authorization/roles
-    public string? DemoRole { get; set; }
+    // public string? DemoRole { get; set; }
 }

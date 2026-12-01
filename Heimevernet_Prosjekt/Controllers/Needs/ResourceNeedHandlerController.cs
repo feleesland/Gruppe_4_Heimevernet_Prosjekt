@@ -1,5 +1,4 @@
 ﻿using Heimevernet_Prosjekt.DataAccess;
-using Heimevernet_Prosjekt.Models.Entities;
 using Heimevernet_Prosjekt.Models.ViewModels.ResourceNeed;
 using Heimevernet_Prosjekt.Security.Authorization;
 using Heimevernet_Prosjekt.Services;
@@ -9,6 +8,10 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
+using Heimevernet_Prosjekt.Models;
+using Heimevernet_Prosjekt.Models.Entities;
+
+
 
 namespace Heimevernet_Prosjekt.Controllers
 {
@@ -153,7 +156,7 @@ namespace Heimevernet_Prosjekt.Controllers
                     id = need.Id,
                     name = need.Name,
                     urgency = need.Urgency.ToString(),
-                    distanceKm = Math.Round(GeoDistance.Km(lat, lng, need.Latitude!.Value, need.Longitude!.Value), 1),
+                    distanceKm = Math.Round(GeoDistance.DistanceInKm(new Coordinate(lat, lng), new Coordinate(need.Latitude!.Value, need.Longitude!.Value)), 1),
                     items = need.Items.Select(item => new { type = item.Type, quantity = item.Quantity })
                 });
             return Json(needs);

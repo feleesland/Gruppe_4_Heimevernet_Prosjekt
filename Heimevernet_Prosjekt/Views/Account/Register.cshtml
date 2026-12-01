@@ -1,18 +1,18 @@
-﻿@using Heimevernet_Prosjekt.Security.Authorization
-@model Heimevernet_Prosjekt.Models.ViewModels.Account.RegisterViewModel
+﻿@model Heimevernet_Prosjekt.Models.ViewModels.Account.RegisterViewModel
+@* Expo demo (disabled): the page read the demo switches from appsettings. Kept for reference, not in use (help with AI)
+@using Heimevernet_Prosjekt.Security.Authorization
 @inject Microsoft.Extensions.Configuration.IConfiguration Config
+*@
 
 @{
     ViewData["Title"] = "Registrer deg";
     var returnUrl = ViewData["ReturnUrl"] as string;
-    // Demo switch in appsettings (on in Development for the expo, off in production) (help with AI)
+    // Expo demo (disabled): the switches for the role choice and the "you don't need real details" box (help with AI)
     // Docs: https://learn.microsoft.com/aspnet/core/mvc/views/dependency-injection
-    var allowRoleChoice = Config.GetValue("Auth:AllowRoleChoice", false);
-    var chosenRole = Model.DemoRole == RoleNames.Operator ? RoleNames.Operator : RoleNames.User;
-    // Email is not checked when confirmation is off (expo), so visitors may type made-up details (help with AI)
-    var demoMode = !Config.GetValue("Auth:RequireConfirmedAccount", true);
+    // var allowRoleChoice = Config.GetValue("Auth:AllowRoleChoice", false);
+    // var chosenRole = Model.DemoRole == RoleNames.Operator ? RoleNames.Operator : RoleNames.User;
+    // var demoMode = !Config.GetValue("Auth:RequireConfirmedAccount", true);
 }
-
 
 @* A card in the middle of the screen (.login-card in site.css). returnUrl follows along through the email link, so the user comes back to "Ny ressurs" *@
 <div class="row justify-content-center mt-5 pt-5">
@@ -28,9 +28,9 @@
                 <form asp-action="Register" method="post">
                     <input type="hidden" name="returnUrl" value="@returnUrl" />
                     <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+                    @* Expo demo (disabled): a box telling visitors they don't need real details (help with AI)
                     @if (demoMode)
                     {
-                        @* Demo only: tell visitors they don't need real details (help with AI) *@
                         <div class="demo-role mb-3" role="note">
                             <div class="demo-role-title">
                                 <i class="ti ti-flask" aria-hidden="true"></i> Demo – bare for expoen
@@ -41,6 +41,7 @@
                             </p>
                         </div>
                     }
+                    *@
                     <div class="mb-3">
                         <label asp-for="FirstName" class="form-label"></label>
                         <input asp-for="FirstName" class="form-control" autocomplete="given-name" />
@@ -73,8 +74,8 @@
                         <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
                     </div>
 
-                    @* Demo only: choose a role to try. A dashed yellow box so it is clear this is not a normal feature (help with AI)
-                       Docs: Bootstrap toggle buttons - https://getbootstrap.com/docs/5.3/forms/checks-radios/#toggle-buttons *@
+                    @* Expo demo (disabled): visitors could choose Bruker or Operatør. Kept for reference, not in use (help with AI)
+                       Docs: Bootstrap toggle buttons - https://getbootstrap.com/docs/5.3/forms/checks-radios/#toggle-buttons
                     @if (allowRoleChoice)
                     {
                         <fieldset class="demo-role mb-3">
@@ -100,6 +101,7 @@
                             </p>
                         </fieldset>
                     }
+                    *@
 
                     <div class="d-grid">
                         <button type="submit" class="button">Registrer deg</button>

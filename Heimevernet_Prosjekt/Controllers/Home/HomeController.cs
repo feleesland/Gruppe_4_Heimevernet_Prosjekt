@@ -2,10 +2,10 @@ using Heimevernet_Prosjekt.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 using Heimevernet_Prosjekt.DataAccess;
-using Heimevernet_Prosjekt.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using Heimevernet_Prosjekt.Models.ViewModels.Home;
+using Heimevernet_Prosjekt.Models.Entities;
 
 namespace Heimevernet_Prosjekt.Controllers;
 

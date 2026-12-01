@@ -1,38 +1,13 @@
-﻿using Heimevernet_Prosjekt.Models.Entities;
-using Heimevernet_Prosjekt.Models.ViewModels.ResourceNeed;
-using Heimevernet_Prosjekt.DataAccess;
+﻿using Heimevernet_Prosjekt.Models.ViewModels.ResourceNeed;
 using Heimevernet_Prosjekt.Services;
 using Microsoft.EntityFrameworkCore;
+using Heimevernet_Prosjekt.Models;
+using Heimevernet_Prosjekt.Models.Entities;
 
 namespace Heimevernet_Prosjekt.DataAccess;
 
 public class EfResourceNeedRepository(HeimevernetDbContext dbContext) : IResourceNeedRepository
 {
-
-    //public ResourceNeed Create(ResourceNeedViewModel model)
-    //{
-    //    ArgumentNullException.ThrowIfNull(model);
-
-    //    var resourceneed = new ResourceNeed
-    //    {
-    //        Name = model.Name,
-    //        Description = model.Description,
-    //        Type = model.Type,
-    //        OwnerId = model.OwnerId ?? string.Empty,
-
-    //        // Address and position on the map
-    //        Address = model.Address ?? string.Empty,
-    //        City = model.City ?? string.Empty,
-    //        ZipCode = model.ZipCode ?? string.Empty,
-    //        Latitude = model.Latitude,
-    //        Longitude = model.Longitude
-    //    };
-
-    //    dbContext.ResourceNeeds.Add(resourceneed);
-    //    dbContext.SaveChanges();
-    //    return resourceneed;
-    //}
-
     public ResourceNeed? GetById(int id)
     {
         return dbContext.ResourceNeeds.Find(id);
@@ -47,30 +22,6 @@ public class EfResourceNeedRepository(HeimevernetDbContext dbContext) : IResourc
             .ToList()
             .AsReadOnly();
     }
-
-    //public bool Update(int id, ResourceNeedViewModel model)
-    //{
-    //    ArgumentNullException.ThrowIfNull(model);
-
-    //    var resourceneed = dbContext.ResourceNeeds.Find(id);
-    //    if (resourceneed is null)
-    //    {
-    //        return false;
-    //    }
-
-    //    resourceneed.Name = model.Name;
-    //    resourceneed.Description = model.Description;
-    //    resourceneed.Type = model.Type;
-
-    //    // Address and position on the map
-    //    resourceneed.Address = model.Address ?? string.Empty;
-    //    resourceneed.City = model.City ?? string.Empty;
-    //    resourceneed.ZipCode = model.ZipCode ?? string.Empty;
-    //    resourceneed.Latitude = model.Latitude;
-    //    resourceneed.Longitude = model.Longitude;
-    //    dbContext.SaveChanges();
-    //    return true;
-    //}
 
     // Soft delete: the resource need is marked as deleted, but kept in the database - Docs: Global Query Filters
     // https://learn.microsoft.com/ef/core/querying/filters
@@ -205,7 +156,7 @@ public class EfResourceNeedRepository(HeimevernetDbContext dbContext) : IResourc
             .Select(need => new
             {
                 Need = need,
-                Distance = GeoDistance.Km(latitude, longitude, need.Latitude!.Value, need.Longitude!.Value)
+                Distance = GeoDistance.DistanceInKm(new Coordinate(latitude, longitude), new Coordinate(need.Latitude!.Value, need.Longitude!.Value))
             })
             .Where(x => x.Distance <= x.Need.RadiusKm)
             .OrderBy(x => x.Distance)

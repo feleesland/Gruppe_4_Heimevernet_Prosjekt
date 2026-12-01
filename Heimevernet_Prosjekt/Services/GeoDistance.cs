@@ -1,19 +1,27 @@
-﻿namespace Heimevernet_Prosjekt.Services
+﻿using Heimevernet_Prosjekt.Models;
+
+namespace Heimevernet_Prosjekt.Services
 {
-    // Distance in km between two points on the earth (Haversine formula) (help with AI)
-    // Same calculation as DistanceKm in ResourceController, shared so needs can use it too
+    // Distance between two points on the earth, used for the radius around needs and the resource search (help with AI)
+    // Haversine formula - Docs: https://en.wikipedia.org/wiki/Haversine_formula
     public static class GeoDistance
     {
         private const double EarthRadiusKm = 6371;
 
-        public static double Km(double lat1, double lng1, double lat2, double lng2)
+        // Distance in kilometres along the earth's surface between two coordinates
+        public static double DistanceInKm(Coordinate from, Coordinate to)
         {
-            var dLat = (lat2 - lat1) * Math.PI / 180;
-            var dLng = (lng2 - lng1) * Math.PI / 180;
-            var a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2) +
-                    Math.Cos(lat1 * Math.PI / 180) * Math.Cos(lat2 * Math.PI / 180) *
-                    Math.Sin(dLng / 2) * Math.Sin(dLng / 2);
+            var deltaLatitude = DegreesToRadians(to.Latitude - from.Latitude);
+            var deltaLongitude = DegreesToRadians(to.Longitude - from.Longitude);
+
+            var a = Math.Sin(deltaLatitude / 2) * Math.Sin(deltaLatitude / 2) +
+                    Math.Cos(DegreesToRadians(from.Latitude)) * Math.Cos(DegreesToRadians(to.Latitude)) *
+                    Math.Sin(deltaLongitude / 2) * Math.Sin(deltaLongitude / 2);
+
             return EarthRadiusKm * 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
         }
+
+        // Degrees to radians, which Math.Sin and Math.Cos expect
+        private static double DegreesToRadians(double degrees) => degrees * Math.PI / 180;
     }
 }

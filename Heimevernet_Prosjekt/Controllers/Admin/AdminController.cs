@@ -4,8 +4,8 @@ using Heimevernet_Prosjekt.Models.ViewModels.Resource;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Heimevernet_Prosjekt.Models.Entities;
 using Heimevernet_Prosjekt.Security.Authorization;
+using Heimevernet_Prosjekt.Models.Entities;
 
 namespace Heimevernet_Prosjekt.Controllers
 {

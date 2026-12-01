@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Heimevernet_Prosjekt.Models.Entities;
+using System.ComponentModel.DataAnnotations;
 
 namespace Heimevernet_Prosjekt.Models.Entities
 {

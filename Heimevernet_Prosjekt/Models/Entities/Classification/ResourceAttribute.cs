@@ -1,4 +1,6 @@
-﻿namespace Heimevernet_Prosjekt.Models.Entities;
+﻿using Heimevernet_Prosjekt.Models.Entities;
+
+namespace Heimevernet_Prosjekt.Models.Entities;
 
 // What kind of answer a question has
 public enum AttributeKind

@@ -17,6 +17,6 @@ namespace Heimevernet_Prosjekt.Models.Entities
         public string? ActorKind { get; set; }
 
         [StringLength(200)]
-        public string? ActorSkills { get; set; }  
+        public string? ActorSkills { get; set; }
     }
 }

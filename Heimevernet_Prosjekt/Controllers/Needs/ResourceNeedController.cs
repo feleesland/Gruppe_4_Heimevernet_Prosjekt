@@ -1,5 +1,4 @@
 ﻿using Heimevernet_Prosjekt.DataAccess;
-using Heimevernet_Prosjekt.Models.Entities;
 using Heimevernet_Prosjekt.Models.ViewModels;
 using Heimevernet_Prosjekt.Models.ViewModels.ResourceNeed;
 using Heimevernet_Prosjekt.Security.Authorization;
@@ -7,6 +6,10 @@ using Heimevernet_Prosjekt.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Heimevernet_Prosjekt.Models;
+using Heimevernet_Prosjekt.Models.Entities;
+
+
 
 namespace Heimevernet_Prosjekt.Controllers
 {
@@ -164,7 +167,7 @@ namespace Heimevernet_Prosjekt.Controllers
                             && !inUse.Contains(res.Id)
                             && !asked.Contains(res.Id)
                             && res.Latitude != null && res.Longitude != null)
-                        .Select(res => (Id: res.Id, Km: GeoDistance.Km(need.Latitude!.Value, need.Longitude!.Value, res.Latitude!.Value, res.Longitude!.Value)))
+                        .Select(res => (Id: res.Id, Km: GeoDistance.DistanceInKm(new Coordinate(need.Latitude!.Value, need.Longitude!.Value), new Coordinate(res.Latitude!.Value, res.Longitude!.Value))))
                         .ToList();
                     var inside = free.Where(x => x.Km <= radiusKm).Select(x => x.Id).ToList();
                     line.FreeInside = inside.Count;
@@ -368,7 +371,7 @@ namespace Heimevernet_Prosjekt.Controllers
                     {
                         Resource = resource,
                         Distance = need.Latitude != null && need.Longitude != null && resource.Latitude != null && resource.Longitude != null
-                            ? GeoDistance.Km(need.Latitude.Value, need.Longitude.Value, resource.Latitude.Value, resource.Longitude.Value)
+                            ? GeoDistance.DistanceInKm(new Coordinate(need.Latitude.Value, need.Longitude.Value), new Coordinate(resource.Latitude.Value, resource.Longitude.Value))
                             : (double?)null
                     })
                     .OrderBy(x => x.Distance ?? double.MaxValue)
