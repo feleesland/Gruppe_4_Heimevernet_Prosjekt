@@ -12,10 +12,6 @@ using System.Text.Encodings.Web;
 
 namespace Heimevernet_Prosjekt.Controllers
 {
-    /// <summary>
-    /// Provides actions for creating, managing, and fulfilling resource needs.
-    /// </summary>
-    /// <remarks>Access is restricted to administrators and operators.</remarks>
     // Needs are the operators' work: only admin and operator - Docs: Role-based authorization
     // https://learn.microsoft.com/aspnet/core/security/authorization/roles
     // [ValidateAntiForgeryToken] on all POST methods - Docs: Prevent Cross-Site Request Forgery (XSRF/CSRF) attacks
@@ -31,25 +27,10 @@ namespace Heimevernet_Prosjekt.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IEmailSender _emailSender;
 
-
-        /// <summary>
-        /// Provides time zone information for Oslo, Norway.
-        /// </summary>
-        /// <remarks>Form times use Norwegian time and are stored as UTC.</remarks>
         // Times in the form are Norwegian time; they are saved as UTC like CreatedAt - Docs: Converting times between time zones
         // https://learn.microsoft.com/dotnet/standard/datetime/converting-between-time-zones
         private static readonly TimeZoneInfo Oslo = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
 
-        /// <summary>
-        /// Initializes a new instance of the ResourceNeedHandlerController class.
-        /// </summary>
-        /// <param name="resourceNeedRepository">The repository for managing resource needs.</param>
-        /// <param name="typeRepository">The repository for managing resource types.</param>
-        /// <param name="authorizationService">The service for performing authorization checks.</param>
-        /// <param name="requestRepository">The repository for managing resource requests.</param>
-        /// <param name="resourceRepository">The repository for managing resources.</param>
-        /// <param name="userManager">The manager for managing application users.</param>
-        /// <param name="emailSender">The service for sending email messages.</param>
         public ResourceNeedHandlerController(
             IResourceNeedRepository resourceNeedRepository,
             IResourceTypeRepository typeRepository,
@@ -68,28 +49,17 @@ namespace Heimevernet_Prosjekt.Controllers
             _emailSender = emailSender;
         }
 
-        /// <summary>
-        /// Redirects to the resource need list.The list is on the Behov page
-        /// </summary>
-        /// <returns>A redirect result to the resource need list.</returns>
+        // The list is on the Behov page
         [HttpGet]
         public IActionResult Index()
         {
             return RedirectToAction("List", "ResourceNeed");
         }
 
-        /// <summary>
-        /// Displays the form for creating a report need.
-        /// "Meld behov". From the map, place and radius come in the address (?lat=..&lng=..&radius=..).
-        /// It always starts as a new need; the yellow box only suggests an active need nearby.
-        /// ?add=5 («+ Legg til mer» on the need page): adds to that need from the start (help with AI)
-        /// Docs: https://learn.microsoft.com/aspnet/core/mvc/models/model-binding
-        /// </summary>
-        /// <param name="lat">The optional latitude for the report need location.</param>
-        /// <param name="lng">The optional longitude for the report need location.</param>
-        /// <param name="radius">The optional search radius in kilometers. Defaults to 2 when null or not positive.</param>
-        /// <param name="add">The optional identifier of an existing need to associate with the report.</param>
-        /// <returns>A view containing the initialized report need model.</returns>
+        // "Meld behov". From the map, place and radius come in the address (?lat=..&lng=..&radius=..).
+        // It always starts as a new need; the yellow box only suggests an active need nearby.
+        // ?add=5 («+ Legg til mer» on the need page): adds to that need from the start (help with AI)
+        // Docs: https://learn.microsoft.com/aspnet/core/mvc/models/model-binding
         [HttpGet]
         public IActionResult Create(double? lat, double? lng, double? radius, int? add)
         {
@@ -104,12 +74,6 @@ namespace Heimevernet_Prosjekt.Controllers
             return View(model);
         }
 
-        /// <summary>
-        /// Creates a new resource need with its items or adds items to an existing active need.
-        /// </summary>
-        /// <param name="model">The resource need and item details to validate and create or add.</param>
-        /// <returns>A view containing the model when validation fails, a forbidden result when the user is not authorized to
-        /// update the existing need, or a completion or redirect result after the operation succeeds.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(ReportNeedViewModel model)
@@ -178,14 +142,8 @@ namespace Heimevernet_Prosjekt.Controllers
             return DoneOrRedirect(need.Id);
         }
 
-        /// <summary>
-        /// Retrieves active resource needs near the specified coordinates.
-        /// Asked by the form when a place is chosen: active needs whose circle contains the point (for the orange box)
-        /// Docs: Return JSON from a controller action - https://learn.microsoft.com/aspnet/core/web-api/action-return-types
-        /// </summary>
-        /// <param name="lat">The latitude in degrees.</param>
-        /// <param name="lng">The longitude in degrees.</param>
-        /// <returns>A JSON response containing active resource needs and their distances from the specified coordinates.</returns>
+        // Asked by the form when a place is chosen: active needs whose circle contains the point (for the orange box)
+        // Docs: Return JSON from a controller action - https://learn.microsoft.com/aspnet/core/web-api/action-return-types
         [HttpGet]
         public IActionResult ActiveAt(double lat, double lng)
         {
@@ -201,20 +159,11 @@ namespace Heimevernet_Prosjekt.Controllers
             return Json(needs);
         }
 
-        /// <summary>
-        /// The deadlines the form can choose (minutes): 30 min, 1 h, 3 h, 1 day, 2 days
-        /// </summary>
+        // The deadlines the form can choose (minutes): 30 min, 1 h, 3 h, 1 day, 2 days
         private static readonly int[] AnswerMinutes = { 30, 60, 180, 1440, 2880 };
 
-        /// <summary>
-        /// Sends resource requests for the selected items.
-        /// "Send forespørsler" on the need page: all ticked resources on all lines, sent in one go (help with AI)
-        /// Each tick is "lineId:resourceId", so one list can hold choices for several lines
-        /// </summary>
-        /// <param name="needId">The identifier of the resource need.</param>
-        /// <param name="picks">The selected resource item and quantity pairs.</param>
-        /// <param name="answerMinutes">The requested response deadline in minutes.</param>
-        /// <returns>An action result that redirects to the resource need, or returns a not-found or forbidden result.</returns>
+        // "Send forespørsler" on the need page: all ticked resources on all lines, sent in one go (help with AI)
+        // Each tick is "lineId:resourceId", so one list can hold choices for several lines
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SendRequests(int needId, List<string> picks, int answerMinutes)
@@ -316,14 +265,7 @@ namespace Heimevernet_Prosjekt.Controllers
         // https://developer.mozilla.org/docs/Web/HTML/Element/button#formaction
         private static readonly int[] ExtendMinutes = { 30, 60 };
 
-        /// <summary>
-        /// Records a phone response for a request.
-        ///  "Eieren svarte på telefon": "ja" ("leverer" / "hentes") or "nei"
-        /// </summary>
-        /// <param name="needId">The identifier of the need associated with the request.</param>
-        /// <param name="phoneAnswer">The phone response, including the request identifier and delivery choice.</param>
-        /// <returns>An action result that returns a bad request for invalid input or redirects to the need after recording the
-        /// response.</returns>
+        // "Eieren svarte på telefon": ja (leverer / hentes) or nei
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ConfirmByPhone(int needId, string phoneAnswer)
@@ -368,13 +310,7 @@ namespace Heimevernet_Prosjekt.Controllers
             return BackToNeed(needId);
         }
 
-        /// <summary>
-        /// Reverts a telephone answer for a request.
-        /// "↩︎ Angre": undo an answer the operator registered by phone (back to "Venter")
-        /// </summary>
-        /// <param name="needId">The identifier of the request.</param>
-        /// <param name="undo">The identifier of the answer to revert.</param>
-        /// <returns>An action result that redirects to the request.</returns>
+        // "↩︎ Angre": undo an answer the operator registered by phone (back to "Venter")
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UndoAnswer(int needId, int undo)
@@ -398,13 +334,7 @@ namespace Heimevernet_Prosjekt.Controllers
             return BackToNeed(needId);
         }
 
-        /// <summary>
-        /// Cancels a request and returns to the associated need.
-        /// "Trekk tilbake forespørselen" (waiting) / "Avbryt bekreftelsen" (accepted)
-        /// </summary>
-        /// <param name="needId">The identifier of the need associated with the request.</param>
-        /// <param name="cancel">The identifier of the request to cancel.</param>
-        /// <returns>An action result that redirects to the associated need.</returns>
+        // "Trekk tilbake forespørselen" (waiting) / "Avbryt bekreftelsen" (accepted)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CancelRequest(int needId, int cancel)
@@ -428,13 +358,7 @@ namespace Heimevernet_Prosjekt.Controllers
             return BackToNeed(needId);
         }
 
-        /// <summary>
-        /// Marks an accepted request as delivered and redirects to the appropriate page.
-        /// "📦 Levert": the resource has arrived. From Oversikt (back=overview) it goes back to Oversikt (help with AI)
-        /// </summary>
-        /// <param name="needId">The identifier of the resource need.</param>
-        /// <param name="delivered">The identifier of the request to mark as delivered.</param>
-        /// <returns>An action result that redirects to the overview or resource need page.</returns>
+        // "📦 Levert": the resource has arrived. From Oversikt (back=overview) it goes back to Oversikt (help with AI)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> MarkDelivered(int needId, int delivered)
@@ -463,12 +387,7 @@ namespace Heimevernet_Prosjekt.Controllers
             return BackToNeed(needId);
         }
 
-        /// <summary>
-        /// "Marker som levert tilbake": the resource is back with the owner and becomes free again
-        /// </summary>
-        /// <param name="needId">The identifier of the request.</param>
-        /// <param name="returned">The identifier of the resource marked as returned.</param>
-        /// <returns>An action result that redirects back to the request.</returns>
+        // "Marker som levert tilbake": the resource is back with the owner and becomes free again
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> MarkReturned(int needId, int returned)
@@ -491,13 +410,7 @@ namespace Heimevernet_Prosjekt.Controllers
 
             return BackToNeed(needId);
         }
-
-        /// <summary>
-        /// "Marker alle" in «↩︎ Lever tilbake» on a closed need: every accepted resource that is still out (help with AI)
-        /// </summary>
-        /// <param name="needId">The identifier of the resource need.</param>
-        /// <returns>An action result that indicates whether the request was denied, the need was not found, or the user was
-        /// redirected back to the need.</returns>
+        // "Marker alle" in «↩︎ Lever tilbake» on a closed need: every accepted resource that is still out (help with AI)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> MarkAllReturned(int needId)
@@ -534,14 +447,7 @@ namespace Heimevernet_Prosjekt.Controllers
             return BackToNeed(needId);
         }
 
-        /// <summary>
-        /// Close the need. The operator must write why, and the reason is saved in the log
-        /// </summary>
-        /// <remarks>The closing note is trimmed and limited to 400 characters. A resource need that
-        /// cannot be found or has already been closed is not modified.</remarks>
-        /// <param name="needId">The identifier of the resource need to close.</param>
-        /// <param name="closeNote">The note explaining why the resource need is being closed.</param>
-        /// <returns>An action result that redirects to the resource need.</returns>
+        // Close the need. The operator must write why, and the reason is saved in the log
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Close(int needId, string? closeNote)
@@ -570,13 +476,7 @@ namespace Heimevernet_Prosjekt.Controllers
             return BackToNeed(needId);
         }
 
-        /// <summary>
-        /// Extends the response deadline for a request.
-        /// "+30 min / +1 t": more time to answer
-        /// </summary>
-        /// <param name="needId">The identifier of the need associated with the request.</param>
-        /// <param name="extend">The encoded request identifier and extension duration.</param>
-        /// <returns>An action result that redirects to the need or returns an error response.</returns>
+        // "+30 min / +1 t": more time to answer
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ExtendDeadline(int needId, string extend)
@@ -606,14 +506,8 @@ namespace Heimevernet_Prosjekt.Controllers
             return BackToNeed(needId);
         }
 
-        /// <summary>
-        /// Publishes an update for the specified need.
-        /// "Publiser" in "Info til innbyggere": a short public message, shown on the front page and the map (help with AI).
-        /// One message per need: a new one replaces the old. «Angre» in the green message puts the old one back
-        /// </summary>
-        /// <param name="needId">The identifier of the need to update.</param>
-        /// <param name="updateText">The update text to publish. The text is trimmed, limited to 300 characters, and must not be empty.</param>
-        /// <returns>An action result that redirects to the need or returns an access-denied response.</returns>
+        // "Publiser" in "Info til innbyggere": a short public message, shown on the front page and the map (help with AI).
+        // One message per need: a new one replaces the old. «Angre» in the green message puts the old one back
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> PublishUpdate(int needId, string? updateText)
@@ -640,11 +534,7 @@ namespace Heimevernet_Prosjekt.Controllers
             return BackToNeed(needId);
         }
 
-        /// <summary>
-        /// «Fjern» in "Info til innbyggere": the need is no longer on the front page (help with AI)
-        /// </summary>
-        /// <param name="needId">The identifier of the need.</param>
-        /// <returns>An action result that redirects back to the need.</returns>
+        // «Fjern» in "Info til innbyggere": the need is no longer on the front page (help with AI)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> RemoveUpdate(int needId)
@@ -669,13 +559,7 @@ namespace Heimevernet_Prosjekt.Controllers
             return BackToNeed(needId);
         }
 
-        /// <summary>
-        /// Restores or removes the previous public update for a need.
-        /// «Angre» after Publiser or Fjern: puts back the text that was there before (empty = nothing was there)
-        /// </summary>
-        /// <param name="needId">The identifier of the need to update.</param>
-        /// <param name="restoreText">The previous public update text to restore, or null or empty to remove the update.</param>
-        /// <returns>An action result that returns to the need or indicates that access was denied.</returns>
+        // «Angre» after Publiser or Fjern: puts back the text that was there before (empty = nothing was there)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UndoUpdate(int needId, string? restoreText)
@@ -704,12 +588,7 @@ namespace Heimevernet_Prosjekt.Controllers
             return BackToNeed(needId);
         }
 
-        /// <summary>
-        /// Checks whether the specified resource need can be updated.
-        /// The need must exist, be active, and the user must be allowed to change it
-        /// </summary>
-        /// <param name="needId">The identifier of the resource need to check.</param>
-        /// <returns>A not-found, forbidden, or redirect result when the resource need cannot be updated; otherwise, `null`.</returns>
+        // The need must exist, be active, and the user must be allowed to change it
         private async Task<IActionResult?> CheckNeedAsync(int needId)
         {
             var need = _resourceNeedRepository.GetById(needId);
@@ -729,12 +608,7 @@ namespace Heimevernet_Prosjekt.Controllers
             }
             return null;
         }
-        /// <summary>
-        /// The request must belong to this need, and the user must be allowed to change the need
-        /// </summary>
-        /// <param name="needId">The identifier of the resource need.</param>
-        /// <param name="requestId">The identifier of the request.</param>
-        /// <returns>A not-found or forbidden result when validation or authorization fails; otherwise, null.</returns>
+        // The request must belong to this need, and the user must be allowed to change the need
         private async Task<IActionResult?> CheckRequestAsync(int needId, int requestId)
         {
             if (_requestRepository.GetNeedId(requestId) != needId)
@@ -750,16 +624,7 @@ namespace Heimevernet_Prosjekt.Controllers
             return canUpdate.Succeeded ? null : Forbid();
         }
 
-        /// <summary>
-        /// Parses a string containing an integer identifier and a remainder separated by a colon.
-        /// "12:leverer" → 12 and "leverer"
-        /// </summary>
-        /// <param name="value">The string to parse.</param>
-        /// <param name="id">When this method returns, contains the parsed integer identifier if parsing succeeds; otherwise, contains
-        /// zero.</param>
-        /// <param name="rest">When this method returns, contains the text after the colon if parsing succeeds; otherwise, contains an
-        /// empty string.</param>
-        /// <returns>true if value contains exactly one colon-separated integer and remainder; otherwise, false.</returns>
+        // "12:leverer" → 12 and "leverer"
         private static bool TryParsePair(string? value, out int id, out string rest)
         {
             id = 0;
@@ -773,12 +638,7 @@ namespace Heimevernet_Prosjekt.Controllers
             return true;
         }
 
-        /// <summary>
-        /// Displays the edit form for a resource need.
-        /// "Rediger": the same form as "Meld behov", filled in. Lines with requests are locked (help with AI)
-        /// </summary>
-        /// <param name="id">The identifier of the resource need to edit.</param>
-        /// <returns>An edit view, a not-found result, a forbidden result, or a redirect for a closed resource need.</returns>
+        // "Rediger": the same form as "Meld behov", filled in. Lines with requests are locked (help with AI)
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
@@ -832,12 +692,6 @@ namespace Heimevernet_Prosjekt.Controllers
             return View("Create", model);
         }
 
-        /// <summary>
-        /// "Rediger": the same form as "Meld behov", filled in. Lines with requests are locked (help with AI)
-        /// </summary>
-        /// <param name="model">The data used to update the resource need.</param>
-        /// <returns>An action result that indicates whether the request was invalid, the resource was not found, the user is
-        /// unauthorized, the need is closed, validation failed, or the update succeeded.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(ReportNeedViewModel model)
@@ -889,12 +743,6 @@ namespace Heimevernet_Prosjekt.Controllers
             return BackToNeed(need.Id); // in the side panel it stays in the panel, without menu and a second map (help with AI)
         }
 
-        /// <summary>
-        /// Deletes the specified resource need.
-        /// </summary>
-        /// <param name="id">The identifier of the resource need to delete.</param>
-        /// <returns>A not-found result if the resource need does not exist, a forbidden result if deletion is unauthorized, or a
-        /// redirect to the resource need list after successful deletion.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Delete(int id)
@@ -921,14 +769,8 @@ namespace Heimevernet_Prosjekt.Controllers
             return RedirectToAction("List", "ResourceNeed");
         }
 
-        /// <summary>
-        /// Validates the need and adds model state errors for missing or invalid values.
-        /// Rules that depend on each other, so they can't be attributes on the ViewModel - Docs: Model validation
-        /// https://learn.microsoft.com/aspnet/core/mvc/models/validation
-        /// </summary>
-        /// <remarks>Existing needs are validated only for lines and resource types; name, location, and
-        /// scheduling values are validated for new needs.</remarks>
-        /// <param name="model">The need model to validate.</param>
+        // Rules that depend on each other, so they can't be attributes on the ViewModel - Docs: Model validation
+        // https://learn.microsoft.com/aspnet/core/mvc/models/validation
         private void ValidateNeed(ReportNeedViewModel model)
         {
             if (model.Lines.Count == 0)
@@ -970,10 +812,7 @@ namespace Heimevernet_Prosjekt.Controllers
             }
         }
 
-        /// <summary>
-        /// Cleans and normalizes meeting point data: Kontaktpunkt: half a position is removed, and a place without a name is called "Kontaktpunkt" (help with AI)
-        /// </summary>
-        /// <param name="model">The meeting data to clean.</param>
+        // Kontaktpunkt: half a position is removed, and a place without a name is called "Kontaktpunkt" (help with AI)
         private static void CleanMeeting(ReportNeedViewModel model)
         {
             model.MeetingPointName = model.MeetingPointName?.Trim();
@@ -988,12 +827,7 @@ namespace Heimevernet_Prosjekt.Controllers
             }
         }
 
-        /// <summary>
-        /// Loads resource types, categorized types, and the six most popular types into view data.
-        /// The types for the dropdowns and chips, same list as resources ("Annet" last)
-        /// </summary>
-        /// <remarks>Excludes categories without types and uses the category icon when a type does not
-        /// have its own icon.</remarks>
+        // The types for the dropdowns and chips, same list as resources ("Annet" last)
         private void LoadTypes()
         {
             ViewData["ResourceTypes"] = _typeRepository.GetAll();
@@ -1010,12 +844,6 @@ namespace Heimevernet_Prosjekt.Controllers
             ViewData["PopularTypes"] = _resourceNeedRepository.GetPopularTypes(6);
         }
 
-        /// <summary>
-        /// Converts Norwegian local time to UTC.
-        /// </summary>
-        /// <remarks>The input is interpreted using the Oslo time zone.</remarks>
-        /// <param name="norwegianTime">The Norwegian local time to convert, or `null`.</param>
-        /// <returns>The UTC equivalent of `norwegianTime`, or `null` if `norwegianTime` is `null`.</returns>
         private static DateTime? ToUtc(DateTime? norwegianTime)
         {
             return norwegianTime == null
@@ -1023,60 +851,34 @@ namespace Heimevernet_Prosjekt.Controllers
                 : TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(norwegianTime.Value, DateTimeKind.Unspecified), Oslo);
         }
 
-        /// <summary>
-        /// The other way: saved UTC to Norwegian time for the form
-        /// </summary>
-        /// <param name="utc">The UTC date and time to convert.</param>
-        /// <returns>The date and time converted to Oslo time, or null if <paramref name="utc"/> is null.</returns>
+        // The other way: saved UTC to Norwegian time for the form
         private static DateTime? ToOslo(DateTime? utc)
         {
             return utc == null ? null : TimeZoneInfo.ConvertTimeFromUtc(utc.Value, Oslo);
         }
 
-        /// <summary>
-        /// Counts the input lines and returns the count formatted as text.
-        /// "1 behov" / "3 behov" (same word in singular and plural)
-        /// </summary>
-        /// <param name="lines">The lines to count.</param>
-        /// <returns>A string containing the number of lines followed by "behov".</returns>
+        // "1 behov" / "3 behov" (same word in singular and plural)
         private static string CountText(List<NeedLineInput> lines)
         {
             return $"{lines.Count} behov";
         }
 
-        /// <summary>
-        /// Creates a comma-separated summary of the specified need lines.
-        /// "1 × Husly og bygg, 2 × Motoriserte kjøretøy" for the green message
-        /// </summary>
-        /// <param name="lines">The need lines to summarize.</param>
-        /// <returns>A comma-separated summary containing each line's quantity and type.</returns>
+        // "1 × Husly og bygg, 2 × Motoriserte kjøretøy" for the green message
         private static string Summary(List<NeedLineInput> lines)
         {
             return string.Join(", ", lines.Select(line => $"{line.Quantity} × {line.Type}"));
         }
-        /// <summary>
-        /// Gets the formatted name of a request.
-        /// "«traktor»" instead of "#11" in the log
-        /// </summary>
-        /// <param name="needId">The identifier of the need.</param>
-        /// <param name="requestId">The identifier of the request.</param>
-        /// <returns>The request name enclosed in guillemets, or a fallback containing the request identifier when the request or
-        /// resource name is unavailable.</returns>
+        // "«traktor»" instead of "#11" in the log
         private string RequestName(int needId, int requestId)
         {
             var request = _requestRepository.GetForNeed(needId).FirstOrDefault(r => r.Id == requestId);
             var name = request == null ? null : _resourceRepository.GetById(request.ResourceId)?.Name;
             return name != null ? $"«{name}»" : $"forespørsel #{requestId}";
         }
-
-        /// <summary>
-        /// Returns an embedded response that notifies the parent window when requested; otherwise redirects to the resource need.
-        /// After saving: normally go to the need's page. From the side panel on the map (embed=1),
-        /// tell the map instead, so it can open the new need in the panel and draw its circle (help with AI)
-        /// Docs: Window.postMessage (MDN) - https://developer.mozilla.org/docs/Web/API/Window/postMessage
-        /// </summary>
-        /// <param name="needId">The identifier of the resource need.</param>
-        /// <returns>An action result containing either an embedded notification script or a redirect to the resource need.</returns>
+ 
+        // After saving: normally go to the need's page. From the side panel on the map (embed=1),
+        // tell the map instead, so it can open the new need in the panel and draw its circle (help with AI)
+        // Docs: Window.postMessage (MDN) - https://developer.mozilla.org/docs/Web/API/Window/postMessage
         private IActionResult DoneOrRedirect(int needId)
         {
             if (Request.HasFormContentType && Request.Form["embed"] == "1")
@@ -1092,11 +894,7 @@ namespace Heimevernet_Prosjekt.Controllers
             }
             return BackToNeed(needId);
         }
-        /// <summary>
-        /// Back to the need page. From the side panel on the map (embed=1) it stays in the panel (help with AI)
-        /// </summary>
-        /// <param name="needId">The identifier of the resource need.</param>
-        /// <returns>An action result redirecting to the resource need.</returns>
+        // Back to the need page. From the side panel on the map (embed=1) it stays in the panel (help with AI)
         private IActionResult BackToNeed(int needId)
         {
             if (Request.HasFormContentType && Request.Form["embed"] == "1")
@@ -1106,11 +904,7 @@ namespace Heimevernet_Prosjekt.Controllers
             return RedirectToAction("Index", "ResourceNeed", new { id = needId });
         }
 
-        /// <summary>
-        /// Writes who did what in the need's log (who and when). The name is saved as text, so it stays if the user is deleted
-        /// </summary>
-        /// <param name="needId">The identifier of the resource need.</param>
-        /// <param name="text">The text to log.</param>
+        // Writes who did what in the need's log (who and when). The name is saved as text, so it stays if the user is deleted
         private void Log(int needId, string text)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;

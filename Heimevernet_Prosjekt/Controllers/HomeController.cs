@@ -9,9 +9,6 @@ using Heimevernet_Prosjekt.Models.ViewModels.Home;
 
 namespace Heimevernet_Prosjekt.Controllers;
 
-/// <summary>
-/// Provides actions for displaying the home page, public crises, maps, privacy information, and error details.
-/// </summary>
 public class HomeController : Controller
 {
     private readonly HeimevernetDbContext _context;
@@ -22,12 +19,10 @@ public class HomeController : Controller
     }
 
    
+    //definerer en liste som en in-memory lagring
     private static List<PositionModel> positions = new List<PositionModel>();
-    /// <summary>
-    /// Displays the front page with active and recently solved crises.The front page, with "Aktive kriser": needs that have "Info til innbyggere", for everyone
-    /// Needs without an update are not public. "Nylig løst" = closed the last 7 days
-    /// </summary>
-    /// <returns>An action result containing the front page view.</returns>
+    // The front page, with "Aktive kriser": needs that have "Info til innbyggere", for everyone (help with AI)
+    // Needs without an update are not public. "Nylig løst" = closed the last 7 days
     public IActionResult Index()
     {
         // All updates, newest first per need (a small table, so it is grouped in C#)
@@ -76,10 +71,7 @@ public class HomeController : Controller
         return View();
     }
 
-    /// <summary>
-    /// Gets updates grouped by resource need, with the newest updates first. All "Info til innbyggere" updates, newest first per need (a small table, so it is grouped in C#)
-    /// </summary>
-    /// <returns>A dictionary that maps each resource need identifier to its updates ordered from newest to oldest.</returns>
+    // All "Info til innbyggere" updates, newest first per need (a small table, so it is grouped in C#)
     private Dictionary<int, List<NeedUpdate>> LatestUpdates()
     {
         return _context.NeedUpdates.AsNoTracking().ToList()
@@ -87,11 +79,8 @@ public class HomeController : Controller
             .ToDictionary(group => group.Key, group => group.OrderByDescending(update => update.At).ToList());
     }
 
-    /// <summary>
-    /// Returns public active crises with location and latest update information. 
-    /// The crises on the map for guests and users: only active needs with "Info til innbyggere", and only what is public (no resources). No [Authorize], so everyone can fetch it (help with AI)
-    /// </summary>
-    /// <returns>A JSON result containing public active resource needs with location, urgency, timing, and latest update details.</returns>
+    // The crises on the map for guests and users: only active needs with "Info til innbyggere",
+    // and only what is public (no resources). No [Authorize], so everyone can fetch it (help with AI)
     [HttpGet]
     public IActionResult PublicCrises()
     {
@@ -118,21 +107,11 @@ public class HomeController : Controller
         }));
     }
 
-    /// <summary>
-    /// Displays the map view.
-    /// </summary>
-    /// <returns>An action result that renders the map view.</returns>
     [HttpGet]
     public IActionResult Map()
     {
         return View();
     }
-
-    /// <summary>
-    /// Adds a valid position and displays the map.
-    /// </summary>
-    /// <param name="model">The position to add.</param>
-    /// <returns>The map view with all positions when the model is valid; otherwise, the default view.</returns>
     [HttpPost]
     public IActionResult Map(PositionModel model)
     {
@@ -146,10 +125,7 @@ public class HomeController : Controller
         return View();
     }
 
-    /// <summary>
-    /// Retrieves all permanent map markers.
-    /// </summary>
-    /// <returns>A JSON response containing the permanent map markers.</returns>
+
     [HttpGet]
     public async Task<IActionResult> PermanentMapMarker()
     {
@@ -169,11 +145,6 @@ public class HomeController : Controller
         return Json(locations);
     }
 
-    /// <summary>
-    /// Retrieves all permanent map markers.
-    /// </summary>
-    /// <returns>A task representing the asynchronous operation. The result contains an HTTP 200 response with the permanent map
-    /// markers.</returns>
     [HttpGet]
     public async Task<IActionResult> PermanentMapMarkers()
     {
