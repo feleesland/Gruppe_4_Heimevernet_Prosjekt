@@ -9,6 +9,13 @@ using Heimevernet_Prosjekt.Security.Authorization;
 
 namespace Heimevernet_Prosjekt.Controllers
 {
+    /// <summary>
+    /// Provides administration endpoints for managing users, roles, and resources.
+    /// AI was used to help writing parts of the controller.
+    /// </summary>
+    /// <remarks>Access is restricted to users with the administrator role.</remarks>
+    /// <param name="userManager">The user manager used to retrieve users and manage their roles.</param>
+    /// <param name="resourceRepository">The resource repository used to retrieve and manage user-owned resources.</param>
     // Only admin can see users and change roles - Docs: Role-based authorization
     // https://learn.microsoft.com/aspnet/core/security/authorization/roles
     [Authorize(Roles = RoleNames.Admin)]
@@ -46,7 +53,13 @@ namespace Heimevernet_Prosjekt.Controllers
             return View(model);
         }
 
-        // Gives the user one role (replaces the old one) (help with AI)
+        /// <summary>
+        /// Sets the specified role for a user.
+        /// </summary>
+        /// <param name="userId">The identifier of the user.</param>
+        /// <param name="role">The role to assign to the user.</param>
+        /// <returns>A bad request if the role is invalid, not found if the user does not exist, or a redirect to the index
+        /// action after updating the role.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SetRole(string userId, string role)
@@ -77,7 +90,11 @@ namespace Heimevernet_Prosjekt.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // All resources one user has registered (admin only, see [Authorize] above)
+        /// <summary>
+        /// Displays all resources registered by a specific user.
+        /// </summary>
+        /// <param name="id">The identifier of the user.</param>
+        /// <returns>A not found result if the user does not exist, or a view with the user's resources.</returns>
         [HttpGet]
         public async Task<IActionResult> UserResources(string id)
         {
@@ -104,7 +121,12 @@ namespace Heimevernet_Prosjekt.Controllers
             return View(model);
         }
 
-        // Deletes a user; resources are kept (owner removed) or soft deleted (help with AI)
+        /// <summary>
+        /// Deletes a user and their associated resources.
+        /// </summary>
+        /// <param name="userId">The identifier of the user to delete.</param>
+        /// <param name="deleteResources">Indicates whether to delete the user's resources.</param>
+        /// <returns>A not found result if the user does not exist, or a redirect to the index action after deleting the user.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteUser(string userId, bool deleteResources)

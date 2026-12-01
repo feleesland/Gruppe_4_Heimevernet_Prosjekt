@@ -6,9 +6,12 @@ using System.Security.Claims;
 
 namespace Heimevernet_Prosjekt.Controllers
 {
-    // "Mine forespørsler": every logged-in user who owns resources can answer requests for them
-    // [ValidateAntiForgeryToken] on POST - Docs: Prevent Cross-Site Request Forgery (XSRF/CSRF) attacks
-    // https://learn.microsoft.com/aspnet/core/security/anti-request-forgery
+    /// <summary>
+    /// Provides actions for viewing and responding to resource requests.
+    /// "Mine forespørsler": every logged-in user who owns resources can answer requests for them
+    /// [ValidateAntiForgeryToken] on POST - Docs: Prevent Cross-Site Request Forgery (XSRF/CSRF) attacks
+    /// https://learn.microsoft.com/aspnet/core/security/anti-request-forgery
+    /// </summary>
     [Authorize]
     public class ResourceRequestController : Controller
     {
@@ -26,7 +29,15 @@ namespace Heimevernet_Prosjekt.Controllers
             return View(_requestRepository.GetForOwner(userId));
         }
 
-        // answer = "leverer", "hentes" or "nei"
+        /// <summary>
+        /// Records a user's answer to a resource request.
+        /// answer = "leverer", "hentes" or "nei"
+        /// </summary>
+        /// <param name="id">The identifier of the resource request.</param>
+        /// <param name="answer">The answer, indicating whether the request is accepted for delivery, accepted for pickup, or declined.</param>
+        /// <param name="comment">An optional comment, limited to 500 characters.</param>
+        /// <returns>A bad request for an invalid answer, a not-found result when the request does not exist, or a redirect to
+        /// the user's requests after processing the answer.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Answer(int id, string answer, string? comment)
