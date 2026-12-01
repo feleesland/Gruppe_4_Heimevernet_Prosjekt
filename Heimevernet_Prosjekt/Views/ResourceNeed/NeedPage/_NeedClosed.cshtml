@@ -41,7 +41,7 @@
             <h2 id="npReturnTitle" class="h6 mb-0">↩︎ Lever tilbake (@outList.Count)</h2>
             @if (outList.Count > 1)
             {
-                <form asp-controller="ResourceNeedHandler" asp-action="MarkAllReturned" method="post" class="ms-auto np-noprint">
+                <form asp-controller="NeedRequest" asp-action="MarkAllReturned" method="post" class="ms-auto np-noprint">
                     <input type="hidden" name="needId" value="@Model.Id" />
                     @if (embed)
                     {
@@ -71,7 +71,7 @@
                             @(days >= 3 ? "⚠ " : "")@(r.DeliveredAt != null ? "Levert" : "Godtatt") @OsloShort(since) · @(days == 0 ? "ute i dag" : days == 1 ? "1 dag ute" : $"{days} dager ute")
                         </div>
                     </div>
-                    <form asp-controller="ResourceNeedHandler" asp-action="MarkReturned" method="post" class="np-noprint">
+                    <form asp-controller="NeedRequest" asp-action="MarkReturned" method="post" class="np-noprint">
                         <input type="hidden" name="needId" value="@Model.Id" />
                         @if (embed)
                         {
