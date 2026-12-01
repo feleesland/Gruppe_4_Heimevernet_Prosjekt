@@ -1,5 +1,4 @@
 using Heimevernet_Prosjekt.DataAccess;
-using Heimevernet_Prosjekt.Models.Entities;
 using Heimevernet_Prosjekt.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
@@ -7,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using System.Globalization;
 using Heimevernet_Prosjekt.Security.Authorization;
+using Heimevernet_Prosjekt.Models.Entities;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -64,9 +64,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     options.Password.RequireNonAlphanumeric = false;
     options.Password.RequireUppercase = false;
 
-    // Email confirmation can be switched off in appsettings (off in Development, so the expo works without SendGrid) (help with AI)
-    // Docs: https://learn.microsoft.com/aspnet/core/fundamentals/configuration
-    options.SignIn.RequireConfirmedAccount = builder.Configuration.GetValue("Auth:RequireConfirmedAccount", true);
+    options.SignIn.RequireConfirmedAccount = true;
     options.User.RequireUniqueEmail = true;
     options.Lockout.AllowedForNewUsers = true;
     options.Lockout.MaxFailedAccessAttempts = 10;

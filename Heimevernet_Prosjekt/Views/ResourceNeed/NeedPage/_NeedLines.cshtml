@@ -1,0 +1,129 @@
+﻿@using Heimevernet_Prosjekt.Models.ViewModels.ResourceNeed
+@using Heimevernet_Prosjekt.Models.Entities
+@model ResourceNeedViewModel
+@inject Heimevernet_Prosjekt.DataAccess.IResourceReportRepository ReportRepository
+@* «Hva trengs» on the need page (help with AI): one row per line, and one view per line with the requests sent (SPURT)
+   and the free resources (LEDIGE). Inside the form in index.cshtml, so the operator chooses on several lines and sends once *@
+@{
+    var active = Model.ClosedAt == null;
+    var radiusText = RadiusText(Model.RadiusKm);
+    // Resources reported as wrong ("feil info"): shown as ⚑ in the suggestions, so the operator can choose another (fetched once)
+    var openReports = ReportRepository.CountOpenByResource();
+}
+
+@* The overview: one row per line. «Finn ▸» / «Vis ▸» opens the line (need-page.js).
+   A line that still misses something has a light red background *@
+<section id="npOverview" aria-labelledby="npLinesTitle">
+    <h2 id="npLinesTitle" class="np-section-title"><i class="ti ti-package" aria-hidden="true"></i> Hva trengs</h2>
+    @if (Model.Lines.Count == 0)
+    {
+        <p class="text-body-secondary">Ingen behov ennå.</p>
+    }
+    <div class="np-rows">
+        @foreach (var line in Model.Lines)
+        {
+            var badge = LineBadge(line);
+            var note = LineNote(line, active, radiusText);
+            var find = active && !line.IsCovered;
+            // 📦 Ikke levert (yellow) / 📦 Levert (blue) next to the line's badge, icon + text (help with AI)
+            var yesOut = line.Requests.Where(r => r.Status == RequestStatus.Godtatt && r.ReturnedAt == null).ToList();
+            var notDeliveredHere = yesOut.Count(r => r.DeliveredAt == null);
+            <button type="button" class="np-row @(find ? "is-missing" : "")" data-open-line="@line.ItemId" aria-controls="np-line-@line.ItemId">
+                <span class="np-row-main">
+                    <b>@line.Quantity × @line.Type</b>
+                    @if (note != "")
+                    {
+                        <span class="np-row-note">@note</span>
+                    }
+                </span>
+                @if (active && notDeliveredHere > 0)
+                {
+                    <span class="badge np-badge-undelivered"><i class="ti ti-package" aria-hidden="true"></i> Ikke levert@(notDeliveredHere > 1 ? $" ({notDeliveredHere})" : "")</span>
+                }
+                else if (yesOut.Count > 0)
+                {
+                    <span class="badge text-bg-info"><i class="ti ti-package" aria-hidden="true"></i> Levert</span>
+                }
+                <span class="badge @badge.Css">@badge.Text</span>
+                <span class="np-row-go @(find ? "is-find" : "")">@(find ? "Finn ▸" : "Vis ▸")</span>
+            </button>
+        }
+    </div>
+</section>
+
+@* One view per line: the requests sent (SPURT) and the free resources (LEDIGE). Only one is shown at a time *@
+@foreach (var line in Model.Lines)
+{
+    var badge = LineBadge(line);
+    <section class="np-line" id="np-line-@line.ItemId" data-line="@line.ItemId" aria-labelledby="np-line-title-@line.ItemId" hidden>
+        <div class="np-line-head">
+            <button type="button" class="btn btn-link btn-sm px-0 np-link np-noprint" data-close-line>‹ Alle linjer</button>
+            <h2 id="np-line-title-@line.ItemId" class="h5 mb-0">@line.Quantity × @line.Type</h2>
+            <span class="badge @badge.Css">@badge.Text</span>
+        </div>
+
+        @if (line.Requests.Count > 0)
+        {
+            <h3 class="np-sub">Spurt (@line.Requests.Count)</h3>
+            <div class="np-list">
+                @foreach (var r in line.Requests)
+                {
+                    <partial name="NeedPage/_NeedRequest" model="r" />
+                }
+            </div>
+        }
+
+        @* LEDIGE: free resources of the same type, nearest first. A row is a toggle «+ Spør» / «✓ Valgt» (a hidden checkbox) *@
+        @if (!line.IsCovered && active)
+        {
+            <div class="np-sub-row">
+                <h3 class="np-sub mb-0">Ledige · nærmest først</h3>
+                @if (line.Suggestions.Any(s => !s.InsideCircle))
+                {
+                    <button type="button" class="np-chip ms-auto" data-inside-only aria-pressed="false">
+                        <i class="ti ti-circle-dashed" aria-hidden="true"></i> Bare innenfor sirkelen
+                    </button>
+                }
+            </div>
+            @if (line.Suggestions.Count == 0)
+            {
+                <p class="text-body-secondary small mb-0">Ingen ledige ressurser av typen «@line.Type».</p>
+            }
+            else
+            {
+                <p class="small text-body-secondary mb-2">Spør gjerne flere enn @line.Quantity – de første som sier ja får oppdraget.</p>
+                <div class="np-list">
+                    @foreach (var s in line.Suggestions)
+                    {
+                        <label class="np-sug @(s.InsideCircle ? "" : "is-outside")">
+                            <input class="pick visually-hidden" type="checkbox" name="picks" value="@line.ItemId:@s.ResourceId"
+                                   data-name="@s.Name" data-type="@line.Type" data-inside="@(s.InsideCircle ? "true" : "false")"
+                                   data-lat="@(s.Latitude == null ? "" : Invariant(s.Latitude.Value))"
+                                   data-lng="@(s.Longitude == null ? "" : Invariant(s.Longitude.Value))" />
+                            <span class="np-sug-main">
+                                <b>@s.Name</b>
+                                @if (openReports.ContainsKey(s.ResourceId))
+                                {
+                                    @* Icon + text, not colour alone *@
+                                    <span class="badge text-bg-warning ms-1" title="Admin er varslet om feil i denne ressursen">⚑ meldt som feil</span>
+                                }
+                                <span class="np-row-note">
+                                    @s.OwnerName · @DistanceText(s)
+                                    @if (!string.IsNullOrEmpty(s.OwnerPhone))
+                                    {
+                                        <text>· ☎ @s.OwnerPhone</text>
+                                    }
+                                </span>
+                            </span>
+                            <span class="np-ask" aria-hidden="true"><span class="np-ask-off">+ Spør</span><span class="np-ask-on">✓ Valgt</span></span>
+                        </label>
+                    }
+                </div>
+            }
+        }
+        else if (line.IsCovered)
+        {
+            <p class="small text-success-emphasis mt-2 mb-0"><i class="ti ti-circle-check" aria-hidden="true"></i> Linjen er dekket.</p>
+        }
+    </section>
+}

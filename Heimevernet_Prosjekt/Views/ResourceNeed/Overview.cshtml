@@ -60,8 +60,8 @@
         : $"{(int)t.TotalDays} d";
 }
 
-<link rel="stylesheet" href="~/css/overview.css" asp-append-version="true" />
-<link rel="stylesheet" href="~/css/last-opened.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/needs/overview.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/shared/last-opened.css" asp-append-version="true" />
 
 @if (TempData["Message"] != null)
 {
@@ -421,6 +421,6 @@
 </div>
 
 @section Scripts {
-    <script src="~/js/overview.js" asp-append-version="true"></script>
-    <script src="~/js/last-opened.js" asp-append-version="true"></script>
+    <script src="~/js/needs/overview.js" asp-append-version="true"></script>
+    <script src="~/js/shared/last-opened.js" asp-append-version="true"></script>
 }

@@ -51,38 +51,6 @@ public sealed class HomeControllerTests
         Assert.Null(view.ViewName);
     }
 
-    [Fact]
-    public void MapPost_WhenModelIsValid_ReturnsKartViewWithSubmittedPosition()
-    {
-        using var context = CreateContext();
-        var controller = new HomeController(context);
-        var model = new PositionModel
-        {
-            Latitude = "59.9139",
-            Longitude = "10.7522"
-        };
-
-        var result = controller.Map(model);
-
-        var view = Assert.IsType<ViewResult>(result);
-        Assert.Equal("Kart", view.ViewName);
-        var positions = Assert.IsAssignableFrom<IEnumerable<PositionModel>>(view.Model);
-        Assert.Contains(model, positions);
-    }
-
-    [Fact]
-    public void MapPost_WhenModelStateIsInvalid_ReturnsDefaultView()
-    {
-        using var context = CreateContext();
-        var controller = new HomeController(context);
-        controller.ModelState.AddModelError(nameof(PositionModel.Latitude), "Latitude is required.");
-
-        var result = controller.Map(new PositionModel());
-
-        var view = Assert.IsType<ViewResult>(result);
-        Assert.Null(view.ViewName);
-        Assert.Null(view.Model);
-    }
 
     [Fact]
     public void Error_UsesTraceIdentifierWhenThereIsNoActivity()

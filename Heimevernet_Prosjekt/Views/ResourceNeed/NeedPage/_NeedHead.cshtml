@@ -1,0 +1,70 @@
+﻿@using Heimevernet_Prosjekt.Models.ViewModels.ResourceNeed
+@using Heimevernet_Prosjekt.Models.Entities
+@model ResourceNeedViewModel
+@* The top of the need page: name and badges, and the actions on the right (they wrap under on small screens) (help with AI) *@
+@{
+    var planned = Model.Urgency == NeedUrgency.Planlagt;
+    var active = Model.ClosedAt == null;
+    var embed = Context.Request.Query["embed"] == "1";
+}
+<div class="np-head">
+    <div class="np-title">
+        <h1 class="mb-0 @(embed ? "h4" : "h3")">@Model.Name</h1>
+        @* Icon + text, not colour alone *@
+        @if (planned)
+        {
+            <span class="badge text-bg-warning">📅 Planlagt</span>
+        }
+        else
+        {
+            <span class="badge text-bg-danger">⏰ Akutt</span>
+        }
+        <partial name="_NeedStatusBadge" model="Model.Status" />
+        @* How much is covered, or how much is still out, next to the status *@
+        @{
+            var coverOut = Model.Lines.SelectMany(l => l.Requests).Count(r => r.Status == RequestStatus.Godtatt && r.ReturnedAt == null);
+            var coverText = Model.Status switch
+            {
+                NeedStatus.Lost => "",
+                NeedStatus.LeverTilbake => $"{coverOut} ute",
+                _ => $"{Model.Lines.Sum(l => Math.Min(l.Accepted, l.Quantity))}/{Model.Lines.Sum(l => l.Quantity)} dekket"
+            };
+        }
+        @if (coverText != "")
+        {
+            <span class="need-cover">· @coverText</span>
+        }
+    </div>
+    <div class="np-actions np-noprint">
+        @* Export: print / PDF now; CSV and JSON come later *@
+        <div class="dropdown">
+            <button type="button" class="btn btn-sm rf-reset dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Eksporter">
+                <i class="ti ti-download" aria-hidden="true"></i> @(embed ? "" : "Eksporter")
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><button type="button" class="dropdown-item" data-need-export="print"><i class="ti ti-printer" aria-hidden="true"></i> Skriv ut / PDF</button></li>
+                <li><button type="button" class="dropdown-item" data-need-export="csv"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> CSV (Excel)</button></li>
+                <li><button type="button" class="dropdown-item" data-need-export="json"><i class="ti ti-braces" aria-hidden="true"></i> JSON</button></li>
+            </ul>
+        </div>
+        @if (active && Model.Latitude != null && Model.Longitude != null)
+        {
+            <a class="btn btn-sm btn-primary"
+               asp-controller="ResourceNeedHandler" asp-action="Create"
+               asp-route-lat="@Invariant(Model.Latitude.Value)" asp-route-lng="@Invariant(Model.Longitude.Value)"
+               asp-route-add="@Model.Id"
+               asp-route-embed="@(embed ? "1" : null)">
+                <i class="ti ti-plus" aria-hidden="true"></i> @(embed ? "Mer" : "Legg til mer")
+            </a>
+        }
+        @if (active)
+        {
+            <a class="btn btn-sm rf-reset" asp-controller="ResourceNeedHandler" asp-action="Edit" asp-route-id="@Model.Id" asp-route-embed="@(embed ? "1" : null)">
+                <i class="ti ti-pencil" aria-hidden="true"></i> Rediger
+            </a>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#closeModal">
+                <i class="ti ti-circle-check" aria-hidden="true"></i> Avslutt
+            </button>
+        }
+    </div>
+</div>
