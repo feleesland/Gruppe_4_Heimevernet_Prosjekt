@@ -3,25 +3,27 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Heimevernet_Prosjekt.Models.Entities
 {
-    // A request to the owner of one resource for one need line, from "sent" to "returned" (help with AI)
+    /// <summary>
+    /// A request to the owner of one resource for one need line, from "sent" to "returned" (help with AI)
+    /// </summary>
     public class ResourceRequest
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         // Which line in the need, e.g. "2 × Motoriserte kjøretøy"
-        public int ResourceNeedItemId { get; set; }
-        public ResourceNeedItem ResourceNeedItem { get; set; } = null!;
+        public int ResourceNeedItemId { get; init; }
+        public ResourceNeedItem ResourceNeedItem { get; init; } = null!;
 
         // Which resource is asked for. Only the id, same pattern as ResourceReport,
         // so the request is kept in the history even if the resource is soft-deleted
-        public int ResourceId { get; set; }
+        public int ResourceId { get; init; }
 
         // Who sent it (operator or admin)
-        public string RequestedById { get; set; } = string.Empty;
+        public string RequestedById { get; init; } = string.Empty;
 
         public RequestStatus Status { get; set; } = RequestStatus.Sendt;
 
-        public DateTime SentAt { get; set; } = DateTime.UtcNow;
+        public DateTime SentAt { get; init; } = DateTime.UtcNow;
 
         // The deadline. After this a request that is still Sendt shows as "Ikke svart"
         public DateTime AnswerBy { get; set; }

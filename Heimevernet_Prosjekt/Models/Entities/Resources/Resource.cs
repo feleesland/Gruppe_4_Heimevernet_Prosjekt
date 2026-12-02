@@ -2,9 +2,12 @@
 
 namespace Heimevernet_Prosjekt.Models.Entities
 {
+    /// <summary>
+    /// A resource an owner has registered: what it is, where it is, when it can be used and its status
+    /// </summary>
     public class Resource
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public string Type { get; set; } = string.Empty;
@@ -36,20 +39,20 @@ namespace Heimevernet_Prosjekt.Models.Entities
         [MaxLength(100)]
         public string Municipality { get; set; } = string.Empty;
         public string OwnerTelephoneNumber { get; set; } = string.Empty;
-        public string OwnerId {  get; set; } = string.Empty;
+        public string OwnerId { get; set; } = string.Empty;
         public bool OwnerRemoved { get; set; }
-        
+
         // Soft delete: the resource is hidden, but kept so we know it existed and was used - Docs: Global Query Filters
         // https://learn.microsoft.com/ef/core/querying/filters
         public bool IsDeleted { get; set; }
         public DateTime? DeletedAt { get; set; }
 
-        //For å få det opp på kart
+        // Position on the map
         public double? Latitude { get; set; }
         public double? Longitude { get; set; }
 
         // When the resource was registered
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
 
         // Free text from the owner, e.g. where the keys are
         [MaxLength(2000)]

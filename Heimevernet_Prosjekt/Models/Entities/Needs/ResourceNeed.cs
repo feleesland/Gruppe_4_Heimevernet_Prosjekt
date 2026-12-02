@@ -1,8 +1,11 @@
 ﻿namespace Heimevernet_Prosjekt.Models.Entities
 {
+    /// <summary>
+    /// A need reported by an operator ("Meld behov"): where, how urgent, when, and the lines with what is needed
+    /// </summary>
     public class ResourceNeed
     {
-        public int Id { get; set; }
+        public int Id { get; init; }
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public string Type { get; set; } = string.Empty;
@@ -14,17 +17,17 @@
         public string OwnerId { get; set; } = string.Empty;
         public bool OwnerRemoved { get; set; }
 
-        // Soft delete: the resource is hidden, but kept so we know it existed and was used - Docs: Global Query Filters
+        // Soft delete: the need is hidden, but kept so we know it existed and was used - Docs: Global Query Filters
         // https://learn.microsoft.com/ef/core/querying/filters
         public bool IsDeleted { get; set; }
         public DateTime? DeletedAt { get; set; }
 
-        //For å få det opp på kart
+        // Position on the map
         public double? Latitude { get; set; }
         public double? Longitude { get; set; }
 
-        // When the resource was registered
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        // When the need was reported
+        public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
         // Akutt or Planlagt - decides colour on the map and the answer deadline
         public NeedUrgency Urgency { get; set; } = NeedUrgency.Akutt;
 
@@ -45,6 +48,6 @@
 
         // The lines: "2 traktorer", "1 båt" - Docs: Relationships (one-to-many)
         // https://learn.microsoft.com/ef/core/modeling/relationships/one-to-many
-        public List<ResourceNeedItem> Items { get; set; } = new();
+        public List<ResourceNeedItem> Items { get; init; } = new();
     }
 }

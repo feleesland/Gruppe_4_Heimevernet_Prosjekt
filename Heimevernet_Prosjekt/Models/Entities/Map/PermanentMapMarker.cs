@@ -2,22 +2,25 @@
 
 namespace Heimevernet_Prosjekt.Models.Entities;
 
-    public class PermanentMapMarker
-    {
-        public int Id { get; set; }
+/// <summary>
+/// A fixed place on the map: police, fire station or hospital (the data is in DataAccess/Configurations/MapConfiguration.cs)
+/// </summary>
+public class PermanentMapMarker
+{
+    public int Id { get; init; }
 
     [Required]
-        public string Name { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
 
-        public string Type { get; set; } = string.Empty;
+    public string Type { get; set; } = string.Empty;
 
-    public string IconType { get; set; } = string.Empty;
+    public string IconType { get; init; } = string.Empty;
 
-        public double Latitude { get; set; }
+    public double Latitude { get; set; }
 
-        public double Longitude { get; set; }
+    public double Longitude { get; set; }
 
-        public string? Description { get; set; }
+    public string? Description { get; set; }
 
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
 }

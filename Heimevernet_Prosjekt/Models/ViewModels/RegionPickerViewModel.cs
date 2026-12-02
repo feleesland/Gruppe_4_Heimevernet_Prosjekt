@@ -10,7 +10,7 @@ public class RegionPickerViewModel
 {
     // The chosen kommune: a name, "alle" (Hele Norge), or null when nothing is chosen yet.
     // Regions is the list to choose from (the most active first), Url the page that is opened again with ?region=
-    public string? Region { get; set; }
+    public string? Region { get; init; }
     public bool AllNorway => Region == RegionList.All;
     public string RegionName => Region == null || AllNorway ? "Hele Norge" : Region;
     public List<OverviewRegion> Regions { get; set; } = new();
@@ -18,7 +18,7 @@ public class RegionPickerViewModel
 
     // How it is shown. Summary: the text after the name on Oversikt ("3 aktive behov · 12 ressurser").
     // Compact: small, at the start of the list bar (Ressurser and Behov). OpenPicker: open from the start (Oversikt)
-    public string Summary { get; set; } = "";
-    public bool Compact { get; set; }
-    public bool OpenPicker { get; set; }
+    public string Summary { get; init; } = "";
+    public bool Compact { get; init; }
+    public bool OpenPicker { get; init; }
 }

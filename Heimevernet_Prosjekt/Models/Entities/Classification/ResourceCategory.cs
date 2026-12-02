@@ -1,9 +1,11 @@
 ﻿namespace Heimevernet_Prosjekt.Models.Entities;
 
-// A group of resource types in "Ny ressurs", e.g. "Kjøretøy" with Bil, Traktor and Båt (help with AI)
+/// <summary>
+/// A group of resource types in "Ny ressurs", e.g. "Kjøretøy" with Bil, Traktor and Båt (help with AI)
+/// </summary>
 public class ResourceCategory
 {
-    public int Id { get; set; }
+    public int Id { get; init; }
     public string Name { get; set; } = string.Empty;
 
     // Icon name from Tabler Icons, e.g. "car" - Docs: https://tabler.io/icons

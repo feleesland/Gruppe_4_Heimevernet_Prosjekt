@@ -3,9 +3,12 @@ using Heimevernet_Prosjekt.Models.Entities;
 
 namespace Heimevernet_Prosjekt.Models.ViewModels.ResourceNeed
 {
+    /// <summary>
+    /// A need as it is shown on the need page and the Behov list, with the lines, the status and who reported it
+    /// </summary>
     public class ResourceNeedViewModel
     {
-        public int? Id { get; set; }
+        public int? Id { get; init; }
 
         [MaxLength(200)]
         public string Name { get; set; } = string.Empty;
@@ -27,8 +30,8 @@ namespace Heimevernet_Prosjekt.Models.ViewModels.ResourceNeed
         public string? City { get; set; }
         public string? ZipCode { get; set; }
 
-        // When the resource was registered (only shown, never typed in)
-        public DateTime? CreatedAt { get; set; }
+        // When the need was reported (only shown, never typed in)
+        public DateTime? CreatedAt { get; init; }
 
         // Akutt/Planlagt, radius, time and status (only shown here)
         public NeedUrgency Urgency { get; set; }
@@ -47,14 +50,14 @@ namespace Heimevernet_Prosjekt.Models.ViewModels.ResourceNeed
         // Ny, Vurderes, Tildelt or Løst (worked out in the controller)
         public NeedStatus Status { get; set; }
         // Shown next to the status: "Vurderes · 2/4", or "Lever tilbake · 2 ute" (help with AI)
-        public int Covered { get; set; }
+        public int Covered { get; init; }
         public int Quantity { get; set; }
-        public int OutCount { get; set; }
+        public int OutCount { get; init; }
         // The municipality (region), e.g. "KRISTIANSAND"
         public string? Municipality { get; set; }
 
         // The lines, e.g. "2 × Motoriserte kjøretøy"
-        public List<ResourceNeedItem> Items { get; set; } = new();
+        public List<ResourceNeedItem> Items { get; init; } = new();
 
         // The lines with requests and suggestions (the need page)
         public List<NeedLineViewModel> Lines { get; set; } = new();
