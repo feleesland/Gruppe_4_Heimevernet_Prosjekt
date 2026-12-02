@@ -5,8 +5,10 @@ using Microsoft.AspNetCore.Http;
 
 namespace Heimevernet_Prosjekt.Services;
 
-// The area (kommune) shared by Oversikt, Ressurser and Behov (help with AI): the kommune of a need or a resource,
-// whether it is inside the chosen area, and the list of kommuner for the area picker (Views/Shared/_RegionPicker.cshtml)
+/// <summary>
+/// The area (kommune) shared by Oversikt, Ressurser and Behov (help with AI): the kommune of a need or a resource,
+/// whether it is inside the chosen area, and the list of kommuner for the area picker (Views/Shared/_RegionPicker.cshtml)
+/// </summary>
 public static class RegionList
 {
     // "Hele Norge" in the address (?region=alle)

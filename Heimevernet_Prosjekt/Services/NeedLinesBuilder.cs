@@ -6,9 +6,11 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Heimevernet_Prosjekt.Services;
 
-// The lines on a need page (help with AI): each line with its requests, and free resources of the same type, nearest first.
-// Moved out of ResourceNeedController, so the controller only handles the request
-// Docs: Dependency injection in ASP.NET Core - https://learn.microsoft.com/aspnet/core/fundamentals/dependency-injection
+/// <summary>
+/// The lines on a need page (help with AI): each line with its requests, and free resources of the same type, nearest first.
+/// Moved out of ResourceNeedController, so the controller only handles the request
+/// </summary>
+/// <seealso href="https://learn.microsoft.com/aspnet/core/fundamentals/dependency-injection">Dependency injection in ASP.NET Core</seealso>
 public class NeedLinesBuilder(
     IResourceRequestRepository requestRepository,
     IResourceRepository resourceRepository,

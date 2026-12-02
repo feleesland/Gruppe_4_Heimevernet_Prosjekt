@@ -5,9 +5,11 @@ using static Heimevernet_Prosjekt.Helpers.TimeFormat;
 
 namespace Heimevernet_Prosjekt.Services;
 
-// Every minute: resources that were "Ikke tilgjengelig" until a time that has passed become "Ledig" again (help with AI)
-// It also works out fixed times and periods (IsAvailableAt / NextAvailableText at the bottom), used by the map and the list
-// Docs: Background tasks with hosted services - https://learn.microsoft.com/aspnet/core/fundamentals/host/hosted-services
+/// <summary>
+/// Every minute: resources that were "Ikke tilgjengelig" until a time that has passed become "Ledig" again (help with AI)
+/// It also works out fixed times and periods (IsAvailableAt / NextAvailableText at the bottom), used by the map and the list
+/// </summary>
+/// <seealso href="https://learn.microsoft.com/aspnet/core/fundamentals/host/hosted-services">Background tasks with hosted services</seealso>
 public class ResourceAvailabilityService(IServiceScopeFactory scopeFactory, ILogger<ResourceAvailabilityService> logger) : BackgroundService
 {
     public const string Unavailable = "Ikke tilgjengelig";

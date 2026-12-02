@@ -6,9 +6,11 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Heimevernet_Prosjekt.Services;
 
-// Builds "Oversikt", the operator's main page for one area (help with AI): every active need with what is missing,
-// and the resources that are out. Moved out of ResourceNeedController, so the controller only handles the request
-// Docs: Dependency injection in ASP.NET Core - https://learn.microsoft.com/aspnet/core/fundamentals/dependency-injection
+/// <summary>
+/// Builds "Oversikt", the operator's main page for one area (help with AI): every active need with what is missing,
+/// and the resources that are out. Moved out of ResourceNeedController, so the controller only handles the request
+/// </summary>
+/// <seealso href="https://learn.microsoft.com/aspnet/core/fundamentals/dependency-injection">Dependency injection in ASP.NET Core</seealso>
 public class NeedOverviewBuilder(
     IResourceNeedRepository resourceNeedRepository,
     IResourceRequestRepository requestRepository,

@@ -5,12 +5,15 @@ using System.Text.Json;
 
 namespace Heimevernet_Prosjekt.Services;
 
-// One place or address suggestion from Kartverket
+/// <summary>
+/// One place or address suggestion from Kartverket
+/// </summary>
 public sealed record PlaceSuggestion(string Name, string Description, double Latitude, double Longitude);
 
-// Searches Kartverket's place name and address APIs for all of Norway (free, official Norwegian data) (help with AI)
-// Docs: Make HTTP requests using IHttpClientFactory in ASP.NET Core (typed clients)
-// https://learn.microsoft.com/aspnet/core/fundamentals/http-requests
+/// <summary>
+/// Searches Kartverket's place name and address APIs for all of Norway (free, official Norwegian data) (help with AI)
+/// </summary>
+/// <seealso href="https://learn.microsoft.com/aspnet/core/fundamentals/http-requests">Make HTTP requests using IHttpClientFactory in ASP.NET Core (typed clients)</seealso>
 public sealed class KartverketService(HttpClient httpClient, ILogger<KartverketService> logger)
 {
     private static readonly TextInfo Norwegian = new CultureInfo("nb-NO").TextInfo;

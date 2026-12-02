@@ -3,9 +3,11 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Heimevernet_Prosjekt.Services;
 
-// Finds the owners of resources, each one only once per page (help with AI).
-// Used by NeedOverviewBuilder and NeedLinesBuilder, which used to have the same code twice
-// Docs: Introduction to Identity on ASP.NET Core - https://learn.microsoft.com/aspnet/core/security/authentication/identity
+/// <summary>
+/// Finds the owners of resources, each one only once per page (help with AI).
+/// Used by NeedOverviewBuilder and NeedLinesBuilder, which used to have the same code twice
+/// </summary>
+/// <seealso href="https://learn.microsoft.com/aspnet/core/security/authentication/identity">Introduction to Identity on ASP.NET Core</seealso>
 public class OwnerLookup(UserManager<ApplicationUser> userManager)
 {
     private readonly Dictionary<string, ApplicationUser?> _owners = new();

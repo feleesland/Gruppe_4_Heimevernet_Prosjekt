@@ -1,11 +1,10 @@
-﻿
-// Where the SendGrid API key is read from (user secrets, never in the code) - Docs: Account confirmation and password recovery
-// https://learn.microsoft.com/aspnet/core/security/authentication/accconfirm
+﻿namespace Heimevernet_Prosjekt.Services;
 
-namespace Heimevernet_Prosjekt.Services
+/// <summary>
+/// Where the SendGrid API key is read from (user secrets, never in the code)
+/// </summary>
+/// <seealso href="https://learn.microsoft.com/aspnet/core/security/authentication/accconfirm">Account confirmation and password recovery</seealso>
+public class AuthenticationMessageSenderOptions
 {
-    public class AuthenticationMessageSenderOptions
-    {
-            public string? SendGridKey { get; set; }
-    }
+    public string? SendGridKey { get; set; }
 }
