@@ -24,12 +24,14 @@ Produksjonsutrulling og rutiner for sikkerhetskopiering er ikke dokumentert i gr
 
 ## Kjør applikasjonen på lokal maskin
 
+Verifisert på Windows og macOS.
+
 ### Installer påkrevd programvare
 * Git
   * Last ned fra [git-scm.com](https://git-scm.com/install/)
 * .NET 10 SDK
   * Last ned fra [dotnet.microsoft.com](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
-  * Kontroller at .NET 10.x.x er installert med PowerShell:
+  * Kontroller at .NET 10.x.x er installert med PowerShell eller Terminal:
   ```
   dotnet --version
   ```
@@ -58,14 +60,14 @@ Heimevernet_Prosjekt
 ```
 
 ### Gjenopprett prosjektet
-Dette laste ned nødvendige NuGet-pakker og Aspire-avhengigheter.
+Dette laster ned nødvendige NuGet-pakker og Aspire-avhengigheter.
 Kjør dette fra roten av repositoriet:
 ```
 dotnet restore
 ```
 
 ### Start applikasjonen med Aspire
-Kjør følgende kommando for å starte AppHost-prosjektet:
+Kjør følgende kommando for å starte AppHost-prosjektet, gjerne i en IDE som Visual Studio:
 ```
 dotnet run --project .\Heimevernet_Prosjekt.AppHost\Heimevernet_Prosjekt.AppHost.csproj
 ```
@@ -74,10 +76,10 @@ Ved oppstart vil Aspire:
 2. Opprette databasen heimevernetdb i containeren.
 3. Starte applikasjonen.
 4. Automatisk kjøre database-migreringer.
-5. Starte Aspire Dashboard.
+5. Starte Aspire Dashboard på https://localhost:17079.
 Første oppstart kan ta litt tid fordi Docker må laste ned MariaDB-imaget.
 
-For å åpne Aspire-dashboardet, Ctrl+klikk på "Dashboard" som dukker opp i PowerShell vinduet. Man kan også klippe og lime lenken inn i en nettleser.
+For å åpne Aspire-dashboardet, Ctrl+klikk på "Dashboard" som dukker opp i PowerShell vinduet. Man kan også klippe og lime inn lenken ovenfor i en nettleser.
 
 ### Stoppe applikasjonen
 Trykk Ctrl+C i PowerShell-vinduet der Aspire kjører.
