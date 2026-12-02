@@ -119,24 +119,32 @@ Disse kan logges inn med brukernavn og passordet nedenfor, eller det kan opprett
 **Felles passord:** test123
 
 ## Navigasjonslogikk
-- Logg inn eller registrer ny bruker. Ny bruker får rollen Bruker (ressursleverandør) som standard. Når ny bruker registreres må e-posten bekreftes. Dette gjøres ved å gå til Console Logs i Aspire dashbordet. Finn og klikk på lenken under linjen "info: Heimevernet_Prosjekt.Services.ConsoleEmailSender[0]".
+
+- Logg inn eller registrer ny bruker. Ny bruker får rollen Bruker (ressursleverandør) som standard. Når ny bruker registreres, må e-posten bekreftes. Dette gjøres ved å gå til Console Logs i Aspire-dashbordet. Finn og klikk på lenken under linjen "info: Heimevernet_Prosjekt.Services.ConsoleEmailSender[0]".
+- Alle innloggede brukere kan se offentlige varsler om hendelser. Hendelsen markeres også på kartet.
+- Alle innloggede brukere har tilgang til **Min side**, hvor telefonnummer kan redigeres og kontoen kan slettes. Administratorkontoer må slettes av en annen administrator.
 
 Som Bruker:
-- Naviger til **Ressursoversikt** for å se egne ressurser
-- Opprett ny ressurs 
-- Naviger til **Kart** for å se ressursen
-- Klikk på ressursen for å se detaljer i sidepanelet som åpnes til venstre.
+- Naviger til **Ressursoversikt** for å se egne ressurser.
+- Opprett ny ressurs, og rediger eller slett egne ressurser.
+- rediger/endre egne ressurser og sletting av egne ressurser.
+- Naviger til **Kart** for å se ressursen. Klikk på ressursen for å se detaljer i sidepanelet som åpnes til venstre.
+- Naviger til **Mine forespørsler** for å svare på forespørsler om bruk av en registrert ressurs, med detaljer om henting eller levering.
 
 Som Operatør:
-- Naviger til **Behov** og klikk på **Meld behov** for å opprette et nytt behov.
-- Klikk **Behov** igjen og du kan se behovet du opprettet i listen.
+- Naviger til **Behov** og klikk på **Meld behov** for å opprette et nytt behov, enten akutt eller planlagt.
+- Operatøren kan velge å offentliggjøre et behov som varsel. Varselet vises for alle som har nettsiden åpen, også uten innlogging.
+- Klikk på **Behov** igjen for å se behovene du har opprettet i listen. Du kan også slette behov, både akutte og planlagte.
 - Klikk på **Kart** for å se behovet på kartet, og klikk på behov-markøren for å se info om den i sidepanelet. Behov kan også opprettes direkte fra kartet. 
 - I **Oversikt** ser man en liste med behovene som er opprettet rangert etter hastegrad, med status øverst.
+- Operatøren loggfører tilbakeleverte ressurser.
+- Operatører kan se alle ressurser, men ikke endre dem.
 
 Som Administrator:
-- Administrator kan se alle ressurser og behov, og kan redigere eller slette disse. 
+- Administrator kan se alle ressurser og behov, og kan redigere eller slette dem. 
 - Administrator kan også tildele roller til brukere. Dette gjøres ved å navigere til **Oversikt** og klikke på **Brukere** over behovstatus feltet.
-- Administrator kan få varsler fra operatører om feil anngående ressurser.
+- Administrator kan få varsler fra operatører om feil angående ressurser.
+- Administrator har ekstra informasjon på oversiktssiden **Oversikt** som henviser til **Brukere** hvor Admin kan redigere roller til forskjellige brukere, samt **Ressurstyper** hvor Admin kan legge til nye ressurstyper
 
 ## Funksjonaliteter som er utviklet
 
@@ -196,7 +204,7 @@ Som Administrator:
 **Kart og tjenester:** Leaflet tegner kartet i nettleseren, og kartbildene hentes fra OpenStreetMap. Kartverkets tjenester brukes til søk på adresser og steder. E-post sendes med SendGrid (Twilio). 
 
 En typisk forespørsel går fra viewet som vises i nettleseren til en controller, og deretter til databasen. Controlleren sender den nødvendige dataen til visning, for eksempel JSON, kartmarkører, eller ressursdata.
-Autorisasjonshandtereren gir administratorer og brukere tilgang til ressurser. Administratorer har full tilgang, men brukere har kun tilgang til egne ressurser.Operatører får kun lesetilgang. Ressurs og ressursbehov følger en logisk sletting; de blir skjult ved databasefilter og ikke-personlige informasjon blir ivaretatt i databasen. 
+Autorisasjonshandtereren gir administratorer og brukere tilgang til ressurser. Administratorer har full tilgang, men brukere har kun tilgang til egne ressurser. Operatører får kun lesetilgang til ressurser, men full tilgang til behov. Ressurs og ressursbehov følger en logisk sletting; de blir skjult ved databasefilter og ikke-personlige informasjon blir ivaretatt i databasen. 
 
 ### Prosjekter
 **Heimevernet_Prosjekt:** selve webapplikasjonen. Inneholder controllers, views, modeller, repositories, Identity, migreringer og tjenester.  
