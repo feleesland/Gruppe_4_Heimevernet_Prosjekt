@@ -192,6 +192,9 @@ public sealed class AccountController(UserManager<ApplicationUser> userManager, 
 
     /// <summary>
     /// The link in the email ends up here and confirms the account - Docs: Account confirmation and password recovery
+    /// The link was already used (often the e-mail service opens it once to check it, then the user clicks): kult
+    /// the e-mail is confirmed, so go to login instead of showing an error (help with AI)
+    /// Confirmed: always to login with a message. From "Ny ressurs" (returnUrl), back to the draft after login
     /// </summary>
     /// <param name="userId">The ID of the user whose email is to be confirmed.</param>
     /// <param name="code">The confirmation code.</param>
@@ -212,8 +215,6 @@ public sealed class AccountController(UserManager<ApplicationUser> userManager, 
             return NotFound();
         }
 
-        // The link was already used (often the e-mail service opens it once to check it, then the user clicks): kult
-        // the e-mail is confirmed, so go to login instead of showing an error (help with AI)
         if (user.EmailConfirmed)
         {
             TempData["Message"] = "E-posten din er allerede bekreftet. Du kan logge inn.";
@@ -231,7 +232,6 @@ public sealed class AccountController(UserManager<ApplicationUser> userManager, 
             result = IdentityResult.Failed();
         }
 
-        // Confirmed: always to login with a message. From "Ny ressurs" (returnUrl), back to the draft after login
         if (result.Succeeded)
         {
             var fromDraft = Url.IsLocalUrl(returnUrl);

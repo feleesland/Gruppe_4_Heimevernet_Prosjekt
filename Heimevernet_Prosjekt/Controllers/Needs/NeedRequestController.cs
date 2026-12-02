@@ -10,12 +10,16 @@ using System.Text.Encodings.Web;
 
 namespace Heimevernet_Prosjekt.Controllers
 {
-    // The requests to owners on a need page (help with AI): send, the answer on the phone, more time, cancel,
-    // delivered and returned. The owner's own answers are in ResourceRequestController ("Mine forespørsler")
-    // Needs are the operators' work: only admin and operator - Docs: Role-based authorization
-    // https://learn.microsoft.com/aspnet/core/security/authorization/roles
-    // [ValidateAntiForgeryToken] on all POST methods - Docs: Prevent Cross-Site Request Forgery (XSRF/CSRF) attacks
-    // https://learn.microsoft.com/aspnet/core/security/anti-request-forgery
+    /// <summary>
+    /// Provides administrative operations for sending and managing resource requests associated with resource needs.
+    /// The requests to owners on a need page (help with AI): send, the answer on the phone, more time, cancel,
+    /// delivered and returned. The owner's own answers are in ResourceRequestController ("Mine forespørsler")
+    /// Needs are the operators' work: only admin and operator - Docs: Role-based authorization
+    /// https://learn.microsoft.com/aspnet/core/security/authorization/roles
+    /// [ValidateAntiForgeryToken] on all POST methods - Docs: Prevent Cross-Site Request Forgery (XSRF/CSRF) attacks
+    /// https://learn.microsoft.com/aspnet/core/security/anti-request-forgery
+    /// </summary>
+    /// <remarks>Access is restricted to administrators and operators.</remarks>
     [Authorize(Roles = RoleNames.Admin + "," + RoleNames.Operator)]
     public class NeedRequestController : NeedControllerBase
     {
@@ -42,8 +46,15 @@ namespace Heimevernet_Prosjekt.Controllers
         // The deadlines the form can choose (minutes): 30 min, 1 h, 3 h, 1 day, 2 days
         private static readonly int[] AnswerMinutes = { 30, 60, 180, 1440, 2880 };
 
-        // "Send forespørsler" on the need page: all ticked resources on all lines, sent in one go (help with AI)
-        // Each tick is "lineId:resourceId", so one list can hold choices for several lines
+        /// <summary>
+        /// Sends resource requests for the selected resources.
+        /// "Send forespørsler" on the need page: all ticked resources on all lines, sent in one go (help with AI)
+        /// Each tick is "lineId:resourceId", so one list can hold choices for several lines
+        /// </summary>
+        /// <param name="needId">The identifier of the resource need.</param>
+        /// <param name="picks">The selected resource line and quantity pairs.</param>
+        /// <param name="answerMinutes">The requested response deadline in minutes.</param>
+        /// <returns>An action result that redirects back to the resource need, or returns a not-found or forbidden result.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SendRequests(int needId, List<string> picks, int answerMinutes)
@@ -145,7 +156,13 @@ namespace Heimevernet_Prosjekt.Controllers
         // https://developer.mozilla.org/docs/Web/HTML/Element/button#formaction
         private static readonly int[] ExtendMinutes = { 30, 60 };
 
-        // "Eieren svarte på telefon": ja (leverer / hentes) or nei
+        /// <summary>
+        /// Confirms a response received by phone.
+        /// "Eieren svarte på telefon": ja (leverer / hentes) or nei
+        /// </summary>
+        /// <param name="needId">The identifier of the need associated with the response.</param>
+        /// <param name="phoneAnswer">The phone response, including the request identifier and selected delivery option.</param>
+        /// <returns>An action result that redirects to the need or returns a bad-request or error response.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ConfirmByPhone(int needId, string phoneAnswer)
@@ -190,7 +207,13 @@ namespace Heimevernet_Prosjekt.Controllers
             return BackToNeed(needId);
         }
 
-        // "↩︎ Angre": undo an answer the operator registered by phone (back to "Venter")
+        /// <summary>
+        /// Undoes a telephone answer for a request.
+        /// "↩︎ Angre": undo an answer the operator registered by phone (back to "Venter")
+        /// </summary>
+        /// <param name="needId">The identifier of the request.</param>
+        /// <param name="undo">The identifier of the answer to undo.</param>
+        /// <returns>An action result that redirects to the request or returns an access-denied result.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UndoAnswer(int needId, int undo)
@@ -214,7 +237,13 @@ namespace Heimevernet_Prosjekt.Controllers
             return BackToNeed(needId);
         }
 
-        // "Trekk tilbake forespørselen" (waiting) / "Avbryt bekreftelsen" (accepted)
+        /// <summary>
+        /// Cancels a request and returns to the associated need.
+        /// "Trekk tilbake forespørselen" (waiting) / "Avbryt bekreftelsen" (accepted)
+        /// </summary>
+        /// <param name="needId">The identifier of the need associated with the request.</param>
+        /// <param name="cancel">The identifier of the request to cancel.</param>
+        /// <returns>An action result that redirects to the associated need.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CancelRequest(int needId, int cancel)
@@ -238,7 +267,13 @@ namespace Heimevernet_Prosjekt.Controllers
             return BackToNeed(needId);
         }
 
-        // "📦 Levert": the resource has arrived. From Oversikt (back=overview) it goes back to Oversikt (help with AI)
+        /// <summary>
+        /// Marks an accepted request as delivered.
+        /// "📦 Levert": the resource has arrived. From Oversikt (back=overview) it goes back to Oversikt (help with AI)
+        /// </summary>
+        /// <param name="needId">The identifier of the resource need.</param>
+        /// <param name="delivered">The identifier of the request to mark as delivered.</param>
+        /// <returns>An action result that redirects to the overview or back to the resource need.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> MarkDelivered(int needId, int delivered)
@@ -267,7 +302,12 @@ namespace Heimevernet_Prosjekt.Controllers
             return BackToNeed(needId);
         }
 
-        // "Marker som levert tilbake": the resource is back with the owner and becomes free again
+        /// <summary>
+        /// "Marker som levert tilbake": the resource is back with the owner and becomes free again
+        /// </summary>
+        /// <param name="needId">The identifier of the need associated with the resource.</param>
+        /// <param name="returned">The identifier of the returned resource.</param>
+        /// <returns>An action result that redirects back to the need.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> MarkReturned(int needId, int returned)
@@ -290,7 +330,13 @@ namespace Heimevernet_Prosjekt.Controllers
 
             return BackToNeed(needId);
         }
-        // "Marker alle" in «↩︎ Lever tilbake» on a closed need: every accepted resource that is still out (help with AI)
+
+        /// <summary>
+        /// "Marker alle" in «↩︎ Lever tilbake» on a closed need: every accepted resource that is still out (help with AI)
+        /// </summary>
+        /// <param name="needId">The identifier of the resource need.</param>
+        /// <returns>An action result that redirects back to the need, or returns <see cref="NotFoundResult"/> if the need does
+        /// not exist or <see cref="ForbidResult"/> if the user is not authorized.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> MarkAllReturned(int needId)
@@ -327,7 +373,13 @@ namespace Heimevernet_Prosjekt.Controllers
             return BackToNeed(needId);
         }
 
-        // "+30 min / +1 t": more time to answer
+        /// <summary>
+        /// Extends the response deadline for a request.
+        /// "+30 min / +1 t": more time to answer
+        /// </summary>
+        /// <param name="needId">The identifier of the need associated with the request.</param>
+        /// <param name="extend">The encoded request identifier and extension duration.</param>
+        /// <returns>An action result that redirects to the need or returns a bad-request or authorization response.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ExtendDeadline(int needId, string extend)
@@ -357,7 +409,13 @@ namespace Heimevernet_Prosjekt.Controllers
             return BackToNeed(needId);
         }
 
-        // The request must belong to this need, and the user must be allowed to change the need
+        /// <summary>
+        /// Checks whether a request belongs to a need and whether the current user can update it.
+        /// The request must belong to this need, and the user must be allowed to change the need
+        /// </summary>
+        /// <param name="needId">The identifier of the resource need.</param>
+        /// <param name="requestId">The identifier of the request.</param>
+        /// <returns>A not-found or forbidden result when validation or authorization fails; otherwise, null.</returns>
         private async Task<IActionResult?> CheckRequestAsync(int needId, int requestId)
         {
             if (_requestRepository.GetNeedId(requestId) != needId)
@@ -373,7 +431,15 @@ namespace Heimevernet_Prosjekt.Controllers
             return canUpdate.Succeeded ? null : Forbid();
         }
 
-        // "12:leverer" → 12 and "leverer"
+        /// <summary>
+        /// Attempts to parse an integer identifier and the remaining value separated by a colon.
+        /// "12:leverer" → 12 and "leverer"
+        /// </summary>
+        /// <param name="value">The value to parse.</param>
+        /// <param name="id">When this method returns, contains the parsed integer identifier, or zero if parsing fails.</param>
+        /// <param name="rest">When this method returns, contains the portion of the value following the colon, or an empty string if
+        /// parsing fails.</param>
+        /// <returns>true if value contains exactly one colon and the portion before it is a valid integer; otherwise, false.</returns>
         private static bool TryParsePair(string? value, out int id, out string rest)
         {
             id = 0;
@@ -387,7 +453,14 @@ namespace Heimevernet_Prosjekt.Controllers
             return true;
         }
 
-        // "«traktor»" instead of "#11" in the log
+        /// <summary>
+        /// Gets the name of a request.
+        /// "«traktor»" instead of "#11" in the log
+        /// </summary>
+        /// <param name="needId">The identifier of the need.</param>
+        /// <param name="requestId">The identifier of the request.</param>
+        /// <returns>The request name enclosed in guillemets, or a fallback containing the request identifier when the name is
+        /// unavailable.</returns>
         private string RequestName(int needId, int requestId)
         {
             var request = _requestRepository.GetForNeed(needId).FirstOrDefault(r => r.Id == requestId);

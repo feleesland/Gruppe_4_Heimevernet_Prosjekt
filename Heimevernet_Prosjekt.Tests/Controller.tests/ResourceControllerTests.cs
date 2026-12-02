@@ -158,6 +158,30 @@ public sealed class ResourceControllerTests
         authorization.VerifyNoOtherCalls();
     }
 
+    [Fact]
+    public async Task Image_WhenResourceIsAuthorized_ReturnsImageFile()
+    {
+        var resource = CreateResource();
+        resource.ImageData = [1, 2, 3];
+        resource.ImageContentType = "image/png";
+        var repository = new Mock<IResourceRepository>();
+        repository.Setup(repo => repo.GetById(resource.Id)).Returns(resource);
+        var authorization = new Mock<IAuthorizationService>();
+        authorization
+            .Setup(service => service.AuthorizeAsync(
+                It.IsAny<ClaimsPrincipal>(), resource,
+                It.Is<IEnumerable<IAuthorizationRequirement>>(requirements =>
+                    requirements.Contains(ResourceOperations.Read))))
+            .ReturnsAsync(AuthorizationResult.Success());
+        var controller = CreateController(repository, authorization);
+
+        var result = await controller.Image(resource.Id);
+
+        var file = Assert.IsType<FileContentResult>(result);
+        Assert.Equal(resource.ImageData, file.FileContents);
+        Assert.Equal(resource.ImageContentType, file.ContentType);
+    }
+
     private static ResourceController CreateController(
     Mock<IResourceRepository> repository,
     Mock<IAuthorizationService> authorization)

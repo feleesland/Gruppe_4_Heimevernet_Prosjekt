@@ -34,10 +34,6 @@ namespace Heimevernet_Prosjekt.Tests.Controller.tests;
 /// </summary>
 public sealed class SecurityTests
 {
-    // ---------------------------------------------------------------
-    // PART 1: Reflection tests. They check that the protections are
-    // ---------------------------------------------------------------
-
     [Fact]
     public void AdminController_RequiresAdminRole()
     {
@@ -87,10 +83,6 @@ public sealed class SecurityTests
                 $"{controllerType.Name}.{method.Name} is a POST action without [ValidateAntiForgeryToken]");
         }
     }
-
-    // ---------------------------------------------------------------
-    // PART 2: Behaviour tests on AccountController.Login (POST).
-    // ---------------------------------------------------------------
 
     // Open redirect: after a successful login, an attacker-controlled
     // returnUrl must NOT send the user to another website.
@@ -227,5 +219,19 @@ public sealed class SecurityTests
         controller.Url = new UrlHelper(new ActionContext(httpContext, new RouteData(), new ActionDescriptor()));
 
         return (controller, userManager, signInManager);
+    }
+
+    [Fact]
+    public void AllControllers_PostActions_HaveAntiForgeryToken()
+    {
+        var controllers = typeof(AccountController).Assembly.GetTypes()
+            .Where(t => typeof(Microsoft.AspNetCore.Mvc.Controller).IsAssignableFrom(t) && !t.IsAbstract);
+
+        foreach (var c in controllers)
+        {
+            var hasPost = c.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+                           .Any(m => m.GetCustomAttribute<HttpPostAttribute>() != null);
+            if (hasPost) AssertAllPostActionsHaveAntiForgery(c);
+        }
     }
 }

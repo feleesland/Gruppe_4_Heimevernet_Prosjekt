@@ -10,17 +10,16 @@ Løsningen skal bidra til å koble behov fra offentlige aktører med tilgjengeli
 
 Gruppe 4 består av følgende medlemmer:
 
-Hans Georg Hjelmeland, Christian W. Bjåland, Peter Eikenes, Astrid E. Skadberg, Filip Emil Leesland, og Ali Mirzaei (avmeldte seg før Wiseflow-innleveringen)
+| Brukernavn | Navn | 
+|---------|--------|
+| Han-cmd-s | Hans Georg Hjelmeland |
+| chrisb248 | Christian W. Bjåland |
+| RedBlackAka | Peter Eikenes |
+| Astridesk | Astrid E. Skadberg |
+| feleesland | Filip Emil Leesland |
+| alim-25 | Ali Mirzaei |
 
-## Drift
-Applikasjonen vår kjøres på .NET 10 og gjennom .NET Aspire for oppstart og sammenkobling av nettløsningen og databasen. 
-Docker må være startet ved lokal kjøring, ettersom at MariaDB kjøres i en container.  
-
-Heimevernet_Prosjekt.AppHost: her blir prosjektet startet og status, logg, og lenker til nettsiden vises gjennom Aspire-dashbordet. 
-
-Vi bruker Docker-volum for å kjøre databasen vår, det vil si at data blir bevart selv om vi starter containeren på nytt igjen. I tillegg gjør Entity Framework Core-migrering sørge for oppdatering av databasen ved start av applikasjon. Testkontoer og testressurser blir også opprettet og lagt til i utviklingsmiljøet vårt. 
-E-post blir skrevet til loggen når en kjører applikasjonen lokal. Utenfor utviklingsmiljøet vårt er SendGrid satt opp som e-post tjenestem og krever ein API-nøkkel. 
-Produksjonsutrulling og rutiner for sikkerhetskopiering er ikke dokumentert i grunnlaget som nå er gjennomgått. Et Docker-volum erstatter ikke en sikkerhetskopiering. 
+(Ali avmeldte seg før Wiseflow-innleveringen)
 
 ## Kjør applikasjonen på lokal maskin
 
@@ -29,7 +28,7 @@ Produksjonsutrulling og rutiner for sikkerhetskopiering er ikke dokumentert i gr
   * Last ned fra [git-scm.com](https://git-scm.com/install/)
 * .NET 10 SDK
   * Last ned fra [dotnet.microsoft.com](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
-  * Kontroller at .NET 10.x.x er installert med PowerShell:
+  * Kontroller at .NET 10.0 er installert med PowerShell:
   ```
   dotnet --version
   ```
@@ -52,6 +51,10 @@ git clone https://github.com/feleesland/Gruppe_4_Heimevernet_Prosjekt.git
 
 Naviger til den nye mappen og kontroller at repositoryet ble klonet, mappen skal innholde blant annet:
 ```
+cd Gruppe_4_Heimevernet_Prosjekt
+```
+
+```
 Heimevernet_Prosjekt.slnx
 Heimevernet_Prosjekt.AppHost
 Heimevernet_Prosjekt
@@ -67,7 +70,7 @@ dotnet restore
 ### Start applikasjonen med Aspire
 Kjør følgende kommando for å starte AppHost-prosjektet:
 ```
-dotnet run --project .\Heimevernet_Prosjekt.AppHost\Heimevernet_Prosjekt.AppHost.csproj
+dotnet run --project ./Heimevernet_Prosjekt.AppHost/Heimevernet_Prosjekt.AppHost.csproj
 ```
 Ved oppstart vil Aspire:
 1. Starte MariaDB i en Docker-container.
@@ -87,6 +90,18 @@ Se kjørende containere med:
 ```
 docker ps
 ```
+
+
+## Drift
+Applikasjonen vår kjøres på .NET 10 og gjennom .NET Aspire for oppstart og sammenkobling av nettløsningen og databasen. 
+Docker må være startet ved lokal kjøring, ettersom at MariaDB kjøres i en container.  
+
+Heimevernet_Prosjekt.AppHost: her blir prosjektet startet og status, logg, og lenker til nettsiden vises gjennom Aspire-dashbordet. 
+
+Vi bruker Docker-volum for å kjøre databasen vår, det vil si at data blir bevart selv om vi starter containeren på nytt igjen. I tillegg gjør Entity Framework Core-migrering sørge for oppdatering av databasen ved start av applikasjon. Testkontoer og testressurser blir også opprettet og lagt til i utviklingsmiljøet vårt. 
+E-post blir skrevet til loggen når en kjører applikasjonen lokal. Utenfor utviklingsmiljøet vårt er SendGrid satt opp som e-post tjenestem og krever ein API-nøkkel. 
+Produksjonsutrulling og rutiner for sikkerhetskopiering er ikke dokumentert i grunnlaget som nå er gjennomgått. Et Docker-volum erstatter ikke en sikkerhetskopiering. 
+
 ## Testbrukere
 I prosjektet eksisterer det tre roller som er opprettet i utviklingsmiljøet: Administrator, Bruker og Operatør.
 Disse kan logges inn med brukernavn og passordet nedenfor, eller det kan opprettes nye brukere ved å klikke på "Registrer bruker". 
@@ -97,7 +112,7 @@ Disse kan logges inn med brukernavn og passordet nedenfor, eller det kan opprett
 
 **Operatør:** operator@Test.local
 
-**Frivillig:** user@Test.local
+**Bruker:** user@Test.local
 
 **Felles passord:** test123
 
@@ -121,9 +136,54 @@ Som Administrator:
 - Administrator kan også tildele roller til brukere. Dette gjøres ved å navigere til **Oversikt** og klikke på **Brukere** over behovstatus feltet.
 - Administrator kan få varsler fra operatører om feil anngående ressurser.
 
+## Funksjonaliteter som er utviklet
+
+#### Bruker- og rollehåndtering
+- Registrering av ny bruker med e-postbekreftelse
+- Rollebasert tilgangsstyring med rollene Administrator, Operatør og Bruker
+- Administrasjon av brukere og roller for administratorer
+
+#### Ressursadministrasjon
+- Opprette, redigere og slette ressurser
+- Opplasting og visning av informasjon knyttet til ressurser
+- Ressursleverandører kan kun se egne ressurser
+- Operatører og administratorer kan se alle ressurser
+
+#### Behovshåndtering
+- Operatører kan opprette, redigere og slette behov
+- Operatører kan tildele ressurser til behov
+- Prioritering av behov basert på hastegrad
+- Oversikt over aktive og tidlige behov
+- Oppfølging av behov
+
+#### Kartbasert visning
+- Visning av ressurser og behov på interaktive kart ved hjelp av Leaflet og OpenStreetMap
+- Opprettelse av behov og ressurs direkte fra kartet
+- Filtrering av ressurser og behov basert på geografisk område
+- Visning av detaljer om ressurser og behov gjennom sidepanel ved klikk av markør
+- Adresse- og stedsøk ved hjelp av Kartverkets tjenester
+
+#### Oversikt
+- Samlet oversikt over registrerte behov
+- Rangering av behov etter status og hastegrad
+- Oversikt over tilgjengelige ressurser og deres status
+- 
+
+#### Varsling og kommunikasjon
+- Ressursleverandør vil få varsel om å bruke deres ressurs
+- Operatør kan sende varsel om områder som bør unngås som vises for alle som er på nettsiden
+- Varsling til administrator om feil anngående ressurser
+
+#### Datalagring og historikk
+- Lagring av data i MariaDB
+- Automatisk databaseoppdatering gjennom Entity Framework Core-migreringer
+- Bevaring av historikk gjennom soft delete for ressurser og behov
+- Vedvarende lagring gjennom Docker-volumer
+
+
 ## System arkitektur
 ### Oversikt
-![Diagram](https://cdn.discordapp.com/attachments/1473294871182708863/1568327902620024853/System_Architecture.png?ex=6aef6aae&is=6aee192e&hm=861fbd0ff532c4176073781eda97a6c17c681ea8cb4e9d2afc11d9a5ae359f36&)
+![Diagram](https://i.imgur.com/DNMOA2Q.png)
 
 ### Komponent & Bruk
 **Views og viewmodels:** Razor-visning presentere nettsidene. Viewmodels flytter og sjekker skjemaopplysning. Bootstrap og CSS gjør det mulig for visning på forskjellige skjermstørrelser.  
@@ -134,13 +194,50 @@ Som Administrator:
 **Kart og tjenester:** Leaflet tegner kartet i nettleseren, og kartbildene hentes fra OpenStreetMap. Kartverkets tjenester brukes til søk på adresser og steder. E-post sendes med SendGrid (Twilio). 
 
 En typisk forespørsel går fra viewet som vises i nettleseren til en controller, og deretter til databasen. Controlleren sender den nødvendige dataen til visning, for eksempel JSON, kartmarkører, eller ressursdata.
-Autorisasjonshandtereren gir administratorer og frivillige tilgang til ressurser. Administratorer har full tilgang, men frivillige har kun tilgang til egne ressurser.Operatører får kun lesetilgang. Ressurs og ressursbehov følger en logisk sletting; de blir skjult ved databasefilter og ikke-personlige informasjon blir ivaretatt i databasen. 
+Autorisasjonshandtereren gir administratorer og brukere tilgang til ressurser. Administratorer har full tilgang, men brukere har kun tilgang til egne ressurser.Operatører får kun lesetilgang. Ressurs og ressursbehov følger en logisk sletting; de blir skjult ved databasefilter og ikke-personlige informasjon blir ivaretatt i databasen. 
 
 ### Prosjekter
 **Heimevernet_Prosjekt:** selve webapplikasjonen. Inneholder controllers, views, modeller, repositories, Identity, migreringer og tjenester.  
 **Heimevernet_Prosjekt.AppHost:** Aspire-orchestrator. Oppretter MariaDB-ressursen mariadb, databasen heimevernetdb og kobler databasen til webappen.  
 **Heimevernet_Prosjekt.ServiceDefaults:** felles Aspire-oppsett for health checks, service discovery, HTTP-resiliens og OpenTelemetry.  
-**Heimevernet_Prosjekt.Tests:** xUnit-tester for controllerlogikk og sikkerhetsregler.  
+**Heimevernet_Prosjekt.Tests:** 38 Unit-tester for controllerlogikk og sikkerhetsregler.  
+
+## Sikkerhet
+
+### Roller og tilgangsstyring
+Applikasjonen har tre roller: Administrator, Operatør og Bruker. ASP.NET Core Identity håndterer brukerkontoer, innlogging og roller. Tilgangen styres av ressursbasert autorisasjon:
+
+| Rolle | Ressurser | Behov |
+|---|---|---|
+| Administrator | Full tilgang | Full tilgang |
+| Operatør | Kun lesetilgang | Full tilgang |
+| Bruker | Full tilgang til egne ressurser | – |
+
+Admin-funksjoner, som brukeradministrasjon og rolletildeling, krever administratorrollen. Utlogging krever at man er innlogget.
+
+### Beskyttelse mot vanlige angrep
+* **CSRF:** Alle POST-metoder i alle controllere har `[ValidateAntiForgeryToken]`. En automatisk test feiler hvis noen legger til en POST-metode uten token.
+* **Open redirect:** Etter innlogging brukes bare lokale `returnUrl`. Eksterne eller manipulerte URL-er sender brukeren til hjemmesiden.
+* **Kartlegging av brukere:** Ukjent bruker, feil passord og låst konto gir samme generelle feilmelding, slik at ingen kan finne ut hvilke e-postadresser som er registrert.
+* **Brute force:** Kontoen låses i 5 minutter etter 10 mislykkede innloggingsforsøk (ASP.NET Core Identity). Av sikkerhetshensyn vises det ingen egen melding om at kontoen er låst; brukeren får samme generelle feilmelding som ved feil passord.
+* **E-postbekreftelse:** Nye brukere må bekrefte e-postadressen sin før de får logget inn.
+
+### Data og hemmeligheter
+* **Soft delete:** Ressurser og behov slettes aldri permanent, men skjules fra vanlige spørringer. Historikken beholdes.
+* **Secrets:** SendGrid-nøkkelen ligger i user secrets, aldri i kildekoden eller repoet. I produksjon må connection string, databasebruker og passord lagres som sikre secrets.
+
+### Testdekning
+Sikkerhetsreglene er dekket av automatiske Unit-tester. Se [Testing scenarioer og resultater](#testing-scenarioer-og-resultater) for hele oversikten.
+
+| Sikkerhetstiltak | Verifisert av test |
+|---|---|
+| Admin-funksjoner krever administratorrolle | Admin-controller uten administratorrolle |
+| CSRF-beskyttelse | POST-metoder i admin-, account- og alle controllere har anti-forfalskningsbeskyttelse |
+| Open redirect | Ekstern eller manipulert URL sender brukeren til hjemmesiden (4/4 tilfeller), lokal URL brukes |
+| Kartlegging av brukere | Ukjent bruker og feil passord gir samme feilmelding |
+| Brute force | Mislykket innlogging aktiverer lockout, låst bruker får generell feilmelding |
+| Innlogging kreves | Logout krever innlogging |
+| Ressursbasert tilgang | Autorisert visning gir ressursen, uautorisert gir `ForbidResult`, listen viser bare lesbare ressurser |
 
 ## Databaseløsning
 Applikasjonen bruker MariaDB som relasjonsdatabase. Entity Framework Core fungerer som ORM og kobler applikasjonen til databasen gjennom `HeimevernetDbContext`. Datatilgang er samlet i repository-klasser, blant annet for ressurser, ressursbehov, ressurstyper og ressursrapporter.
@@ -158,14 +255,14 @@ Databaseforbindelsen leveres gjennom connection string-en `heimevernetdb`. I pro
 ### Brukervennlighetstester
 Brukervennlighets tester ble utført til en begrenset grad grunnet tidspress. Det er planlagt å utføre flere bruker-tester videre.
 
-Det ble hovedsakelig påpekt to UX problemer:
+Det ble hovedsakelig påpekt to UX-problemer:
 * Vanskelig å se enkelte knapper
 * Mobil-grensesnitt har problemer med forsvinnende elementer
 
 Disse har blitt notert og vil jobber med for å fikse videre i utviklingen.
 
 ### UnitTests
-Testkjøringen inneholdt **31 testkjøringer**. Alle testene bestod: **31 bestått, 0 feilet og 0 hoppet over**.
+Testkjøringen inneholdt **38 testkjøringer**. Alle testene bestod: **38 bestått, 0 feilet og 0 hoppet over**.
 
 | Område | Scenario | Forventet resultat | Resultat |
 |---|---|---|---|
@@ -174,18 +271,24 @@ Testkjøringen inneholdt **31 testkjøringer**. Alle testene bestod: **31 bestå
 | Innlogging | Gyldig innlogging med lokal URL | Brukeren videresendes til lokal URL | Bestått |
 | Innlogging | Ugyldig e-post eller passord | Innloggingsside vises med generell feilmelding | Bestått |
 | Passord | Passordtilbakestilling uten kode eller e-post | `BadRequest` returneres | Bestått |
+| Innlogging | Access denied-side | Standard view returneres | Bestått |
+| Innlogging | Logout | Brukeren logges ut og sendes til innlogging | Bestått |
 | Hjem | GET startsiden | Standard view returneres | Bestått |
 | Kart | GET kartvisning | Standard view returneres | Bestått |
-| Kart | POST kart med gyldige koordinater | Kartvisning returneres med innsendt posisjon | Bestått |
-| Kart | POST kart med ugyldig modell | Standard view returneres uten modell | Bestått |
+| Kart | Permanente markører uten data | Tom `Ok`-respons returneres | Bestått |
+| Kart | Offentlige kriser uten oppdateringer | Tom JSON-liste returneres | Bestått |
 | Feilhåndtering | Feil uten aktiv aktivitet | `TraceIdentifier` brukes som `RequestId` | Bestått |
 | Ressurser | Manglende ressurs-ID | HTTP 404 returneres uten repository-oppslag | Bestått |
 | Ressurser | Autorisert visning av ressurs | Ressurs mappes til korrekt viewmodell | Bestått |
 | Ressurser | Uautorisert visning av ressurs | `ForbidResult` returneres | Bestått |
+| Ressurser | Ressurs-ID finnes ikke | HTTP 404 returneres | Bestått |
+| Ressurser | Autorisert bildevisning | Bildedata returneres som fil med riktig innholdstype | Bestått |
 | Ressurser | Liste over ressurser | Bare lesbare ressurser vises | Bestått |
+| Personvern | GET personvernside | Standard view returneres | Bestått |
 | Sikkerhet | Admin-controller uten administratorrolle | Administratorrolle kreves | Bestått |
 | Sikkerhet | POST-metoder i admin-controller | Alle har anti-forfalskningsbeskyttelse | Bestått |
 | Sikkerhet | POST-metoder i account-controller | Alle har anti-forfalskningsbeskyttelse | Bestått |
+| Sikkerhet | POST-metoder i alle controllere | Alle POST-metoder har anti-forfalskningsbeskyttelse | Bestått |
 | Sikkerhet | Logout | Innlogging kreves | Bestått |
 | Sikkerhet | Innlogging med ekstern eller manipulert URL | Brukeren sendes til hjemmesiden, ikke ekstern URL | Bestått, 4/4 tilfeller |
 | Sikkerhet | Innlogging med lokal URL | Lokal URL brukes etter innlogging | Bestått |
@@ -196,9 +299,10 @@ Testkjøringen inneholdt **31 testkjøringer**. Alle testene bestod: **31 bestå
 | Geografisk avstand | Avstand A til B og B til A | Avstanden er symmetrisk | Bestått |
 | Geografisk avstand | Avstand Oslo–Bergen | Avstanden er mellom 305 og 306 km | Bestått |
 | Geografisk avstand | Antipodale punkter | Avstanden er omtrent halve jordens omkrets | Bestått |
+| Geografisk avstand | Én lengdegrad ved ekvator | Avstanden er omtrent 111–112 km | Bestått |
 | System | Oppstart av applikasjonen | Applikasjonen starter og hjemmesiden svarer vellykket | Bestått |
 
-Den parameteriserte sikkerhetstesten kjøres med fire ulike URL-varianter. Derfor blir det **31 testkjøringer**, selv om oversikten inneholder **28 testmetoder**.
+Den parameteriserte sikkerhetstesten kjøres med fire ulike URL-varianter. Derfor blir det **38 testkjøringer**, selv om oversikten inneholder **35 testmetoder**.
 
 
 ## Vår bruk av KI i prosjektet

@@ -24,6 +24,7 @@ public class SuggestionsController(IResourceRepository resourceRepository, IAuth
     /// <summary>
     /// Returns resource and place suggestions matching the search query.
     /// lat/lng = the user's position (optional, for "Min posisjon" later), so the closest places come first
+    /// Wait until at least 2 letters are typed
     /// Resources: same search fields and the same access check as the list.
     /// Best matches first (exact name, then name that starts with the text), max 5 in the list
     /// </summary>
@@ -34,7 +35,6 @@ public class SuggestionsController(IResourceRepository resourceRepository, IAuth
     [HttpGet]
     public async Task<IActionResult> Index(string? q, double? lat, double? lng)
     {
-        // Wait until at least 2 letters are typed
         if (string.IsNullOrWhiteSpace(q) || q.Trim().Length < 2)
         {
             return Json(new { resources = Array.Empty<object>(), places = Array.Empty<PlaceSuggestion>() });

@@ -11,12 +11,17 @@ using static Heimevernet_Prosjekt.Helpers.TimeFormat;
 
 namespace Heimevernet_Prosjekt.Controllers
 {
-    // The need itself (help with AI): "Meld behov", "Rediger", "Avslutt" and delete.
-    // The requests are in NeedRequestController, "Info til innbyggere" in NeedUpdateController
-    // Needs are the operators' work: only admin and operator - Docs: Role-based authorization
-    // https://learn.microsoft.com/aspnet/core/security/authorization/roles
-    // [ValidateAntiForgeryToken] on all POST methods - Docs: Prevent Cross-Site Request Forgery (XSRF/CSRF) attacks
-    // https://learn.microsoft.com/aspnet/core/security/anti-request-forgery
+    /// <summary>
+    /// Provides authorized actions for creating, editing, closing, and deleting resource needs.
+    /// The need itself (help with AI): "Meld behov", "Rediger", "Avslutt" and delete.
+    /// The requests are in NeedRequestController, "Info til innbyggere" in NeedUpdateController
+    /// The updates are in NeedUpdateController.
+    /// Needs are the operators' work: only admin and operator - Docs: Role-based authorization
+    /// https://learn.microsoft.com/aspnet/core/security/authorization/roles
+    /// [ValidateAntiForgeryToken] on all POST methods - Docs: Prevent Cross-Site Request Forgery (XSRF/CSRF) attacks
+    /// https://learn.microsoft.com/aspnet/core/security/anti-request-forgery
+    /// </summary>
+    /// <remarks>Access is restricted to administrators and operators.</remarks>
     [Authorize(Roles = RoleNames.Admin + "," + RoleNames.Operator)]
     public class ResourceNeedHandlerController : NeedControllerBase
     {
@@ -76,6 +81,7 @@ namespace Heimevernet_Prosjekt.Controllers
 
         /// <summary>
         /// Creates a new resource need with its items or adds items to an existing active need.
+        /// "Legg til i ...": the need must exist, be active and the user must be allowed to change it
         /// </summary>
         /// <param name="model">The resource need and item details to validate and create or add.</param>
         /// <returns>A view containing the model when validation fails, a forbidden result when the user is not authorized to
@@ -87,7 +93,6 @@ namespace Heimevernet_Prosjekt.Controllers
             ValidateNeed(model);
             CleanMeeting(model);
 
-            // "Legg til i ...": the need must exist, be active and the user must be allowed to change it
             ResourceNeed? existing = null;
             if (model.ExistingNeedId != null)
             {
@@ -314,7 +319,12 @@ namespace Heimevernet_Prosjekt.Controllers
             return RedirectToAction("List", "ResourceNeed");
         }
 
-        // Close the need. The operator must write why, and the reason is saved in the log
+        /// <summary>
+        /// Close the need. The operator must write why, and the reason is saved in the log
+        /// </summary>
+        /// <param name="needId">The identifier of the resource need to close.</param>
+        /// <param name="closeNote">The reason for closing the resource need.</param>
+        /// <returns>An action result that redirects to the resource need.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Close(int needId, string? closeNote)
@@ -343,8 +353,15 @@ namespace Heimevernet_Prosjekt.Controllers
             return BackToNeed(needId);
         }
 
-        // Rules that depend on each other, so they can't be attributes on the ViewModel - Docs: Model validation
-        // https://learn.microsoft.com/aspnet/core/mvc/models/validation
+        /// <summary>
+        /// Validates the resource need model.
+        /// </summary>
+        /// <param name="model">The resource need model to validate.</param>
+        /// <remarks>Rules that depend on each other, so they can't be attributes on the ViewModel - Docs: Model validation
+        /// https://learn.microsoft.com/aspnet/core/mvc/models/validation
+        /// Shown at the top of the form (the line itself has no place for errors), with the name so you know which one (help with AI)
+        /// Docs: https://learn.microsoft.com/aspnet/core/mvc/models/validation
+        /// </remarks>
         private void ValidateNeed(ReportNeedViewModel model)
         {
             if (model.Lines.Count == 0)
@@ -356,8 +373,6 @@ namespace Heimevernet_Prosjekt.Controllers
             {
                 if (!string.IsNullOrWhiteSpace(model.Lines[i].Type) && !_typeRepository.Exists(model.Lines[i].Type))
                 {
-                    // Shown at the top of the form (the line itself has no place for errors), with the name so you know which one (help with AI)
-                    // Docs: https://learn.microsoft.com/aspnet/core/mvc/models/validation
                     ModelState.AddModelError(string.Empty, $"«{model.Lines[i].Type}» finnes ikke lenger som ressurstype. Fjern den med ✕ og legg til en annen.");
                 }
             }
@@ -407,13 +422,14 @@ namespace Heimevernet_Prosjekt.Controllers
         /// <summary>
         /// Loads resource types, categorized types, and the six most popular types into view data.
         /// The types for the dropdowns and chips, same list as resources ("Annet" last)
+        /// The categories with their types and icons, for "Legg til ressurs" (the same as in "Ny ressurs")
+        /// "Ofte brukt": the 6 types used most in needs. need-form.js fills up with a fixed list while there are few needs
         /// </summary>
         /// <remarks>Excludes categories without types and uses the category icon when a type does not
         /// have its own icon.</remarks>
         private void LoadTypes()
         {
             ViewData["ResourceTypes"] = _typeRepository.GetAll();
-            // The categories with their types and icons, for "Legg til ressurs" (the same as in "Ny ressurs")
             ViewData["TypeCategories"] = _typeRepository.GetCategories()
                 .Where(category => category.Types.Count > 0)
                 .Select(category => new {
@@ -422,7 +438,6 @@ namespace Heimevernet_Prosjekt.Controllers
                     types = category.Types.Select(type => new { name = type.Name, icon = type.Icon ?? category.Icon })
                 })
                 .ToList();
-            // "Ofte brukt": the 6 types used most in needs. need-form.js fills up with a fixed list while there are few needs
             ViewData["PopularTypes"] = _resourceNeedRepository.GetPopularTypes(6);
         }
 
@@ -448,9 +463,13 @@ namespace Heimevernet_Prosjekt.Controllers
             return string.Join(", ", lines.Select(line => $"{line.Quantity} × {line.Type}"));
         }
 
-        // After saving: normally go to the need's page. From the side panel on the map (embed=1),
-        // tell the map instead, so it can open the new need in the panel and draw its circle (help with AI)
-        // Docs: Window.postMessage (MDN) - https://developer.mozilla.org/docs/Web/API/Window/postMessage
+        /// <summary>
+        /// After saving: normally go to the need's page. From the side panel on the map (embed=1),
+        /// tell the map instead, so it can open the new need in the panel and draw its circle (help with AI)
+        /// Docs: Window.postMessage (MDN) - https://developer.mozilla.org/docs/Web/API/Window/postMessage
+        /// </summary>
+        /// <param name="needId">The ID of the need to redirect to.</param>
+        /// <returns>The result of the redirect.</returns>
         private IActionResult DoneOrRedirect(int needId)
         {
             if (Request.HasFormContentType && Request.Form["embed"] == "1")

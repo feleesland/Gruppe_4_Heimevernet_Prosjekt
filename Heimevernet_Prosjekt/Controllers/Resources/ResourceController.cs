@@ -49,6 +49,10 @@ namespace Heimevernet_Prosjekt.Controllers
 
         /// <summary>
         /// Displays the details of a resource.
+        /// A resource ID is needed to open this page.
+        /// Return 404 if the resource does not exist.
+        /// Uses the shared authorization rules to check access.
+        /// Docs: Resource-based authorization - https://learn.microsoft.com/aspnet/core/security/authorization/resourcebased
         /// </summary>
         /// <param name="id">The identifier of the resource to display.</param>
         /// <returns>A view containing the resource details, NotFound if the identifier is missing or the resource does not
@@ -56,7 +60,6 @@ namespace Heimevernet_Prosjekt.Controllers
         [HttpGet]
         public async Task<IActionResult> Index(int? id)
         {
-            // A resource ID is needed to open this page.
             if (!id.HasValue)
             {
                 return NotFound();
@@ -64,14 +67,11 @@ namespace Heimevernet_Prosjekt.Controllers
 
             var resource = _resourceRepository.GetById(id.Value);
 
-            // Return 404 if the resource does not exist.
             if (resource == null)
             {
                 return NotFound();
             }
 
-            // Use the shared authorization rules to check access.
-            // Docs: Resource-based authorization - https://learn.microsoft.com/aspnet/core/security/authorization/resourcebased
             var authorizationResult = await _authorizationService
                 .AuthorizeAsync(User, resource, ResourceOperations.Read);
 
@@ -352,8 +352,17 @@ namespace Heimevernet_Prosjekt.Controllers
             return (status == "Opptatt" ? "I bruk" : status, null, null, null);
         }
 
-        // Search, type and "only mine", shared by the list and the map (help with AI).
-        // Distance is not here: resource-filter.js filters it in the browser, so it can count hits for each distance
+        /// <summary>
+        /// Determines whether a resource matches the specified filter criteria.
+        /// Search, type and "only mine", shared by the list and the map (help with AI).
+        /// Distance is not here: resource-filter.js filters it in the browser, so it can count hits for each distance
+        /// </summary>
+        /// <param name="r">The resource to evaluate.</param>
+        /// <param name="search">The case-insensitive text to search for in the resource's name, type, description, address, ZIP code, or
+        /// city.</param>
+        /// <param name="type">The resource type to match, ignoring leading and trailing whitespace and case.</param>
+        /// <param name="ownerId">The owner identifier to match exactly, or <c>null</c> to allow any owner.</param>
+        /// <returns><c>true</c> if the resource matches all specified criteria; otherwise, <c>false</c>.</returns>
         private static bool PassesFilter(Resource r, string? search, string? type, string? ownerId)
         {
             if (ownerId != null && r.OwnerId != ownerId)
@@ -376,8 +385,14 @@ namespace Heimevernet_Prosjekt.Controllers
             return true;
         }
 
-        // Each type's icon (or the category's icon if the type has none) and category,
-        // for the list, the map and the resource page (help with AI)
+        /// <summary>
+        /// Creates a mapping of type names to their icons and category names.
+        /// Each type's icon (or the category's icon if the type has none) and category,
+        /// for the list, the map and the resource page (help with AI)
+        /// TryAdd keeps the first one if two categories have a type with the same name
+        /// </summary>
+        /// <remarks>If a type appears in multiple categories, the first occurrence is retained.</remarks>
+        /// <returns>A dictionary containing type names and their associated icons and category names.</returns>
         private Dictionary<string, (string? Icon, string? Category)> TypeInfo()
         {
             var result = new Dictionary<string, (string? Icon, string? Category)>();
@@ -385,7 +400,6 @@ namespace Heimevernet_Prosjekt.Controllers
             {
                 foreach (var type in category.Types)
                 {
-                    // TryAdd keeps the first one if two categories have a type with the same name
                     result.TryAdd(type.Name, (type.Icon ?? category.Icon, category.Name));
                 }
             }

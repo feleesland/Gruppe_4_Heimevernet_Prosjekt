@@ -11,14 +11,14 @@ namespace Heimevernet_Prosjekt.Controllers
 {
     /// <summary>
     /// Provides actions for creating, editing, deleting, and viewing resources.
+    /// Must be logged in; who can edit and delete is checked by ResourceAuthorizationHandler - Docs: Introduction to authorization
+    /// https://learn.microsoft.com/aspnet/core/security/authorization/introduction
+    /// [ValidateAntiForgeryToken] on all POST methods - Docs: Prevent Cross-Site Request Forgery (XSRF/CSRF) attacks
+    /// https://learn.microsoft.com/aspnet/core/security/anti-request-forgery
     /// </summary>
     /// <remarks>Requires authentication for resource management operations and applies resource-based
     /// authorization for editing and deleting resources. Validates uploaded images, resource types, and availability
     /// settings before saving changes.</remarks>
-    // Must be logged in; who can edit and delete is checked by ResourceAuthorizationHandler - Docs: Introduction to authorization
-    // https://learn.microsoft.com/aspnet/core/security/authorization/introduction
-    // [ValidateAntiForgeryToken] on all POST methods - Docs: Prevent Cross-Site Request Forgery (XSRF/CSRF) attacks
-    // https://learn.microsoft.com/aspnet/core/security/anti-request-forgery
     [Authorize]
     public class ResourceHandlerController : Controller
     {
@@ -50,12 +50,12 @@ namespace Heimevernet_Prosjekt.Controllers
         }
         /// <summary>
         /// Displays the resource creation form, from the map's click menu, the place comes in the address (?lat=..&lng=..)
+        /// Anyone can fill in the form; saving (POST) still needs login - Docs: https://learn.microsoft.com/aspnet/core/security/authorization/simple
         /// </summary>
         /// <param name="lat">The latitude at which to place the resource, or <c>null</c>.</param>
         /// <param name="lng">The longitude at which to place the resource, or <c>null</c>.</param>
         /// <returns>The resource creation view initialized with the specified coordinates.</returns>
         [HttpGet]
-        // Anyone can fill in the form; saving (POST) still needs login - Docs: https://learn.microsoft.com/aspnet/core/security/authorization/simple
         [AllowAnonymous]
         public IActionResult Create(double? lat, double? lng)
         {
@@ -145,6 +145,7 @@ namespace Heimevernet_Prosjekt.Controllers
         }
         /// <summary>
         /// Updates an existing resource. Check the form token before saving changes.
+        /// An old type (from before the fixed list) may be kept until the owner chooses a new one
         /// </summary>
         /// <param name="model">The resource values to update.</param>
         /// <returns>An action result that displays the edit view when validation fails, returns a bad request when the resource
@@ -154,7 +155,6 @@ namespace Heimevernet_Prosjekt.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Edit(ResourceViewModel model)
         {
-            // An old type (from before the fixed list) may be kept until the owner chooses a new one
             var oldType = model.Id != null ? _resourceRepository.GetById(model.Id.Value)?.Type : null;
 
             ValidateImage(model.Image);
@@ -229,8 +229,12 @@ namespace Heimevernet_Prosjekt.Controllers
             return RedirectToAction("List", "Resource");
         }
 
-        // Checks the uploaded picture before it is saved: only images, max 5 MB - Docs: Upload files in ASP.NET Core (security considerations)
-        // https://learn.microsoft.com/aspnet/core/mvc/models/file-uploads
+        /// <summary>
+        /// Validates the image file type and size.
+        /// Checks the uploaded picture before it is saved: only images, max 5 MB - Docs: Upload files in ASP.NET Core (security considerations)
+        /// https://learn.microsoft.com/aspnet/core/mvc/models/file-uploads
+        /// </summary>
+        /// <param name="image">The image file to validate, or <see langword="null"/>.</param>
         private void ValidateImage(IFormFile? image)
         {
             if (image == null)
