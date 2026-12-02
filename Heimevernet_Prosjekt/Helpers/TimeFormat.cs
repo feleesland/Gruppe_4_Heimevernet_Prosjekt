@@ -40,4 +40,14 @@ public static class TimeFormat
         : t.TotalHours < 1 ? $"{(int)t.TotalMinutes} min"
         : t.TotalDays < 1 ? $"{(int)t.TotalHours} t"
         : $"{(int)t.TotalDays} d";
+
+    // "14:10" today, "i går 22:15", otherwise "12.11 22:15" (Aktive kriser on the front page)
+    public static string RecentText(DateTime utc)
+    {
+        var local = ToOslo(utc);
+        var today = ToOslo(DateTime.UtcNow).Date;
+        return local.Date == today ? local.ToString("HH:mm")
+            : local.Date == today.AddDays(-1) ? "i går " + local.ToString("HH:mm")
+            : local.ToString("dd.MM HH:mm");
+    }
 }

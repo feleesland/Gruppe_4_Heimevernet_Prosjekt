@@ -8,14 +8,6 @@
     var solved = ViewData["SolvedCrises"] as List<CrisisCardViewModel> ?? new List<CrisisCardViewModel>();
     var seeInternal = User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Operator);
     var nb = System.Globalization.CultureInfo.GetCultureInfo("nb-NO");
-    // Times are saved as UTC; ToOslo (Helpers/TimeFormat.cs) gives Norwegian time
-    var today = ToOslo(DateTime.UtcNow).Date;
-    // "14:10" today, "i går 22:15", otherwise "12.11 22:15"
-    string When(DateTime utc) => ToOslo(utc).Date == today ? ToOslo(utc).ToString("HH:mm")
-        : ToOslo(utc).Date == today.AddDays(-1) ? "i går " + ToOslo(utc).ToString("HH:mm")
-        : ToOslo(utc).ToString("dd.MM HH:mm");
-    // "KRISTIANSAND" -> "Kristiansand"
-    string Place(string place) => string.IsNullOrEmpty(place) ? "" : nb.TextInfo.ToTitleCase(place.ToLower());
 }
 
 <link rel="stylesheet" href="~/css/shared/crisis.css" asp-append-version="true" />
@@ -54,7 +46,7 @@
                 else
                 {
                     <b>NÅ</b>
-                    <small>siden @When(c.CreatedAt)</small>
+                    <small>siden @RecentText(c.CreatedAt)</small>
                 }
                 <span class="crisis-label">@(planned ? "Planlagt" : "Akutt")</span>
             </div>
@@ -62,13 +54,13 @@
                 <div class="crisis-tags">
                     @if (!string.IsNullOrEmpty(c.Place))
                     {
-                        <span class="crisis-tag"><i class="ti ti-map-pin" aria-hidden="true"></i> @Place(c.Place)</span>
+                        <span class="crisis-tag"><i class="ti ti-map-pin" aria-hidden="true"></i> @Heimevernet_Prosjekt.Services.RegionList.PlaceOf(c.Place, null)</span>
                     }
                     @if (planned && c.NeededFrom != null && c.NeededTo != null)
                     {
                         <span class="crisis-tag"><i class="ti ti-calendar" aria-hidden="true"></i> @ToOslo(c.NeededFrom.Value).ToString("dd.MM") – @ToOslo(c.NeededTo.Value).ToString("dd.MM")</span>
                     }
-                    <span class="crisis-tag"><i class="ti ti-clock" aria-hidden="true"></i> Oppdatert @When(c.LatestAt)</span>
+                    <span class="crisis-tag"><i class="ti ti-clock" aria-hidden="true"></i> Oppdatert @RecentText(c.LatestAt)</span>
                 </div>
                 <h3 class="crisis-name">@c.Name</h3>
                 <p class="crisis-info"><i class="ti ti-info-circle" aria-hidden="true"></i> @c.LatestText</p>
@@ -91,7 +83,7 @@
             <p class="crisis-row">
                 <span class="text-success"><i class="ti ti-circle-check" aria-hidden="true"></i> Løst</span>
                 <b>@s.Name</b>
-                <span class="text-body-secondary">@(string.IsNullOrEmpty(s.Place) ? "" : Place(s.Place) + " · ")løst @When(s.ClosedAt!.Value)</span>
+                <span class="text-body-secondary">@(string.IsNullOrEmpty(s.Place) ? "" : Heimevernet_Prosjekt.Services.RegionList.PlaceOf(s.Place, null) + " · ")løst @RecentText(s.ClosedAt!.Value)</span>
             </p>
         }
     }
