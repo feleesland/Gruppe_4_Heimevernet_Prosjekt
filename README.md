@@ -132,6 +132,51 @@ Som Administrator:
 - Administrator kan også tildele roller til brukere. Dette gjøres ved å navigere til **Oversikt** og klikke på **Brukere** over behovstatus feltet.
 - Administrator kan få varsler fra operatører om feil anngående ressurser.
 
+## Funksjonaliteter som er utviklet
+
+#### Bruker- og rollehåndtering
+- Registrering av ny bruker med e-postbekreftelse
+- Rollebasert tilgangsstyring med rollene Administrator, Operatør og Bruker
+- Administrasjon av brukere og roller for administratorer
+
+#### Ressursadministrasjon
+- Opprette, redigere og slette ressurser
+- Opplasting og visning av informasjon knyttet til ressurser
+- Ressursleverandører kan kun se egne ressurser
+- Operatører og administratorer kan se alle ressurser
+
+#### Behovshåndtering
+- Operatører kan opprette, redigere og slette behov
+- Operatører kan tildele ressurser til behov
+- Prioritering av behov basert på hastegrad
+- Oversikt over aktive og tidlige behov
+- Oppfølging av behov
+
+#### Kartbasert visning
+- Visning av ressurser og behov på interaktive kart ved hjelp av Leaflet og OpenStreetMap
+- Opprettelse av behov og ressurs direkte fra kartet
+- Filtrering av ressurser og behov basert på geografisk område
+- Visning av detaljer om ressurser og behov gjennom sidepanel ved klikk av markør
+- Adresse- og stedsøk ved hjelp av Kartverkets tjenester
+
+#### Oversikt
+- Samlet oversikt over registrerte behov
+- Rangering av behov etter status og hastegrad
+- Oversikt over tilgjengelige ressurser og deres status
+- 
+
+#### Varsling og kommunikasjon
+- Ressursleverandør vil få varsel om å bruke deres ressurs
+- Operatør kan sende varsel om områder som bør unngås som vises for alle som er på nettsiden
+- Varsling til administrator om feil anngående ressurser
+
+#### Datalagring og historikk
+- Lagring av data i MariaDB
+- Automatisk databaseoppdatering gjennom Entity Framework Core-migreringer
+- Bevaring av historikk gjennom soft delete for ressurser og behov
+- Vedvarende lagring gjennom Docker-volumer
+
+
 ## System arkitektur
 ### Oversikt
 ![Diagram](https://i.imgur.com/DNMOA2Q.png)
