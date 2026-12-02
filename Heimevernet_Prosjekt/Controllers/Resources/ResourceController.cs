@@ -13,11 +13,11 @@ using Heimevernet_Prosjekt.Models.Entities;
 namespace Heimevernet_Prosjekt.Controllers
 {
     /// <summary>
-    /// Provides endpoints for viewing and filtering resources.Users must log in before accessing these pages
-    /// Who can see what is checked by ResourceAuthorizationHandler - Docs: Introduction to authorization
-    /// https://learn.microsoft.com/aspnet/core/security/authorization/introduction
-    /// <remarks>Requires authenticated users.</remarks>
+    /// Provides endpoints for viewing and filtering resources. Users must log in before accessing these pages.
+    /// Who can see what is checked by ResourceAuthorizationHandler
     /// </summary>
+    /// <remarks>Requires authenticated users.</remarks>
+    /// <seealso>href="https://learn.microsoft.com/aspnet/core/security/authorization/introduction">Introduction to authorization<seealso>
     [Authorize]
     public class ResourceController : Controller
     {

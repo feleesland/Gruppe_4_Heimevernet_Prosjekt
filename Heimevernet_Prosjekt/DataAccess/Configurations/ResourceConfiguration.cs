@@ -4,8 +4,10 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Heimevernet_Prosjekt.DataAccess.Configurations;
 
-// The Resources table (help with AI). Moved out of HeimevernetDbContext.OnModelCreating
-// Docs: Grouping configuration - https://learn.microsoft.com/ef/core/modeling/#grouping-configuration
+/// <summary>
+/// The Resources table (help with AI). Moved out of HeimevernetDbContext.OnModelCreating
+/// </summary>
+/// <seealso href="https://learn.microsoft.com/ef/core/modeling/#grouping-configuration">Grouping configuration</seealso>
 public class ResourceConfiguration : IEntityTypeConfiguration<Resource>
 {
     public void Configure(EntityTypeBuilder<Resource> builder)

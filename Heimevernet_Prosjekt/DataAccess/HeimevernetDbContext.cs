@@ -5,7 +5,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Heimevernet_Prosjekt.DataAccess;
 
-// Database tables for resources and login (Identity) - Teacher: HeimevernetDbContext.cs
+/// <summary>
+/// Database tables for resources and login (Identity) - Teacher: HeimevernetDbContext.cs
+/// </summary>
 public class HeimevernetDbContext(DbContextOptions<HeimevernetDbContext> options)
         : IdentityDbContext<ApplicationUser, IdentityRole, string>(options)
 {

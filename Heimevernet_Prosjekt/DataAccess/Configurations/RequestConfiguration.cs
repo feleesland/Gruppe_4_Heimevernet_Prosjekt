@@ -4,8 +4,11 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Heimevernet_Prosjekt.DataAccess.Configurations;
 
-// The ResourceRequests table: the requests to owners (help with AI).
-// Moved out of HeimevernetDbContext.OnModelCreating - Docs: https://learn.microsoft.com/ef/core/modeling/#grouping-configuration
+/// <summary>
+/// The ResourceRequests table: the requests to owners (help with AI).
+/// Moved out of HeimevernetDbContext.OnModelCreating
+/// </summary>
+/// <seealso href="https://learn.microsoft.com/ef/core/modeling/#grouping-configuration">Grouping configuration</seealso>
 public class ResourceRequestConfiguration : IEntityTypeConfiguration<ResourceRequest>
 {
     public void Configure(EntityTypeBuilder<ResourceRequest> builder)

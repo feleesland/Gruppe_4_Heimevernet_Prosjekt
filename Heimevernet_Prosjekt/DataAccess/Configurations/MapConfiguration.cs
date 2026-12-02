@@ -4,8 +4,11 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Heimevernet_Prosjekt.DataAccess.Configurations;
 
-// The fixed places on the map: police, fire station and hospital (help with AI).
-// Moved out of HeimevernetDbContext.OnModelCreating - Docs: Data seeding - https://learn.microsoft.com/ef/core/modeling/data-seeding
+/// <summary>
+/// The fixed places on the map: police, fire station and hospital (help with AI).
+/// Moved out of HeimevernetDbContext.OnModelCreating
+/// </summary>
+/// <seealso href="https://learn.microsoft.com/ef/core/modeling/data-seeding">Data seeding</seealso>
 public class PermanentMapMarkerConfiguration : IEntityTypeConfiguration<PermanentMapMarker>
 {
     public void Configure(EntityTypeBuilder<PermanentMapMarker> builder)

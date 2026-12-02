@@ -6,6 +6,9 @@ using Heimevernet_Prosjekt.Models.Entities;
 
 namespace Heimevernet_Prosjekt.DataAccess;
 
+/// <summary>
+/// Needs with EF Core: the need and its lines, the log and "Info til innbyggere" - same pattern as EfResourceRepository
+/// </summary>
 public class EfResourceNeedRepository(HeimevernetDbContext dbContext) : IResourceNeedRepository
 {
     public ResourceNeed? GetById(int id)

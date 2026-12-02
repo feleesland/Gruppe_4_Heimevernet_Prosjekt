@@ -4,8 +4,11 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Heimevernet_Prosjekt.DataAccess.Configurations;
 
-// The tables for needs (help with AI): the need, its lines, its log and "Info til innbyggere".
-// Moved out of HeimevernetDbContext.OnModelCreating - Docs: https://learn.microsoft.com/ef/core/modeling/#grouping-configuration
+/// <summary>
+/// The tables for needs (help with AI): the need, its lines, its log and "Info til innbyggere".
+/// Moved out of HeimevernetDbContext.OnModelCreating
+/// </summary>
+/// <seealso href="https://learn.microsoft.com/ef/core/modeling/#grouping-configuration">Grouping configuration</seealso>
 public class ResourceNeedConfiguration : IEntityTypeConfiguration<ResourceNeed>
 {
     public void Configure(EntityTypeBuilder<ResourceNeed> builder)
@@ -62,7 +65,9 @@ public class ResourceNeedItemConfiguration : IEntityTypeConfiguration<ResourceNe
     }
 }
 
-// The log is never deleted, not even when the need is deleted - it is history
+/// <summary>
+/// The log is never deleted, not even when the need is deleted - it is history
+/// </summary>
 public class ResourceNeedLogConfiguration : IEntityTypeConfiguration<ResourceNeedLog>
 {
     public void Configure(EntityTypeBuilder<ResourceNeedLog> builder)
@@ -72,7 +77,9 @@ public class ResourceNeedLogConfiguration : IEntityTypeConfiguration<ResourceNee
     }
 }
 
-// "Info til innbyggere": public updates on a need, newest first
+/// <summary>
+/// "Info til innbyggere": public updates on a need, newest first
+/// </summary>
 public class NeedUpdateConfiguration : IEntityTypeConfiguration<NeedUpdate>
 {
     public void Configure(EntityTypeBuilder<NeedUpdate> builder)

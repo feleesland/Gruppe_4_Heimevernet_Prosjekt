@@ -4,9 +4,11 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Heimevernet_Prosjekt.DataAccess.Configurations;
 
-// "Ny ressurs" step by step: categories -> types -> questions -> answers (help with AI).
-// Moved out of HeimevernetDbContext.OnModelCreating - Docs: Relationships (one-to-many)
-// https://learn.microsoft.com/ef/core/modeling/relationships/one-to-many
+/// <summary>
+/// "Ny ressurs" step by step: categories -> types -> questions -> answers (help with AI).
+/// Moved out of HeimevernetDbContext.OnModelCreating
+/// </summary>
+/// <seealso href="https://learn.microsoft.com/ef/core/modeling/relationships/one-to-many">Relationships (one-to-many)</seealso>
 public class ResourceCategoryConfiguration : IEntityTypeConfiguration<ResourceCategory>
 {
     public void Configure(EntityTypeBuilder<ResourceCategory> builder)
