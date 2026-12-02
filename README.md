@@ -23,12 +23,14 @@ Gruppe 4 består av følgende medlemmer:
 
 ## Kjør applikasjonen på lokal maskin
 
+Verifisert på Windows og macOS.
+
 ### Installer påkrevd programvare
 * Git
   * Last ned fra [git-scm.com](https://git-scm.com/install/)
 * .NET 10 SDK
   * Last ned fra [dotnet.microsoft.com](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
-  * Kontroller at .NET 10.0 er installert med PowerShell:
+  * Kontroller at .NET 10.x.x er installert med PowerShell på Windows eller Terminal på macOS:
   ```
   dotnet --version
   ```
@@ -61,14 +63,14 @@ Heimevernet_Prosjekt
 ```
 
 ### Gjenopprett prosjektet
-Dette laste ned nødvendige NuGet-pakker og Aspire-avhengigheter.
+Dette laster ned nødvendige NuGet-pakker og Aspire-avhengigheter.
 Kjør dette fra roten av repositoriet:
 ```
 dotnet restore
 ```
 
 ### Start applikasjonen med Aspire
-Kjør følgende kommando for å starte AppHost-prosjektet:
+Kjør følgende kommando for å starte AppHost-prosjektet, gjerne i en IDE som Visual Studio:
 ```
 dotnet run --project ./Heimevernet_Prosjekt.AppHost/Heimevernet_Prosjekt.AppHost.csproj
 ```
@@ -77,13 +79,13 @@ Ved oppstart vil Aspire:
 2. Opprette databasen heimevernetdb i containeren.
 3. Starte applikasjonen.
 4. Automatisk kjøre database-migreringer.
-5. Starte Aspire Dashboard.
+5. Starte Aspire Dashboard på https://localhost:17079.
 Første oppstart kan ta litt tid fordi Docker må laste ned MariaDB-imaget.
 
-For å åpne Aspire-dashboardet, Ctrl+klikk på "Dashboard" som dukker opp i PowerShell vinduet. Man kan også klippe og lime lenken inn i en nettleser.
+For å åpne Aspire-dashboardet, Ctrl+klikk/Cmd+klikk på "Dashboard" som dukker opp i PowerShell/Terminal vinduet. Man kan også klippe og lime inn lenken ovenfor i en nettleser.
 
 ### Stoppe applikasjonen
-Trykk Ctrl+C i PowerShell-vinduet der Aspire kjører.
+Trykk Ctrl+C/Cmd+C i PowerShell eller Terminal-vinduet der Aspire kjører.
 
 MariaDB-containeren kan fortsatt finnes i Docker etterpå fordi prosjektet bruker et persistent data volume. Dette gjør at databasedata beholdes ved neste oppstart.
 Se kjørende containere med:
