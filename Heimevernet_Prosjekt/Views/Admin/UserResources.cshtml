@@ -2,7 +2,6 @@
 @model List<ResourceViewModel>
 @{
     ViewData["Title"] = "Ressurser for bruker";
-    var oslo = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
 }
 
 <h1>Ressurser for @ViewData["Email"]</h1>
@@ -31,7 +30,7 @@ else
                     <td><a asp-controller="Resource" asp-action="Index" asp-route-id="@r.Id">@r.Name</a></td>
                     <td>@r.Type</td>
                     <td>@r.Description</td>
-                    <td>@(r.CreatedAt != null ? TimeZoneInfo.ConvertTimeFromUtc(r.CreatedAt.Value, oslo).ToString("dd.MM.yyyy HH:mm") : "")</td>
+                    <td>@(r.CreatedAt != null ? OsloTime(r.CreatedAt.Value) : "")</td>
                 </tr>
             }
         </tbody>

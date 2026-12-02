@@ -6,6 +6,9 @@ using Heimevernet_Prosjekt.Models.Entities;
 
 namespace Heimevernet_Prosjekt.DataAccess;
 
+/// <summary>
+/// Needs with EF Core: the need and its lines, the log and "Info til innbyggere" - same pattern as EfResourceRepository
+/// </summary>
 public class EfResourceNeedRepository(HeimevernetDbContext dbContext) : IResourceNeedRepository
 {
     public ResourceNeed? GetById(int id)
@@ -156,7 +159,7 @@ public class EfResourceNeedRepository(HeimevernetDbContext dbContext) : IResourc
             .Select(need => new
             {
                 Need = need,
-                Distance = GeoDistance.DistanceInKm(new Coordinate(latitude, longitude), new Coordinate(need.Latitude!.Value, need.Longitude!.Value))
+                Distance = GeoDistance.DistanceInKm(new Coordinate(latitude, longitude), need.Position!.Value)
             })
             .Where(x => x.Distance <= x.Need.RadiusKm)
             .OrderBy(x => x.Distance)

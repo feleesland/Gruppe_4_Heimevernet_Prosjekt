@@ -27,16 +27,6 @@ window.ResourceFilter = (function () {
         return Math.min(Math.max(isNaN(km) ? 2 : km, 0.1), 500);
     }
 
-    // Distance in km between two points (Haversine formula) - the same as DistanceKm in ResourceController
-    function distanceKm(lat1, lng1, lat2, lng2) {
-        var toRad = Math.PI / 180;
-        var dLat = (lat2 - lat1) * toRad;
-        var dLng = (lng2 - lng1) * toRad;
-        var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-            Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
-        return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    }
-
     function within(resource, params, km) {
         var lat = parseFloat(resource.latitude);
         var lng = parseFloat(resource.longitude);

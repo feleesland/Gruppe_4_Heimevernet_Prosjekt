@@ -4,6 +4,8 @@
 @using Heimevernet_Prosjekt.DataAccess
 @using System.Globalization
 @using System.Security.Claims
+@using static Heimevernet_Prosjekt.Helpers.ResourcePageText
+@using Heimevernet_Prosjekt.Helpers
 @inject IResourceReportRepository ReportRepository
 @inject IResourceRequestRepository RequestRepository
 @inject IResourceRepository ResourceRepository
@@ -37,57 +39,16 @@
     var look = StatusLook(shown);
     var statusText = Model.FreeFrom ?? (Model.UsedByNeedName != null ? $"{shown}: {Model.UsedByNeedName}" : shown);
 
-    // Tilgjengelig: "Hele tiden", "16:00–08:00" with the days under, a period, or "Ikke tilgjengelig" with why and until when
+    // The form for "Endre" on Tilgjengelig needs the times and days; the texts come from Helpers/ResourcePageText.cs
     string[] dayShort = ["man", "tir", "ons", "tor", "fre", "lør", "søn"];
     var dayBits = Model.AvailableDayBits;
     var daySum = dayBits.Sum();
-    var dayText = daySum == 127 || daySum == 0 ? "alle dager" : daySum == 31 ? "man–fre" : daySum == 96 ? "helg"
-        : string.Join(", ", Enumerable.Range(0, 7).Where(i => dayBits.Contains(1 << i)).Select(i => dayShort[i]));
     var fromText = Model.AvailableFromTime?.ToString(@"hh\:mm") ?? "00:00";
     var toText = Model.AvailableToTime?.ToString(@"hh\:mm") ?? "00:00";
-    var overnight = Model.AvailableFromTime > Model.AvailableToTime;
-    var availValue = unavailable ? "Ikke tilgjengelig"
-        : Model.AvailabilityKind == AvailabilityKind.Weekly ? (fromText == toText ? "Hele døgnet" : $"{fromText}–{toText}")
-        : Model.AvailabilityKind == AvailabilityKind.Period ? $"{Model.AvailableFromDate:dd.MM.yyyy}–{Model.AvailableToDate:dd.MM.yyyy}"
-        : "Hele tiden";
-    var availSmall = unavailable
-        ? (string.IsNullOrEmpty(Model.UnavailableReason) ? "" : Model.UnavailableReason + " · ")
-          + (Model.UnavailableUntil != null ? "ledig igjen " + OsloTime(Model.UnavailableUntil.Value) : "ukjent når")
-        : activeLoan != null ? "ledig når den er levert tilbake"
-        : (Model.AvailabilityKind == AvailabilityKind.Weekly ? dayText + (overnight ? " · over natta" : "") + " · " : "")
-          + (Model.FreeFrom ?? (shown == "Ledig" ? "ledig nå" : shown.ToLower()));
+    var (availValue, availSmall) = Availability(Model, shown, activeLoan != null);
     var kindNow = unavailable ? "unavailable" : Model.AvailabilityKind.ToString();
 }
 
-@functions {
-    // Times are saved as UTC and shown in Norwegian time - Docs: Converting times between time zones
-    // https://learn.microsoft.com/dotnet/standard/datetime/converting-between-time-zones
-    private static readonly TimeZoneInfo Oslo = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
-    private static string OsloTime(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(utc, Oslo).ToString("dd.MM.yyyy HH:mm");
-    private static string OsloShort(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(utc, Oslo).ToString("dd.MM HH:mm");
-    private static string? When(DateTime? utc) => utc == null ? null : OsloTime(utc.Value);
-
-    // The status as a badge: icon + text, the same as on Ressursoversikt (status-* in site.css)
-    private static (string Icon, string Css) StatusLook(string? status) => status switch
-    {
-        "Ledig" => ("ti-circle-check", "status-ok"),
-        "Ledig senere" => ("ti-clock", "status-grey"),
-        "I bruk" => ("ti-hourglass", "status-grey"),
-        "Lever tilbake" => ("ti-arrow-back-up", "status-return"),
-        "Ikke tilgjengelig" => ("ti-ban", "status-grey"),
-        "Ugyldig" => ("ti-alert-triangle", "status-bad"),
-        _ => ("ti-circle", "status-grey")
-    };
-
-    // One answer as a short chip (help with AI): "✓ Hengerfeste", "Effekt: 5 kW", "Førerkort: BE"
-    private static (string Icon, string Text) AnswerChip(ResourceAttributeValue a) => a.ResourceAttribute.Kind switch
-    {
-        AttributeKind.YesNo => ("ti-check", a.ResourceAttribute.Label),
-        AttributeKind.Number => ("ti-hash", $"{a.ResourceAttribute.Label}: {a.Value}{(string.IsNullOrEmpty(a.ResourceAttribute.Unit) ? "" : " " + a.ResourceAttribute.Unit)}"),
-        AttributeKind.Choice => ("ti-circle-dot", $"{a.ResourceAttribute.Label}: {a.Value}"),
-        _ => ("ti-pencil", $"{a.ResourceAttribute.Label}: {a.Value}")
-    };
-}
 
 <link rel="stylesheet" href="~/css/needs/need-page.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/resources/resource-page.css" asp-append-version="true" />
@@ -353,7 +314,7 @@
 
             <div class="np-fact">
                 <div class="np-fact-label"><i class="ti ti-calendar" aria-hidden="true"></i> Registrert</div>
-                <div class="np-fact-value">@(Model.CreatedAt != null ? TimeZoneInfo.ConvertTimeFromUtc(Model.CreatedAt.Value, TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo")).ToString("dd.MM.yyyy") : "–")</div>
+                <div class="np-fact-value">@(Model.CreatedAt != null ? OsloDate(Model.CreatedAt.Value) : "–")</div>
                 @if (Model.CanEdit || isStaff)
                 {
                     <div class="np-fact-small">@(loans.Count == 0 ? "aldri utlånt" : loans.Count == 1 ? "1 utlån i alt" : $"{loans.Count} utlån i alt")</div>
@@ -483,32 +444,8 @@
     }
 </div>
 
-@* Eksporter (help with AI): the resource, its answers and its loans. CSV gets one row per loan (or the resource alone), JSON everything *@
-@{
-    var exportData = new Dictionary<string, object?>
-    {
-        ["Ressurs"] = Model.Name,
-        ["Id"] = Model.Id,
-        ["Type"] = Model.Type,
-        ["Kategori"] = Model.Category,
-        ["Status"] = statusText,
-        ["Tilgjengelig"] = availValue + (string.IsNullOrEmpty(availSmall) ? "" : " · " + availSmall),
-        ["Eier"] = Model.OwnerName,
-        ["Telefon"] = Model.OwnerPhone,
-        ["Adresse"] = string.Join(", ", new[] { Model.Address, Model.ZipCode, Model.City }.Where(s => !string.IsNullOrWhiteSpace(s))),
-        ["Registrert"] = When(Model.CreatedAt),
-        ["Egenskaper"] = string.Join(" · ", answers.Select(a => AnswerChip(a).Text)),
-        ["Utlån"] = loans.Select(l => new Dictionary<string, object?>
-        {
-            ["Behov"] = l.NeedName,
-            ["Levering"] = l.Delivery == DeliveryMethod.Hentes ? "Hentes" : "Eieren leverer",
-            ["Sa ja"] = When(l.AnsweredAt),
-            ["Levert"] = When(l.DeliveredAt),
-            ["Levert tilbake"] = When(l.ReturnedAt)
-        }).ToList()
-    };
-}
-<script type="application/json" id="resourceExport">@Json.Serialize(exportData)</script>
+@* Eksporter: made in Helpers/ResourceExport.cs, downloaded by resource-export.js *@
+<script type="application/json" id="resourceExport">@Json.Serialize(ResourceExport.ExportData(Model, statusText, availValue + (string.IsNullOrEmpty(availSmall) ? "" : " · " + availSmall), answers, loans))</script>
 
 @* «Sist åpnet»: last-opened.js remembers this resource for Ressurser *@
 <div id="lastOpened" hidden data-kind="resource" data-id="@Model.Id" data-name="@Model.Name" data-url="@Url.Action("Index", "Resource", new { id = Model.Id })"></div>

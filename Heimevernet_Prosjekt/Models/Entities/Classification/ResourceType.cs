@@ -3,12 +3,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Heimevernet_Prosjekt.Models.Entities;
 
-// A type of resource that admin can add to (e.g. "Motoriserte kjøretøy"); the name must be unique - Docs: Indexes (EF Core)
-// https://learn.microsoft.com/ef/core/modeling/indexes
+/// <summary>
+/// A type of resource that admin can add to (e.g. "Traktor"); the name must be unique
+/// </summary>
+/// <seealso href="https://learn.microsoft.com/ef/core/modeling/indexes">Indexes (EF Core)</seealso>
 [Index(nameof(Name), IsUnique = true)]
 public class ResourceType
 {
-    public int Id { get; set; }
+    public int Id { get; init; }
 
     [Required]
     [MaxLength(100)]
@@ -22,7 +24,7 @@ public class ResourceType
 
 
     // "Ny ressurs" step by step: the category (e.g. Kjøretøy), the icon and the order. Empty on the old types
-    public int? CategoryId { get; set; }
+    public int? CategoryId { get; init; }
     public ResourceCategory? Category { get; set; }
 
     [MaxLength(50)]

@@ -10,18 +10,17 @@ using Heimevernet_Prosjekt.Security.Authorization;
 using Heimevernet_Prosjekt.Models.Entities;
 
 namespace Heimevernet_Prosjekt.Controllers;
+
 /// <summary>
 /// Provides authentication and account management actions, including sign-in, registration, sign-out, email
-/// confirmation, and password recovery.
+/// confirmation, and password recovery. Login, register, logout and password reset - Teacher: AccountController.cs
 /// </summary>
 /// <remarks>Supports local return URLs and protects account-changing POST requests against cross-site request
-/// forgery.</remarks>
+/// forgery. [ValidateAntiForgeryToken] is on all POST methods.</remarks>
 /// <param name="userManager">Manages application users and account-related operations.</param>
 /// <param name="signInManager">Handles user authentication and sign-in state.</param>
 /// <param name="emailSender">Sends account confirmation and password recovery messages.</param>
-/// <remarks> Login, register, logout and password reset - Teacher: AccountController.cs
-/// [ValidateAntiForgeryToken] on all POST methods - Docs: Prevent Cross-Site Request Forgery (XSRF/CSRF) attacks
-/// https://learn.microsoft.com/aspnet/core/security/anti-request-forgery
+///  <seealso>href="https://learn.microsoft.com/aspnet/core/security/anti-request-forgery">Prevent Cross-Site Request Forgery (XSRF/CSRF) attacks<seealso>
 public sealed class AccountController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager,
     IEmailSender emailSender) : Controller
 {

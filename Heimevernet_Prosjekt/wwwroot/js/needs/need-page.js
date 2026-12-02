@@ -119,12 +119,6 @@
     let meetingMarker = null;
     let dotLayer = null;
 
-    function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text || '';
-        return div.innerHTML;
-    }
-
     // Blue with ✓ = chosen, green = free inside the circle, grey = outside the circle
     function dotIcon(box) {
         const css = box.checked ? 'is-picked' : box.dataset.inside === 'true' ? 'is-free' : 'is-outside';

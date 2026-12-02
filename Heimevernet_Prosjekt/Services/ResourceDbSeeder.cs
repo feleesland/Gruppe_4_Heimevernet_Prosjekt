@@ -4,8 +4,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Heimevernet_Prosjekt.Services;
 
-// Test resources, and the categories, types and questions from the case - Teacher: ResourceDbSeeder.cs - Docs: Data Seeding
-// https://learn.microsoft.com/ef/core/modeling/data-seeding
+/// <summary>
+/// Test resources, and the categories, types and questions from the case - Teacher: ResourceDbSeeder.cs
+/// </summary>
+/// <seealso href="https://learn.microsoft.com/ef/core/modeling/data-seeding">Data Seeding</seealso>
 public static class ResourceDbSeeder
 {
     // Test resources for development, only added when the table is empty (a few types, placed in Kristiansand)

@@ -3,13 +3,6 @@
 // onResourceSearch and onResourceSelected are called by resource-filter.js and the search in the top bar
 // Docs: Leaflet - https://leafletjs.com/reference.html
 
-// Text from users is escaped before it goes into the popup, so HTML in a name can't run as code (XSS)
-function escapeHtml(text) {
-	var div = document.createElement('div');
-	div.textContent = text || '';
-	return div.innerHTML;
-}
-
 //Ressurser hentes fra databasen og legges til på kartet som markører.
 // params can contain search, type, lat, lng and radius (sent to MapResources in ResourceController)
 function loadResources(params) {

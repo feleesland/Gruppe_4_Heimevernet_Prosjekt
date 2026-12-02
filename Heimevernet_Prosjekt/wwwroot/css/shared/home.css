@@ -1,0 +1,86 @@
+﻿/* The front page (Views/Home/Index.cshtml): the banner, the three cards and «Aktive kriser» (help with AI).
+   Moved here from a <style> block in the view
+   Docs: https://developer.mozilla.org/docs/Web/CSS/background */
+
+body {
+    overflow-x: clip;
+}
+
+.home-banner {
+    min-height: 320px;
+    background: linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.35)), url(/images/Krs.png) center 40% / cover no-repeat;
+    /* Edge to edge: pulls out the page's padding on each side (the same values as .page-width in site.css).
+       100vw also counted the scrollbar, and the padding is not the same on both sides, so it left a white stripe (help with AI) */
+    margin-left: calc(-1 * max(clamp(16px, 4vw, 72px), env(safe-area-inset-left, 0px)));
+    margin-right: calc(-1 * max(clamp(24px, 5vw, 96px), env(safe-area-inset-right, 0px)));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 0;
+}
+
+    .home-banner .home-panel {
+        margin: 0;
+        width: 100%;
+    }
+
+.home-cards {
+    margin-top: -140px;
+    position: relative;
+}
+
+.home-panel {
+    max-width: 720px;
+    margin: 3rem auto;
+    padding: 2rem;
+    border-radius: 12px;
+    background: rgba(var(--bs-body-bg-rgb), 0.88);
+    color: var(--bs-body-color);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+
+.home-grid {
+    max-width: 1100px;
+    margin: 1.5rem auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+}
+
+.home-card {
+    padding: 1.5rem;
+    border-radius: 12px;
+    background: rgba(var(--bs-body-bg-rgb), 0.88);
+    color: var(--bs-body-color);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+
+.home-links a {
+    display: flex;
+    justify-content: space-between;
+    padding: .75rem 0;
+    border-top: 1px solid var(--bs-border-color);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+    .home-links a:hover {
+        text-decoration: underline;
+    }
+
+.guide-legend {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+}
+
+.legend-icon {
+    font-size: 2rem;
+    color: var(--hv-link);
+}

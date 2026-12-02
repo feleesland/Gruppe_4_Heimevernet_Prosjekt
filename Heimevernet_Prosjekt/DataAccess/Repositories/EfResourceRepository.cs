@@ -5,7 +5,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Heimevernet_Prosjekt.DataAccess;
 
-// Create, read and update with EF Core - Teacher: EfResourceRepository.cs
+/// <summary>
+/// Create, read and update with EF Core - Teacher: EfResourceRepository.cs
+/// </summary>
 public class EfResourceRepository(HeimevernetDbContext dbContext) : IResourceRepository
 {
 
@@ -72,7 +74,7 @@ public class EfResourceRepository(HeimevernetDbContext dbContext) : IResourceRep
         resource.Description = model.Description ?? string.Empty;
         resource.Type = model.Type;
         resource.Status = model.Status ?? resource.Status;
-        
+
         resource.Notes = model.Notes;
 
         // Address and position on the map

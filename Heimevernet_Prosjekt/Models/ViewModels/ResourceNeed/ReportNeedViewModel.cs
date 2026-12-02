@@ -3,16 +3,18 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Heimevernet_Prosjekt.Models.ViewModels.ResourceNeed
 {
-    // The "Meld behov" form: the need (name, place, akutt/planlagt, time) and its lines (help with AI)
-    // Also used by "Rediger" (EditNeedId is set) - Docs: Model binding to collections
-    // https://learn.microsoft.com/aspnet/core/mvc/models/model-binding#collections
+    /// <summary>
+    /// The "Meld behov" form: the need (name, place, akutt/planlagt, time) and its lines (help with AI)
+    /// Also used by "Rediger" (EditNeedId is set)
+    /// </summary>
+    /// <seealso href="https://learn.microsoft.com/aspnet/core/mvc/models/model-binding#collections">Model binding to collections</seealso>
     public class ReportNeedViewModel
     {
         // Set when the operator picks "Legg til i Flom Lund"; empty = a new need
         public int? ExistingNeedId { get; set; }
 
         // Rediger: the need being edited (null = new need)
-        public int? EditNeedId { get; set; }
+        public int? EditNeedId { get; init; }
 
         // Required for a new need (checked in the controller, not when adding to an existing one)
         [Display(Name = "Navn")]
@@ -63,13 +65,15 @@ namespace Heimevernet_Prosjekt.Models.ViewModels.ResourceNeed
         // «+ Info til innbyggere» when the need is created: published as the first update (help with AI)
         [MaxLength(300, ErrorMessage = "Teksten kan ikke være lengre enn 300 tegn.")]
         [Display(Name = "Info til innbyggere")]
-        public string? PublicText { get; set; }
+        public string? PublicText { get; init; }
 
         // The lines, e.g. "2 traktorer" and "1 båt"
         public List<NeedLineInput> Lines { get; set; } = new();
     }
 
-    // One line in the form
+    /// <summary>
+    /// One line in the form
+    /// </summary>
     public class NeedLineInput
     {
         [Display(Name = "Ressurs")]
@@ -82,8 +86,8 @@ namespace Heimevernet_Prosjekt.Models.ViewModels.ResourceNeed
         public int Quantity { get; set; } = 1;
 
         // Rediger: the saved line (null = new line), how many said yes, and if requests are sent (then it is locked)
-        public int? ItemId { get; set; }
-        public int Accepted { get; set; }
-        public bool HasRequests { get; set; }
+        public int? ItemId { get; init; }
+        public int Accepted { get; init; }
+        public bool HasRequests { get; init; }
     }
 }

@@ -3,38 +3,37 @@ using Heimevernet_Prosjekt.Models.ViewModels.ResourceNeed;
 
 namespace Heimevernet_Prosjekt.DataAccess
 {
+    /// <summary>
+    /// Needs: the need and its lines, the log and "Info til innbyggere" (same pattern as IResourceRepository).
+    /// The details for each method are in EfResourceNeedRepository
+    /// </summary>
     public interface IResourceNeedRepository
     {
-        //ResourceNeed Create(ResourceNeedViewModel model); ikke i bruk
-        bool Delete(int id);
+        // Reading: all needs, one need (with or without its lines), active needs whose circle contains a point,
+        // and the most used types for "Ofte brukt" in "Meld behov"
         IReadOnlyCollection<ResourceNeed> GetAll();
         ResourceNeed? GetById(int id);
-        //bool Update(int id, ResourceNeedViewModel model); ikke i bruk
+        ResourceNeed? GetWithItems(int id);
+        IReadOnlyCollection<ResourceNeed> GetActiveAt(double latitude, double longitude);
+        IReadOnlyList<string> GetPopularTypes(int count);
+
+        // Changing a need: "Meld behov", "Legg til i ...", "Rediger", "Avslutt" and soft delete
+        ResourceNeed CreateWithItems(ReportNeedViewModel model, string ownerId);
+        bool AddItems(int needId, IEnumerable<NeedLineInput> lines);
+        bool UpdateWithItems(int id, ReportNeedViewModel model);
+        bool Close(int id);
+        bool Delete(int id);
+
+        // When a user is deleted: remove the link to them, or delete all their needs
         int RemoveOwner(string ownerId);
         int DeleteAllByOwner(string ownerId);
 
-        // "Meld behov": a new need with its lines, saved together
-        ResourceNeed CreateWithItems(ReportNeedViewModel model, string ownerId);
-
-        // "Legg til i ...": add lines to an active need. False if it doesn't exist or is closed
-        bool AddItems(int needId, IEnumerable<NeedLineInput> lines);
-
-        // The need with its lines (for the need page)
-        ResourceNeed? GetWithItems(int id);
-
-        // Active needs whose circle contains the point, nearest first (with their lines)
-        IReadOnlyCollection<ResourceNeed> GetActiveAt(double latitude, double longitude);
-        bool Close(int id);
-        bool UpdateWithItems(int id, ReportNeedViewModel model);
+        // The need's log: who did what, and when
         void AddLog(int needId, string userId, string userName, string text);
         IReadOnlyList<ResourceNeedLog> GetLog(int needId);
 
-        // "Ofte brukt" in "Meld behov": the types that are asked for in the most needs, most first
-        IReadOnlyList<string> GetPopularTypes(int count);
-
-        // "Info til innbyggere": one message per need. A new one replaces the old; returns the old text (for «Angre») or null
+        // "Info til innbyggere": one message per need. SetUpdate and RemoveUpdates return the old text for «Angre»
         string? SetUpdate(int needId, string userId, string userName, string text);
-        // «Fjern»: the need is no longer on the front page. Returns the removed text (for «Angre») or null
         string? RemoveUpdates(int needId);
         IReadOnlyList<NeedUpdate> GetUpdates(int needId);
     }

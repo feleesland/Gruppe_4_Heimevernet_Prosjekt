@@ -2,7 +2,9 @@
 
 namespace Heimevernet_Prosjekt.DataAccess;
 
-// Resource types that admin can add to, rename and delete (same pattern as IResourceRepository)
+/// <summary>
+/// Resource types that admin can add to, rename and delete (same pattern as IResourceRepository)
+/// </summary>
 public interface IResourceTypeRepository
 {
     IReadOnlyCollection<ResourceType> GetAll();

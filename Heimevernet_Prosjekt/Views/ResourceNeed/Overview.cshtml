@@ -47,18 +47,6 @@
         }
     }
 }
-@functions {
-    private static readonly TimeZoneInfo Oslo = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
-    private static string OsloShort(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(utc, Oslo).ToString("dd.MM HH:mm");
-    private static string OsloTime(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(utc, Oslo).ToString("HH:mm");
-
-    // "12 min", "5 t", "9 d"
-    private static string Span(TimeSpan t) =>
-        t.TotalMinutes < 1 ? "nå"
-        : t.TotalHours < 1 ? $"{(int)t.TotalMinutes} min"
-        : t.TotalDays < 1 ? $"{(int)t.TotalHours} t"
-        : $"{(int)t.TotalDays} d";
-}
 
 <link rel="stylesheet" href="~/css/needs/overview.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/shared/last-opened.css" asp-append-version="true" />
@@ -232,7 +220,7 @@
                 {
                     nextIcon = "ti-hourglass";
                     nextText = "Vent på svar";
-                    nextWhy = n.NextAnswerBy != null ? $"{n.Waiting} venter · innen {OsloTime(n.NextAnswerBy.Value)}" : $"{n.Waiting} venter";
+                    nextWhy = n.NextAnswerBy != null ? $"{n.Waiting} venter · innen {OsloClock(n.NextAnswerBy.Value)}" : $"{n.Waiting} venter";
                 }
                 else
                 {
@@ -250,7 +238,7 @@
                         }
                         else
                         {
-                            <span class="ov-tag ov-tag-plan"><i class="ti ti-calendar" aria-hidden="true"></i> @(n.NeededFrom == null ? "Planlagt" : TimeZoneInfo.ConvertTimeFromUtc(n.NeededFrom.Value, Oslo).ToString("dd.MM"))</span>
+                            <span class="ov-tag ov-tag-plan"><i class="ti ti-calendar" aria-hidden="true"></i> @(n.NeededFrom == null ? "Planlagt" : ToOslo(n.NeededFrom.Value).ToString("dd.MM"))</span>
                         }
                     </div>
 
@@ -263,7 +251,7 @@
                             }
                             @if (n.StartsSoon && n.NeededFrom != null)
                             {
-                                <span class="ov-text-warn"><i class="ti ti-alarm" aria-hidden="true"></i> @(n.NeededFrom <= now ? "har startet" : $"starter om {Span(n.NeededFrom.Value - now)}")</span>
+                                <span class="ov-text-warn"><i class="ti ti-alarm" aria-hidden="true"></i> @(n.NeededFrom <= now ? "har startet" : $"starter om {SinceText(n.NeededFrom.Value - now)}")</span>
                             }
                             else if (n.Urgency == NeedUrgency.Planlagt && n.NeededFrom != null)
                             {
@@ -271,7 +259,7 @@
                             }
                             else
                             {
-                                <span>meldt for @Span(now - n.CreatedAt) siden</span>
+                                <span>meldt for @SinceText(now - n.CreatedAt) siden</span>
                             }
                         </div>
                     </div>
@@ -341,7 +329,7 @@
                 @foreach (var l in Model.InUse)
                 {
                     <div class="ov-loan" data-href="@Url.Action("Index", "ResourceNeed", new { id = l.NeedId, from = "overview" })">
-                        <span class="ov-badge ov-info"><i class="ti ti-package" aria-hidden="true"></i> @(l.Since == null ? "–" : Span(now - l.Since.Value))</span>
+                        <span class="ov-badge ov-info"><i class="ti ti-package" aria-hidden="true"></i> @(l.Since == null ? "–" : SinceText(now - l.Since.Value))</span>
                         <span class="ov-loan-what"><b>@l.ResourceName</b><span class="small text-body-secondary">på @l.NeedName</span></span>
                         @{
                             Contact(l);
@@ -371,14 +359,14 @@
                     @foreach (var l in Model.NotDelivered)
                     {
                         <div class="ov-loan" data-href="@Url.Action("Index", "ResourceNeed", new { id = l.NeedId, from = "overview" })">
-                            <span class="ov-badge @(l.Late ? "ov-warn" : "ov-muted")">@(l.Since == null ? "–" : Span(now - l.Since.Value))</span>
+                            <span class="ov-badge @(l.Late ? "ov-warn" : "ov-muted")">@(l.Since == null ? "–" : SinceText(now - l.Since.Value))</span>
                             <span class="ov-loan-what"><b>@l.ResourceName</b><span class="small text-body-secondary">til @l.NeedName</span></span>
                             @{
                                 Contact(l);
                             }
                             @* «📦 Levert»: back to Oversikt after (back=overview) *@
                             <span class="ov-loan-act">
-                                <form asp-controller="ResourceNeedHandler" asp-action="MarkDelivered" method="post">
+                                <form asp-controller="NeedRequest" asp-action="MarkDelivered" method="post">
                                     <input type="hidden" name="needId" value="@l.NeedId" />
                                     <input type="hidden" name="back" value="overview" />
                                     <button type="submit" name="delivered" value="@l.RequestId" class="btn btn-sm btn-success" aria-label="Marker @l.ResourceName som levert">
@@ -400,7 +388,7 @@
                     @foreach (var l in Model.GiveBack)
                     {
                         <div class="ov-loan" data-href="@Url.Action("Index", "ResourceNeed", new { id = l.NeedId, from = "overview" })">
-                            <span class="ov-badge ov-return"><i class="ti ti-arrow-back-up" aria-hidden="true"></i> @(l.Since == null ? "–" : Span(now - l.Since.Value))</span>
+                            <span class="ov-badge ov-return"><i class="ti ti-arrow-back-up" aria-hidden="true"></i> @(l.Since == null ? "–" : SinceText(now - l.Since.Value))</span>
                             <span class="ov-loan-what"><b>@l.ResourceName</b><span class="small text-body-secondary">fra @l.NeedName</span></span>
                             @{
                                 Contact(l);

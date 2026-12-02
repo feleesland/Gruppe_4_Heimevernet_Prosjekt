@@ -130,6 +130,7 @@
                         <form id="globalSearchForm" asp-controller="Resource" asp-action="List" method="get" role="search" autocomplete="off"
                               data-suggest-url="@Url.Action("Index", "Suggestions")" data-map-url="@Url.Action("Map", "Home")" data-detail-url="@Url.Content("~/Resource/Index/")"
                               class="nav-search d-flex flex-grow-1 justify-content-center align-items-center gap-2 mx-2 mx-xl-3">
+                             <button type="button" class="search-back" aria-label="Lukk søket"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
                             <div class="search-box">
                                 <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" /></svg>
                                 <input id="globalSearchWhat" name="search" value="@Context.Request.Query["search"]" class="form-control rounded-pill" placeholder="Søk etter ressurs eller sted ..." aria-label="Søk etter ressurs eller sted" />
@@ -146,7 +147,8 @@
                     {
                         <form id="infoSearchForm" asp-controller="Home" asp-action="Index" method="get" role="search" autocomplete="off"
                               class="nav-search d-flex flex-grow-1 justify-content-center align-items-center gap-2 mx-2 mx-xl-3">
-                            <div class="search-box">
+                                <button type="button" class="search-back" aria-label="Lukk søket"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
+                    <div class="search-box">
                                 <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" /></svg>
                                 <input id="infoSearchText" name="q" value="@Context.Request.Query["q"]" class="form-control rounded-pill" placeholder="Søk i informasjon ..." aria-label="Søk i informasjon" />
                                 <button type="button" id="infoSearchClear" class="search-clear d-none" aria-label="Tøm søket">
@@ -157,6 +159,10 @@
                         </form>
                     }
 
+                                    @* Phones: 🔍 opens the search over the green top (mobile-search.js) *@
+                <button type="button" id="searchOpen" class="btn btn-link nav-link text-white search-open-btn d-sm-none" aria-label="Åpne søk">
+                    <i class="ti ti-search" aria-hidden="true"></i>
+                </button>
                     @* Show account controls based on login status. *@
                     <ul class="navbar-nav account-nav flex-row align-items-center">
                         @if (SignInManager.IsSignedIn(User))
@@ -172,14 +178,13 @@
                                 : RequestRepository.GetForOwner(currentUser.Id).Where(r => r.IsOpen(nowUtc)).ToList();
                             var isAdmin = User.IsInRole(RoleNames.Admin);
                             var openCount = myRequests.Count + (isAdmin ? ReportRepository.CountOpen() : 0);
-                            var oslo = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
 
                             @* The bell and its list - Docs: Bootstrap Dropdowns. Number + text, not only color *@
                             <li class="nav-item dropdown">
                                 <button type="button" class="nav-link text-white btn btn-link position-relative"
                                         data-bs-toggle="dropdown" aria-expanded="false"
                                         aria-label="@(openCount == 0 ? "Ingen nye varsler" : openCount + (openCount == 1 ? " nytt varsel" : " nye varsler"))">
-                                    <img width="25px" src="/bell.svg" />
+                                    <img width="25" src="/bell.svg" alt="" />
                                     @if (openCount > 0)
                                     {
                                         <span class="badge rounded-pill bg-danger">@openCount</span>
@@ -199,7 +204,7 @@
                                            asp-controller="ResourceRequest" asp-action="Mine">
                                             <div class="fw-semibold">@(r.Urgency == NeedUrgency.Akutt ? "⏰" : "📅") @r.ResourceName trengs</div>
                                             <div class="small">@r.NeedName</div>
-                                            <div class="small opacity-75">Svar innen @TimeZoneInfo.ConvertTimeFromUtc(r.AnswerBy, oslo).ToString("dd.MM HH:mm")</div>
+                                            <div class="small opacity-75">Svar innen @OsloShort(r.AnswerBy)</div>
                                         </a>
                                     }
 
@@ -212,7 +217,7 @@
                                             var ago = minutes < 1 ? "nå nettopp"
                                                 : minutes < 60 ? $"{(int)minutes} min siden"
                                                 : minutes < 1440 ? $"{(int)(minutes / 60)} t siden"
-                                                : TimeZoneInfo.ConvertTimeFromUtc(n.CreatedAt, oslo).ToString("dd.MM.yyyy");
+                                                : OsloDate(n.CreatedAt);
 
                                             <a class="dropdown-item notification-item border-bottom py-2"
                                                asp-controller="Resource" asp-action="Index" asp-route-id="@n.ResourceId">
@@ -257,7 +262,7 @@
                                      {
                                          <a class="dropdown-item" asp-controller="ResourceReport" asp-action="Index">⚑ Alle varsler</a>
                                      }
-                                                                        @* Innstillinger: only for the look for now, the page isn't made yet *@
+                                     @* Innstillinger: only for the look for now, the page isn't made yet *@
                                     <button type="button" class="dropdown-item">⚙️ Innstillinger (Virker ikke)</button>
                                     <partial name="_DisplaySettings" />
                                     <div class="dropdown-divider"></div>
@@ -310,57 +315,15 @@
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="~/js/shared/utils.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+        <script src="~/js/shared/mobile-search.js" asp-append-version="true"></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
             integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
             crossorigin=""></script>
                 <script src="~/js/map/map-style.js" asp-append-version="true"></script>
 
-    <script>
-        // Appearance and map choice in the account menu; saved in the browser (help with AI)
-        // Docs: Bootstrap Color modes - https://getbootstrap.com/docs/5.3/customize/color-modes/
-        (function () {
-            var root = document.documentElement;
-            function get(key, fallback) { try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; } }
-            function set(key, value) { try { localStorage.setItem(key, value); } catch (e) { } }
-
-            function applyTheme(choice) {
-                var theme = choice === 'auto'
-                    ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-                    : choice;
-                root.setAttribute('data-bs-theme', theme);
-            }
-
-            // ✓ on the chosen ones
-            function mark() {
-                document.querySelectorAll('[data-theme-choice]').forEach(function (b) {
-                    b.classList.toggle('active', b.dataset.themeChoice === get('theme', 'auto'));
-                });
-                document.querySelectorAll('[data-map-choice]').forEach(function (b) {
-                    b.classList.toggle('active', b.dataset.mapChoice === get('mapStyle', 'topo'));
-                });
-            }
-
-            document.querySelectorAll('[data-theme-choice]').forEach(function (b) {
-                b.addEventListener('click', function () {
-                    set('theme', b.dataset.themeChoice);
-                    applyTheme(b.dataset.themeChoice);
-                    mark();
-                });
-            });
-
-            // The map page listens for this and changes its pictures right away
-            document.querySelectorAll('[data-map-choice]').forEach(function (b) {
-                b.addEventListener('click', function () {
-                    set('mapStyle', b.dataset.mapChoice);
-                    window.dispatchEvent(new CustomEvent('mapstylechange', { detail: b.dataset.mapChoice }));
-                    mark();
-                });
-            });
-
-            mark();
-        })();
-    </script>
+       <script src="~/js/shared/display-settings.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

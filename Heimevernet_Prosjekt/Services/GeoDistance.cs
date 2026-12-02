@@ -2,8 +2,10 @@
 
 namespace Heimevernet_Prosjekt.Services
 {
-    // Distance between two points on the earth, used for the radius around needs and the resource search (help with AI)
-    // Haversine formula - Docs: https://en.wikipedia.org/wiki/Haversine_formula
+    /// <summary>
+    /// Distance between two points on the earth, used for the radius around needs and the resource search (help with AI)
+    /// </summary>
+    /// <seealso href="https://en.wikipedia.org/wiki/Haversine_formula">Haversine formula (Wikipedia)</seealso>
     public static class GeoDistance
     {
         private const double EarthRadiusKm = 6371;
