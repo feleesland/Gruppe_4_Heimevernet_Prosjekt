@@ -10,17 +10,16 @@ Løsningen skal bidra til å koble behov fra offentlige aktører med tilgjengeli
 
 Gruppe 4 består av følgende medlemmer:
 
-Hans Georg Hjelmeland, Christian W. Bjåland, Peter Eikenes, Astrid E. Skadberg, Filip Emil Leesland, og Ali Mirzaei (avmeldte seg før Wiseflow-innleveringen)
+| Brukernavn | Navn | 
+|---------|--------|
+| Han-cmd-s | Hans Georg Hjelmeland |
+| chrisb248 | Christian W. Bjåland |
+| RedBlackAka | Peter Eikenes |
+| Astridesk | Astrid E. Skadberg |
+| feleesland | Filip Emil Leesland |
+| alim-25 | Ali Mirzaei |
 
-## Drift
-Applikasjonen vår kjøres på .NET 10 og gjennom .NET Aspire for oppstart og sammenkobling av nettløsningen og databasen. 
-Docker må være startet ved lokal kjøring, ettersom at MariaDB kjøres i en container.  
-
-Heimevernet_Prosjekt.AppHost: her blir prosjektet startet og status, logg, og lenker til nettsiden vises gjennom Aspire-dashbordet. 
-
-Vi bruker Docker-volum for å kjøre databasen vår, det vil si at data blir bevart selv om vi starter containeren på nytt igjen. I tillegg gjør Entity Framework Core-migrering sørge for oppdatering av databasen ved start av applikasjon. Testkontoer og testressurser blir også opprettet og lagt til i utviklingsmiljøet vårt. 
-E-post blir skrevet til loggen når en kjører applikasjonen lokal. Utenfor utviklingsmiljøet vårt er SendGrid satt opp som e-post tjenestem og krever ein API-nøkkel. 
-Produksjonsutrulling og rutiner for sikkerhetskopiering er ikke dokumentert i grunnlaget som nå er gjennomgått. Et Docker-volum erstatter ikke en sikkerhetskopiering. 
+(Ali avmeldte seg før Wiseflow-innleveringen)
 
 ## Kjør applikasjonen på lokal maskin
 
@@ -87,6 +86,18 @@ Se kjørende containere med:
 ```
 docker ps
 ```
+
+
+## Drift
+Applikasjonen vår kjøres på .NET 10 og gjennom .NET Aspire for oppstart og sammenkobling av nettløsningen og databasen. 
+Docker må være startet ved lokal kjøring, ettersom at MariaDB kjøres i en container.  
+
+Heimevernet_Prosjekt.AppHost: her blir prosjektet startet og status, logg, og lenker til nettsiden vises gjennom Aspire-dashbordet. 
+
+Vi bruker Docker-volum for å kjøre databasen vår, det vil si at data blir bevart selv om vi starter containeren på nytt igjen. I tillegg gjør Entity Framework Core-migrering sørge for oppdatering av databasen ved start av applikasjon. Testkontoer og testressurser blir også opprettet og lagt til i utviklingsmiljøet vårt. 
+E-post blir skrevet til loggen når en kjører applikasjonen lokal. Utenfor utviklingsmiljøet vårt er SendGrid satt opp som e-post tjenestem og krever ein API-nøkkel. 
+Produksjonsutrulling og rutiner for sikkerhetskopiering er ikke dokumentert i grunnlaget som nå er gjennomgått. Et Docker-volum erstatter ikke en sikkerhetskopiering. 
+
 ## Testbrukere
 I prosjektet eksisterer det tre roller som er opprettet i utviklingsmiljøet: Administrator, Bruker og Operatør.
 Disse kan logges inn med brukernavn og passordet nedenfor, eller det kan opprettes nye brukere ved å klikke på "Registrer bruker". 
@@ -97,7 +108,7 @@ Disse kan logges inn med brukernavn og passordet nedenfor, eller det kan opprett
 
 **Operatør:** operator@Test.local
 
-**Frivillig:** user@Test.local
+**Bruker:** user@Test.local
 
 **Felles passord:** test123
 
@@ -134,7 +145,7 @@ Som Administrator:
 **Kart og tjenester:** Leaflet tegner kartet i nettleseren, og kartbildene hentes fra OpenStreetMap. Kartverkets tjenester brukes til søk på adresser og steder. E-post sendes med SendGrid (Twilio). 
 
 En typisk forespørsel går fra viewet som vises i nettleseren til en controller, og deretter til databasen. Controlleren sender den nødvendige dataen til visning, for eksempel JSON, kartmarkører, eller ressursdata.
-Autorisasjonshandtereren gir administratorer og frivillige tilgang til ressurser. Administratorer har full tilgang, men frivillige har kun tilgang til egne ressurser.Operatører får kun lesetilgang. Ressurs og ressursbehov følger en logisk sletting; de blir skjult ved databasefilter og ikke-personlige informasjon blir ivaretatt i databasen. 
+Autorisasjonshandtereren gir administratorer og brukere tilgang til ressurser. Administratorer har full tilgang, men brukere har kun tilgang til egne ressurser.Operatører får kun lesetilgang. Ressurs og ressursbehov følger en logisk sletting; de blir skjult ved databasefilter og ikke-personlige informasjon blir ivaretatt i databasen. 
 
 ### Prosjekter
 **Heimevernet_Prosjekt:** selve webapplikasjonen. Inneholder controllers, views, modeller, repositories, Identity, migreringer og tjenester.  

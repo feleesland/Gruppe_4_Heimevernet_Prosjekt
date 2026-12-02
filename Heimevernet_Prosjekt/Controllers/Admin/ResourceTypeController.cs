@@ -9,6 +9,7 @@ namespace Heimevernet_Prosjekt.Controllers;
 
 /// <summary>
 /// Provides administrative actions for managing resource types.
+/// "Annet" is the fallback type for everything that doesn't fit, so it can't be renamed or deleted
 /// Admin page for resource types: add, rename and delete (help with AI)
 /// Only admin can use this page - Docs: Role-based authorization
 /// https://learn.microsoft.com/aspnet/core/security/authorization/roles
@@ -16,7 +17,6 @@ namespace Heimevernet_Prosjekt.Controllers;
 [Authorize(Roles = RoleNames.Admin)]
 public class ResourceTypeController : Controller
 {
-    // "Annet" is the fallback type for everything that doesn't fit, so it can't be renamed or deleted
     private const string OtherType = "Annet";
     private const int NameMaxLength = 100;
     private const int ExamplesMaxLength = 300;
@@ -184,8 +184,14 @@ public class ResourceTypeController : Controller
         return ResourceTypeValidation.Valid;
     }
 
-    // The text shown to the admin for each rule that was broken (help with AI)
-    // Docs: switch expression - https://learn.microsoft.com/dotnet/csharp/language-reference/operators/switch-expression
+    /// <summary>
+    /// Gets the error message for a resource type validation result.
+    /// The text shown to the admin for each rule that was broken (help with AI)
+    /// Docs: switch expression - https://learn.microsoft.com/dotnet/csharp/language-reference/operators/switch-expression
+    /// </summary>
+    /// <param name="result">The resource type validation result.</param>
+    /// <param name="name">The resource type name, if required for the validation message.</param>
+    /// <returns>The corresponding error message, or an empty string when no message applies.</returns>
     private static string ErrorMessage(ResourceTypeValidation result, string? name) => result switch
     {
         ResourceTypeValidation.OtherTypeCannotBeRenamed => $"«{OtherType}» kan ikke få nytt navn, men du kan endre eksemplene.",

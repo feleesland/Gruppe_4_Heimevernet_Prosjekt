@@ -12,11 +12,11 @@ namespace Heimevernet_Prosjekt.Controllers
 {
     /// <summary>
     /// Provides authorized operations for viewing and managing resource needs.
+    /// Needs are the operators' work: only admin and operator - Docs: Role-based authorization
+    /// https://learn.microsoft.com/aspnet/core/security/authorization/roles
     /// </summary>
     /// <remarks>Access is restricted to administrators and operators. Resource-based authorization controls
     /// access to individual needs.</remarks>
-    // Needs are the operators' work: only admin and operator - Docs: Role-based authorization
-    // https://learn.microsoft.com/aspnet/core/security/authorization/roles
     [Authorize(Roles = RoleNames.Admin + "," + RoleNames.Operator)]
     public class ResourceNeedController : Controller
     {

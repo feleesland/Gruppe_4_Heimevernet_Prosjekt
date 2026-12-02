@@ -123,6 +123,7 @@ namespace Heimevernet_Prosjekt.Controllers
 
         /// <summary>
         /// Deletes a user and their associated resources.
+        /// Admin can't delete themselves, so there is always at least one admin
         /// </summary>
         /// <param name="userId">The identifier of the user to delete.</param>
         /// <param name="deleteResources">Indicates whether to delete the user's resources.</param>
@@ -137,7 +138,6 @@ namespace Heimevernet_Prosjekt.Controllers
                 return NotFound();
             }
 
-            // Admin can't delete themselves, so there is always at least one admin
             if (user.Id == userManager.GetUserId(User))
             {
                 TempData["Message"] = "Du kan ikke slette deg selv.";

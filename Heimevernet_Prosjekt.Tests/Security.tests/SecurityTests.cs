@@ -228,4 +228,18 @@ public sealed class SecurityTests
 
         return (controller, userManager, signInManager);
     }
+
+    [Fact]
+    public void AllControllers_PostActions_HaveAntiForgeryToken()
+    {
+        var controllers = typeof(AccountController).Assembly.GetTypes()
+            .Where(t => typeof(Microsoft.AspNetCore.Mvc.Controller).IsAssignableFrom(t) && !t.IsAbstract);
+
+        foreach (var c in controllers)
+        {
+            var hasPost = c.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+                           .Any(m => m.GetCustomAttribute<HttpPostAttribute>() != null);
+            if (hasPost) AssertAllPostActionsHaveAntiForgery(c);
+        }
+    }
 }
