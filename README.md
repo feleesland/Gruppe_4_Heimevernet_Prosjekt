@@ -28,7 +28,7 @@ Gruppe 4 består av følgende medlemmer:
   * Last ned fra [git-scm.com](https://git-scm.com/install/)
 * .NET 10 SDK
   * Last ned fra [dotnet.microsoft.com](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
-  * Kontroller at .NET 10.x.x er installert med PowerShell:
+  * Kontroller at .NET 10.0 er installert med PowerShell:
   ```
   dotnet --version
   ```
@@ -151,7 +151,7 @@ Autorisasjonshandtereren gir administratorer og brukere tilgang til ressurser. A
 **Heimevernet_Prosjekt:** selve webapplikasjonen. Inneholder controllers, views, modeller, repositories, Identity, migreringer og tjenester.  
 **Heimevernet_Prosjekt.AppHost:** Aspire-orchestrator. Oppretter MariaDB-ressursen mariadb, databasen heimevernetdb og kobler databasen til webappen.  
 **Heimevernet_Prosjekt.ServiceDefaults:** felles Aspire-oppsett for health checks, service discovery, HTTP-resiliens og OpenTelemetry.  
-**Heimevernet_Prosjekt.Tests:** xUnit-tester for controllerlogikk og sikkerhetsregler.  
+**Heimevernet_Prosjekt.Tests:** 38 Unit-tester for controllerlogikk og sikkerhetsregler.  
 
 ## Sikkerhet
 
@@ -170,7 +170,7 @@ Admin-funksjoner, som brukeradministrasjon og rolletildeling, krever administrat
 * **CSRF:** Alle POST-metoder i alle controllere har `[ValidateAntiForgeryToken]`. En automatisk test feiler hvis noen legger til en POST-metode uten token.
 * **Open redirect:** Etter innlogging brukes bare lokale `returnUrl`. Eksterne eller manipulerte URL-er sender brukeren til hjemmesiden.
 * **Kartlegging av brukere:** Ukjent bruker, feil passord og låst konto gir samme generelle feilmelding, slik at ingen kan finne ut hvilke e-postadresser som er registrert.
-* **Brute force:** Innloggingen ber ASP.NET Core Identity telle mislykkede forsøk, og kontoen låses midlertidig etter X mislykkede forsøk.
+* **Brute force:** Kontoen låses i 5 minutter etter 10 mislykkede innloggingsforsøk (ASP.NET Core Identity). Av sikkerhetshensyn vises det ingen egen melding om at kontoen er låst; brukeren får samme generelle feilmelding som ved feil passord.
 * **E-postbekreftelse:** Nye brukere må bekrefte e-postadressen sin før de får logget inn.
 
 ### Data og hemmeligheter
@@ -178,7 +178,7 @@ Admin-funksjoner, som brukeradministrasjon og rolletildeling, krever administrat
 * **Secrets:** SendGrid-nøkkelen ligger i user secrets, aldri i kildekoden eller repoet. I produksjon må connection string, databasebruker og passord lagres som sikre secrets.
 
 ### Testdekning
-Sikkerhetsreglene er dekket av automatiske xUnit-tester. Se [Testing scenarioer og resultater](#testing-scenarioer-og-resultater) for hele oversikten.
+Sikkerhetsreglene er dekket av automatiske Unit-tester. Se [Testing scenarioer og resultater](#testing-scenarioer-og-resultater) for hele oversikten.
 
 | Sikkerhetstiltak | Verifisert av test |
 |---|---|
@@ -206,7 +206,7 @@ Databaseforbindelsen leveres gjennom connection string-en `heimevernetdb`. I pro
 ### Brukervennlighetstester
 Brukervennlighets tester ble utført til en begrenset grad grunnet tidspress. Det er planlagt å utføre flere bruker-tester videre.
 
-Det ble hovedsakelig påpekt to UX problemer:
+Det ble hovedsakelig påpekt to UX-problemer:
 * Vanskelig å se enkelte knapper
 * Mobil-grensesnitt har problemer med forsvinnende elementer
 
