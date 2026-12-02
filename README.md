@@ -119,7 +119,7 @@ Disse kan logges inn med brukernavn og passordet nedenfor, eller det kan opprett
 **Felles passord:** test123
 
 ## Navigasjonslogikk
-- Logg inn eller registrer ny bruker. Ny bruker kan velge mellom rollen Bruker (ressursleverandør) eller Operatør i demoen.
+- Logg inn eller registrer ny bruker. Ny bruker får rollen Bruker (ressursleverandør) som standard. Når ny bruker registreres må e-posten bekreftes. Dette gjøres ved å gå til Console Logs i Aspire dashbordet. Finn og klikk på lenken under linjen "info: Heimevernet_Prosjekt.Services.ConsoleEmailSender[0]".
 
 Som Bruker:
 - Naviger til **Ressursoversikt** for å se egne ressurser
