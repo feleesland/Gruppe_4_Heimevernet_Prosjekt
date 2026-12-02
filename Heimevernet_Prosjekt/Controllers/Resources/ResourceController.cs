@@ -124,9 +124,7 @@ namespace Heimevernet_Prosjekt.Controllers
             viewModel.FreeFrom = shown.FreeFrom;
             viewModel.UsedByNeedId = shown.NeedId;
             viewModel.UsedByNeedName = shown.NeedName;
-            var typeInfo = _typeRepository.GetCategories()
-                .SelectMany(category => category.Types.Select(t => (t.Name, Icon: t.Icon ?? category.Icon, Category: category.Name)))
-                .FirstOrDefault(t => t.Name == resource.Type);
+            TypeInfo().TryGetValue(resource.Type ?? "", out var typeInfo);
             viewModel.Icon = typeInfo.Icon;
             viewModel.Category = typeInfo.Category;
 
@@ -173,29 +171,23 @@ namespace Heimevernet_Prosjekt.Controllers
 
             return File(resource.ImageData, resource.ImageContentType);
         }
-        
+
         /// <summary>
         /// Displays a list of resources based on the specified filters.
         /// </summary>
         /// <param name="search">The search term to filter resources by.</param>
         /// <param name="type">The type of resources to display.</param>
-        /// <param name="lat">The latitude of the location to filter resources by.</param>
-        /// <param name="lng">The longitude of the location to filter resources by.</param>
-        /// <param name="radius">The radius around the location to filter resources by.</param>
         /// <param name="mine">Indicates whether to display only the user's own resources.</param>
         /// <param name="region">The region to filter resources by.</param>
         /// <returns>A view containing the list of resources, or a redirect if the user is not authenticated.</returns>
         [HttpGet]
-        public async Task<IActionResult> List(string? search = null, string? type = null, double? lat = null, double? lng = null, double? radius = null, bool mine = false, string? region = null)
+        public async Task<IActionResult> List(string? search = null, string? type = null, bool mine = false, string? region = null)
         {
             var model = new List<ResourceViewModel>();
             var ownerId = mine ? User.FindFirstValue(ClaimTypes.NameIdentifier) : null;
             var inUse = _requestRepository.GetResourceIdsInUse();
             // For the table (help with AI): the type's icon and category, and (admin/operator) the owner's name and phone for print/export
-            var typeInfo = _typeRepository.GetCategories()
-                .SelectMany(category => category.Types.Select(t => (t.Name, Icon: t.Icon ?? category.Icon, Category: category.Name)))
-                .GroupBy(t => t.Name)
-                .ToDictionary(g => g.Key, g => g.First());
+            var typeInfo = TypeInfo();
             var seeOwners = User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Operator);
             // The area is only for admin and operator; others only see their own resources anyway
             region = seeOwners ? RegionList.Chosen(Request, region) : null; // the saved area first, the same as on Oversikt
@@ -210,7 +202,7 @@ namespace Heimevernet_Prosjekt.Controllers
                     .AuthorizeAsync(User, resource, ResourceOperations.Read);
 
                 // Distance is filtered in resource-filter.js, so the filter can count hits for each distance (help with AI)
-                if (authorizationResult.Succeeded && PassesFilter(resource, search, type, null, null, null, ownerId)
+                if (authorizationResult.Succeeded && PassesFilter(resource, search, type, ownerId)
                     && RegionList.InRegion(RegionList.PlaceOf(resource.Municipality, resource.City), region))
                 {
                     // Same checks as in ResourceHandlerController, so Rediger/Slett only show when they work
@@ -264,21 +256,15 @@ namespace Heimevernet_Prosjekt.Controllers
         /// </summary>
         /// <param name="search">The search text used to filter resources.</param>
         /// <param name="type">The resource type used to filter resources.</param>
-        /// <param name="lat">The latitude used for map filtering.</param>
-        /// <param name="lng">The longitude used for map filtering.</param>
-        /// <param name="radius">The maximum distance used for map filtering.</param>
         /// <param name="mine">true to return only resources owned by the current user; otherwise, false.</param>
         /// <returns>A JSON result containing the authorized resources that have coordinates and match the specified filters.</returns>
         [HttpGet]
-        public async Task<IActionResult> MapResources(string? search = null, string? type = null, double? lat = null, double? lng = null, double? radius = null, bool mine = false)
+        public async Task<IActionResult> MapResources(string? search = null, string? type = null, bool mine = false)
         {
             var resources = new List<object>();
             var ownerId = mine ? User.FindFirstValue(ClaimTypes.NameIdentifier) : null;
             // The type's icon on the map (the same as in "Ny ressurs"), or the category's icon if the type has none
-            var icons = _typeRepository.GetCategories()
-                .SelectMany(category => category.Types.Select(t => (t.Name, Icon: t.Icon ?? category.Icon)))
-                .GroupBy(t => t.Name)
-                .ToDictionary(g => g.Key, g => g.First().Icon);
+            var typeInfo = TypeInfo();
             var inUse = _requestRepository.GetResourceIdsInUse();
             // Admin and operator: open "feil info" messages per resource, for the ⚑ filter on the map (others get 0) (help with AI)
             var openReports = User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Operator)
@@ -295,7 +281,7 @@ namespace Heimevernet_Prosjekt.Controllers
                     resource.Latitude != null &&
                     resource.Longitude != null &&
                     // Distance is filtered in resource-filter.js, so the filter can count hits for each distance (help with AI)
-                    PassesFilter(resource, search, type, null, null, null, ownerId))
+                    PassesFilter(resource, search, type, ownerId))
                 {
                     var shown = ShownStatus(resource, inUse);
                     resources.Add(new
@@ -308,7 +294,7 @@ namespace Heimevernet_Prosjekt.Controllers
                         usedByNeedId = shown.NeedId,
                         usedByNeedName = shown.NeedName,
                         freeFrom = shown.FreeFrom,
-                        icon = icons.GetValueOrDefault(resource.Type ?? ""),
+                        icon = typeInfo.GetValueOrDefault(resource.Type ?? "").Icon,
                         latitude = resource.Latitude,
                         longitude = resource.Longitude,
                         municipality = resource.Municipality,
@@ -366,18 +352,9 @@ namespace Heimevernet_Prosjekt.Controllers
             return (status == "Opptatt" ? "I bruk" : status, null, null, null);
         }
 
-        /// <summary>
-        /// Search, type, radius and "only mine" shared by the list and the map (help with AI)
-        /// </summary>
-        /// <param name="r"></param>
-        /// <param name="search"></param>
-        /// <param name="type"></param>
-        /// <param name="lat"></param>
-        /// <param name="lng"></param>
-        /// <param name="radius"></param>
-        /// <param name="ownerId"></param>
-        /// <returns></returns>
-        private static bool PassesFilter(Resource r, string? search, string? type, double? lat, double? lng, double? radius, string? ownerId)
+        // Search, type and "only mine", shared by the list and the map (help with AI).
+        // Distance is not here: resource-filter.js filters it in the browser, so it can count hits for each distance
+        private static bool PassesFilter(Resource r, string? search, string? type, string? ownerId)
         {
             if (ownerId != null && r.OwnerId != ownerId)
             {
@@ -396,18 +373,23 @@ namespace Heimevernet_Prosjekt.Controllers
                     return false;
                 }
             }
-            if (lat != null && lng != null && radius != null)
+            return true;
+        }
+
+        // Each type's icon (or the category's icon if the type has none) and category,
+        // for the list, the map and the resource page (help with AI)
+        private Dictionary<string, (string? Icon, string? Category)> TypeInfo()
+        {
+            var result = new Dictionary<string, (string? Icon, string? Category)>();
+            foreach (var category in _typeRepository.GetCategories())
             {
-                if (r.Latitude == null || r.Longitude == null)
+                foreach (var type in category.Types)
                 {
-                    return false;
-                }
-                if (GeoDistance.DistanceInKm(new Coordinate(lat.Value, lng.Value), new Coordinate(r.Latitude.Value, r.Longitude.Value)) > radius.Value)
-                {
-                    return false;
+                    // TryAdd keeps the first one if two categories have a type with the same name
+                    result.TryAdd(type.Name, (type.Icon ?? category.Icon, category.Name));
                 }
             }
-            return true;
+            return result;
         }
     }
 }
