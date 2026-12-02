@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 
 namespace Heimevernet_Prosjekt.Services;
 
-// Writes emails to the log instead of sending them (used in Development) - Teacher: ConsoleEmailSender.cs
+/// <summary>
+/// Writes emails to the log instead of sending them (used in Development) - Teacher: ConsoleEmailSender.cs
+/// </summary>
 public sealed class ConsoleEmailSender(ILogger<ConsoleEmailSender> logger) : IEmailSender
 {
     public Task SendEmailAsync(string email, string subject, string htmlMessage)

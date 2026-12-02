@@ -1,12 +1,15 @@
 ﻿using Heimevernet_Prosjekt.DataAccess;
 using Microsoft.EntityFrameworkCore;
 using Heimevernet_Prosjekt.Models.Entities;
+using static Heimevernet_Prosjekt.Helpers.TimeFormat;
 
 namespace Heimevernet_Prosjekt.Services;
 
-// Every minute: resources that were "Ikke tilgjengelig" until a time that has passed become "Ledig" again (help with AI)
-// It also works out fixed times and periods (IsAvailableAt / NextAvailableText at the bottom), used by the map and the list
-// Docs: Background tasks with hosted services - https://learn.microsoft.com/aspnet/core/fundamentals/host/hosted-services
+/// <summary>
+/// Every minute: resources that were "Ikke tilgjengelig" until a time that has passed become "Ledig" again (help with AI)
+/// It also works out fixed times and periods (IsAvailableAt / NextAvailableText at the bottom), used by the map and the list
+/// </summary>
+/// <seealso href="https://learn.microsoft.com/aspnet/core/fundamentals/host/hosted-services">Background tasks with hosted services</seealso>
 public class ResourceAvailabilityService(IServiceScopeFactory scopeFactory, ILogger<ResourceAvailabilityService> logger) : BackgroundService
 {
     public const string Unavailable = "Ikke tilgjengelig";
@@ -49,8 +52,7 @@ public class ResourceAvailabilityService(IServiceScopeFactory scopeFactory, ILog
 
     // ---- Fixed times and periods (help with AI) ----
     // Not saved as a status like above, because "16:00-08:00 Mon-Fri" repeats: it is worked out every time the map or the list is shown.
-    // Norwegian time - Docs: TimeZoneInfo.ConvertTimeFromUtc - https://learn.microsoft.com/dotnet/api/system.timezoneinfo.converttimefromutc
-    private static readonly TimeZoneInfo Oslo = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
+    // Norwegian time: ToOslo from Helpers/TimeFormat.cs
     private static readonly string[] DayNames = ["søn", "man", "tir", "ons", "tor", "fre", "lør"];
 
     // The bit for one weekday: Monday = 1, Tuesday = 2 ... Sunday = 64 (DayOfWeek starts with Sunday = 0)
@@ -59,7 +61,7 @@ public class ResourceAvailabilityService(IServiceScopeFactory scopeFactory, ILog
     // Is the resource inside its times at this moment? Always = yes
     public static bool IsAvailableAt(Resource resource, DateTime utc)
     {
-        var local = TimeZoneInfo.ConvertTimeFromUtc(utc, Oslo);
+        var local = ToOslo(utc);
         if (resource.AvailabilityKind == AvailabilityKind.Period)
         {
             return (resource.AvailableFromDate == null || local.Date >= resource.AvailableFromDate.Value.Date)
@@ -84,7 +86,7 @@ public class ResourceAvailabilityService(IServiceScopeFactory scopeFactory, ILog
     // When it is free next, as short text: "16:00", "i morgen 08:00", "man 08:00" or "20.11". Null = not within a week, or never
     public static string? NextAvailableText(Resource resource, DateTime utc)
     {
-        var local = TimeZoneInfo.ConvertTimeFromUtc(utc, Oslo);
+        var local = ToOslo(utc);
         if (resource.AvailabilityKind == AvailabilityKind.Period)
         {
             var startDate = resource.AvailableFromDate?.Date;

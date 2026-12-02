@@ -1,27 +1,27 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.6.4">
+<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
 
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <AspireUseCliBundle>true</AspireUseCliBundle>
-    <UserSecretsId>1fa63720-f54c-480b-90a7-39a77786edf1</UserSecretsId>
-  </PropertyGroup>
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<AspireUseCliBundle>true</AspireUseCliBundle>
+		<UserSecretsId>1fa63720-f54c-480b-90a7-39a77786edf1</UserSecretsId>
+	</PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Aspire.Hosting.MySql" Version="13.6.4" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="9.0.22">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
-    <PackageReference Include="MySqlConnector" Version="[2.6.1, )" />
-    <PackageReference Include="NuGet.Packaging" Version="7.9.0" />
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
-  </ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="Aspire.Hosting.MySql" Version="13.6.5" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="9.0.22">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="MySqlConnector" Version="[2.6.1, )" />
+		<PackageReference Include="NuGet.Packaging" Version="7.9.0" />
+		<PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\Heimevernet_Prosjekt\Heimevernet_Prosjekt.csproj" />
-  </ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\Heimevernet_Prosjekt\Heimevernet_Prosjekt.csproj" />
+	</ItemGroup>
 
 </Project>

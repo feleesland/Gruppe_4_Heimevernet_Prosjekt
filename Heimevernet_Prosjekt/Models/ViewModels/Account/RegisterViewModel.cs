@@ -2,24 +2,26 @@
 
 namespace Heimevernet_Prosjekt.Models.ViewModels.Account;
 
-// Registration form - Teacher: RegisterViewModel.cs. FirstName, LastName and PhoneNumber added - Docs: Model validation in ASP.NET Core MVC
-// https://learn.microsoft.com/aspnet/core/mvc/models/validation
+/// <summary>
+/// Registration form - Teacher: RegisterViewModel.cs. FirstName, LastName and PhoneNumber added
+/// </summary>
+/// <seealso href="https://learn.microsoft.com/aspnet/core/mvc/models/validation">Model validation in ASP.NET Core MVC</seealso>
 public sealed class RegisterViewModel
 {
     [Required]
     [StringLength(50)]
     [Display(Name = "Fornavn")]
-    public string FirstName { get; set; } = string.Empty;
+    public string FirstName { get; init; } = string.Empty;
 
     [Required]
     [StringLength(50)]
     [Display(Name = "Etternavn")]
-    public string LastName { get; set; } = string.Empty;
+    public string LastName { get; init; } = string.Empty;
 
     [Required]
     [EmailAddress]
     [Display(Name = "E-post")]
-    public string Email { get; set; } = string.Empty;
+    public string Email { get; init; } = string.Empty;
 
     [Required]
     [Phone]
@@ -29,12 +31,12 @@ public sealed class RegisterViewModel
     [Required]
     [DataType(DataType.Password)]
     [Display(Name = "Passord")]
-    public string Password { get; set; } = string.Empty;
+    public string Password { get; init; } = string.Empty;
 
     [Required]
     [DataType(DataType.Password)]
     [Compare(nameof(Password), ErrorMessage = "Passordene matcher ikke.")]
     [Display(Name = "Gjenta passord")]
-    public string ConfirmPassword { get; set; } = string.Empty;
+    public string ConfirmPassword { get; init; } = string.Empty;
 
 }

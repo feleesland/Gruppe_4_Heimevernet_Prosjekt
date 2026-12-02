@@ -7,6 +7,7 @@ using Heimevernet_Prosjekt.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using static Heimevernet_Prosjekt.Helpers.TimeFormat;
 
 namespace Heimevernet_Prosjekt.Controllers
 {
@@ -22,10 +23,6 @@ namespace Heimevernet_Prosjekt.Controllers
         private readonly IResourceTypeRepository _typeRepository;
         private readonly IResourceRequestRepository _requestRepository;
 
-        // Times in the form are Norwegian time; they are saved as UTC like CreatedAt - Docs: Converting times between time zones
-        // https://learn.microsoft.com/dotnet/standard/datetime/converting-between-time-zones
-        private static readonly TimeZoneInfo Oslo = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
-
         /// <summary>
         /// Initializes a new instance of the ResourceNeedHandlerController class.
         /// </summary>
@@ -33,9 +30,6 @@ namespace Heimevernet_Prosjekt.Controllers
         /// <param name="typeRepository">The repository for managing resource types.</param>
         /// <param name="authorizationService">The service for performing authorization checks.</param>
         /// <param name="requestRepository">The repository for managing resource requests.</param>
-        /// <param name="resourceRepository">The repository for managing resources.</param>
-        /// <param name="userManager">The manager for managing application users.</param>
-        /// <param name="emailSender">The service for sending email messages.</param>
         public ResourceNeedHandlerController(
             IResourceNeedRepository resourceNeedRepository,
             IResourceTypeRepository typeRepository,
@@ -131,8 +125,8 @@ namespace Heimevernet_Prosjekt.Controllers
             {
                 model.NeededFrom = null;
             }
-            model.NeededFrom = ToUtc(model.NeededFrom);
-            model.NeededTo = ToUtc(model.NeededTo);
+            model.NeededFrom = FromOslo(model.NeededFrom);
+            model.NeededTo = FromOslo(model.NeededTo);
 
             var ownerId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
             var need = _resourceNeedRepository.CreateWithItems(model, ownerId);
@@ -171,7 +165,7 @@ namespace Heimevernet_Prosjekt.Controllers
                     id = need.Id,
                     name = need.Name,
                     urgency = need.Urgency.ToString(),
-                    distanceKm = Math.Round(GeoDistance.DistanceInKm(new Coordinate(lat, lng), new Coordinate(need.Latitude!.Value, need.Longitude!.Value)), 1),
+                    distanceKm = Math.Round(GeoDistance.DistanceInKm(new Coordinate(lat, lng), need.Position!.Value), 1),
                     items = need.Items.Select(item => new { type = item.Type, quantity = item.Quantity })
                 });
             return Json(needs);
@@ -274,8 +268,8 @@ namespace Heimevernet_Prosjekt.Controllers
             {
                 model.NeededFrom = null;
             }
-            model.NeededFrom = ToUtc(model.NeededFrom);
-            model.NeededTo = ToUtc(model.NeededTo);
+            model.NeededFrom = FromOslo(model.NeededFrom);
+            model.NeededTo = FromOslo(model.NeededTo);
 
             var oldMeeting = need.MeetingPointName ?? string.Empty;
             _resourceNeedRepository.UpdateWithItems(need.Id, model);
@@ -430,29 +424,6 @@ namespace Heimevernet_Prosjekt.Controllers
                 .ToList();
             // "Ofte brukt": the 6 types used most in needs. need-form.js fills up with a fixed list while there are few needs
             ViewData["PopularTypes"] = _resourceNeedRepository.GetPopularTypes(6);
-        }
-
-        /// <summary>
-        /// Converts Norwegian local time to UTC.
-        /// </summary>
-        /// <remarks>The input is interpreted using the Oslo time zone.</remarks>
-        /// <param name="norwegianTime">The Norwegian local time to convert, or `null`.</param>
-        /// <returns>The UTC equivalent of `norwegianTime`, or `null` if `norwegianTime` is `null`.</returns>
-        private static DateTime? ToUtc(DateTime? norwegianTime)
-        {
-            return norwegianTime == null
-                ? null
-                : TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(norwegianTime.Value, DateTimeKind.Unspecified), Oslo);
-        }
-
-        /// <summary>
-        /// The other way: saved UTC to Norwegian time for the form
-        /// </summary>
-        /// <param name="utc">The UTC date and time to convert.</param>
-        /// <returns>The date and time converted to Oslo time, or null if <paramref name="utc"/> is null.</returns>
-        private static DateTime? ToOslo(DateTime? utc)
-        {
-            return utc == null ? null : TimeZoneInfo.ConvertTimeFromUtc(utc.Value, Oslo);
         }
 
         /// <summary>

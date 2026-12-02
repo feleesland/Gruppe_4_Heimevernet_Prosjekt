@@ -20,7 +20,7 @@ Heimevernet_Prosjekt.AppHost: her blir prosjektet startet og status, logg, og le
 
 Vi bruker Docker-volum for å kjøre databasen vår, det vil si at data blir bevart selv om vi starter containeren på nytt igjen. I tillegg gjør Entity Framework Core-migrering sørge for oppdatering av databasen ved start av applikasjon. Testkontoer og testressurser blir også opprettet og lagt til i utviklingsmiljøet vårt. 
 E-post blir skrevet til loggen når en kjører applikasjonen lokal. Utenfor utviklingsmiljøet vårt er SendGrid satt opp som e-post tjenestem og krever ein API-nøkkel. 
-Produksjonsutrulling og rutiner for sikkerhetskopiering er ikke dokumentert i grunnlaget som nå er gjennomgått. Et Docker-volum erstatter ikke en sikkerheitskopiering. 
+Produksjonsutrulling og rutiner for sikkerhetskopiering er ikke dokumentert i grunnlaget som nå er gjennomgått. Et Docker-volum erstatter ikke en sikkerhetskopiering. 
 
 ## Kjør applikasjonen på lokal maskin
 
@@ -88,7 +88,7 @@ Se kjørende containere med:
 docker ps
 ```
 ## Testbrukere
-I prosjektet eksisterer det tre roller som er opprettet i utviklingsmiljøet: Administrator, Frivillig og Operatør.
+I prosjektet eksisterer det tre roller som er opprettet i utviklingsmiljøet: Administrator, Bruker og Operatør.
 Disse kan logges inn med brukernavn og passordet nedenfor, eller det kan opprettes nye brukere ved å klikke på "Registrer bruker". 
 
 ### Testkontoene har følgende brukernavn og passord:
@@ -101,18 +101,39 @@ Disse kan logges inn med brukernavn og passordet nedenfor, eller det kan opprett
 
 **Felles passord:** test123
 
+## Navigasjonslogikk
+- Logg inn eller registrer ny bruker. Ny bruker kan velge mellom rollen Bruker (ressursleverandør) eller Operatør i demoen.
+
+Som Bruker:
+- Naviger til **Ressursoversikt** for å se egne ressurser
+- Opprett ny ressurs 
+- Naviger til **Kart** for å se ressursen
+- Klikk på ressursen for å se detaljer i sidepanelet som åpnes til venstre.
+
+Som Operatør:
+- Naviger til **Behov** og klikk på **Meld behov** for å opprette et nytt behov.
+- Klikk **Behov** igjen og du kan se behovet du opprettet i listen.
+- Klikk på **Kart** for å se behovet på kartet, og klikk på behov-markøren for å se info om den i sidepanelet. Behov kan også opprettes direkte fra kartet. 
+- I **Oversikt** ser man en liste med behovene som er opprettet rangert etter hastegrad, med status øverst.
+
+Som Administrator:
+- Administrator kan se alle ressurser og behov, og kan redigere eller slette disse. 
+- Administrator kan også tildele roller til brukere. Dette gjøres ved å navigere til **Oversikt** og klikke på **Brukere** over behovstatus feltet.
+- Administrator kan få varsler fra operatører om feil anngående ressurser.
+
 ## System arkitektur
 ### Oversikt
 ![Diagram](https://cdn.discordapp.com/attachments/1473294871182708863/1568327902620024853/System_Architecture.png?ex=6aef6aae&is=6aee192e&hm=861fbd0ff532c4176073781eda97a6c17c681ea8cb4e9d2afc11d9a5ae359f36&)
 
 ### Komponent & Bruk
 **Views og viewmodels:** Razor-visning presentere nettsidene. Viewmodels flytter og sjekker skjemaopplysning. Bootstrap og CSS gjør det mulig for visning på forskjellige skjermstørrelser.  
-**Controllers:** Tar i mot fårespørsler, behandler brukerhandling, og velger hvilken visning og svar må returneres.  
+**Controllers:** Tar i mot forespørsler, behandler brukerhandling, og velger hvilken visning og svar må returneres.  
+
 **Repository og database:**	Repositories samler datatilgang, Entity Framework Core leser og lagrer data i MariaDB-databasen vår gjennom HeimevernetDbContext.  
 **Innlogging og tilgang:** ASP.NET Core Identity ta seg av brukerkontoer og innlogging. Roller og autorisasjonsregler styrer tilgangen.  
 **Kart og tjenester:** Leaflet tegner kartet i nettleseren, og kartbildene hentes fra OpenStreetMap. Kartverkets tjenester brukes til søk på adresser og steder. E-post sendes med SendGrid (Twilio). 
 
-En typisk fårespørsel går fra viewet som vises i nettleseren til en controller, og deretter til databasen. Controlleren sender den nødvendige dataen til visning, for eksempel JSON, kartmarkører, eller ressursdata.
+En typisk forespørsel går fra viewet som vises i nettleseren til en controller, og deretter til databasen. Controlleren sender den nødvendige dataen til visning, for eksempel JSON, kartmarkører, eller ressursdata.
 Autorisasjonshandtereren gir administratorer og frivillige tilgang til ressurser. Administratorer har full tilgang, men frivillige har kun tilgang til egne ressurser.Operatører får kun lesetilgang. Ressurs og ressursbehov følger en logisk sletting; de blir skjult ved databasefilter og ikke-personlige informasjon blir ivaretatt i databasen. 
 
 ### Prosjekter

@@ -5,8 +5,10 @@ using System.Security.Claims;
 
 namespace Heimevernet_Prosjekt.Security.Authorization
 {
-    // Admin: everything, owner: everything, operator: read only - Docs: Resource-based authorization (Operational requirements)
-    // https://learn.microsoft.com/aspnet/core/security/authorization/resourcebased
+    /// <summary>
+    /// Who may do what with a resource: admin everything, the owner everything, operator read only
+    /// </summary>
+    /// <seealso href="https://learn.microsoft.com/aspnet/core/security/authorization/resourcebased">Resource-based authorization (Operational requirements)</seealso>
     public class ResourceAuthorizationHandler : AuthorizationHandler<OperationAuthorizationRequirement, Resource>
     {
         protected override Task HandleRequirementAsync(

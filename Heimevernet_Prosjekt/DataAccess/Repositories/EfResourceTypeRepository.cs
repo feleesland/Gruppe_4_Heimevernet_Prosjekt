@@ -3,7 +3,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Heimevernet_Prosjekt.DataAccess;
 
-// Resource types with EF Core - same pattern as EfResourceRepository
+/// <summary>
+/// Resource types with EF Core - same pattern as EfResourceRepository
+/// </summary>
 public class EfResourceTypeRepository(HeimevernetDbContext dbContext) : IResourceTypeRepository
 {
     public IReadOnlyCollection<ResourceType> GetAll()

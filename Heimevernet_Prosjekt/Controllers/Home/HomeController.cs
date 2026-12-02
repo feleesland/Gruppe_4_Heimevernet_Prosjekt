@@ -24,7 +24,7 @@ public class HomeController : Controller
    
     /// <summary>
     /// Displays the front page with active and recently solved crises.The front page, with "Aktive kriser": needs that have "Info til innbyggere", for everyone
-    /// Needs without an update are not public. "Nylig lÃ¸st" = closed the last 7 days
+    /// Needs without an update are not public. "Nylig løst" = closed the last 7 days
     /// </summary>
     /// <returns>An action result containing the front page view.</returns>
     public IActionResult Index()

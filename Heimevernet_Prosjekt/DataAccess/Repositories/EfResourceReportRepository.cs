@@ -3,7 +3,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Heimevernet_Prosjekt.DataAccess;
 
-// Messages to admin with EF Core - same pattern as EfResourceRepository
+/// <summary>
+/// Messages to admin with EF Core - same pattern as EfResourceRepository
+/// </summary>
 public class EfResourceReportRepository(HeimevernetDbContext dbContext) : IResourceReportRepository
 {
     public ResourceReport Create(int resourceId, string reporterId, string reporterEmail, string message)

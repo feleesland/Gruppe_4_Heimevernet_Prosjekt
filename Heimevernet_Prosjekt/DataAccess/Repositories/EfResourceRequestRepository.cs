@@ -3,6 +3,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Heimevernet_Prosjekt.DataAccess;
 
+/// <summary>
+/// Requests to owners with EF Core: send, answer, deliver and return - same pattern as EfResourceRepository
+/// </summary>
 public class EfResourceRequestRepository(HeimevernetDbContext dbContext) : IResourceRequestRepository
 {
     public ResourceNeedItem? GetItem(int itemId)

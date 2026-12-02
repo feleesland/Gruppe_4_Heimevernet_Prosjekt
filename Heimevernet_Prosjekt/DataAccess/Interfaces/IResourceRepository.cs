@@ -4,6 +4,9 @@ using Heimevernet_Prosjekt.Models.ViewModels.Resource;
 
 namespace Heimevernet_Prosjekt.DataAccess
 {
+    /// <summary>
+    /// Resources: create, read, update and soft delete, the status, the times and the answers to the type's questions
+    /// </summary>
     public interface IResourceRepository
     {
         Resource Create(ResourceViewModel model);

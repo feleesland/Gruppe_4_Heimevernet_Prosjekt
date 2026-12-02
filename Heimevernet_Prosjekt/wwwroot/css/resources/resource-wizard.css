@@ -502,10 +502,6 @@
     .wizard-summary-title {
         list-style: none;
     }
-
-        .wizard-summary-title::-webkit-details-marker {
-            display: none;
-        }
 }
 
 /* Phones and small screens: one column, "Din ressurs" as a line at the top that folds out,

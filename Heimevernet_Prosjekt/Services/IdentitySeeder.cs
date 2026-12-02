@@ -4,7 +4,9 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Heimevernet_Prosjekt.Services;
 
-// Creates roles and test users at startup - Teacher: IdentitySeeder.cs
+/// <summary>
+/// Creates roles and test users at startup - Teacher: IdentitySeeder.cs
+/// </summary>
 public static class IdentitySeeder
 {
     public const string DevelopmentAdminEmail = "admin@Test.Local";

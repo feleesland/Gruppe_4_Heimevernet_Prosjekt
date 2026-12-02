@@ -5,8 +5,10 @@ using SendGrid.Helpers.Mail;
 
 namespace Heimevernet_Prosjekt.Services;
 
-// Sends real email with SendGrid (used outside Development) - Docs: Account confirmation and password recovery
-// https://learn.microsoft.com/aspnet/core/security/authentication/accconfirm
+/// <summary>
+/// Sends real email with SendGrid (used outside Development)
+/// </summary>
+/// <seealso href="https://learn.microsoft.com/aspnet/core/security/authentication/accconfirm">Account confirmation and password recovery</seealso>
 public class EmailSender : IEmailSender
 {
     private readonly ILogger _logger;
