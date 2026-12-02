@@ -153,6 +153,43 @@ Autorisasjonshandtereren gir administratorer og brukere tilgang til ressurser. A
 **Heimevernet_Prosjekt.ServiceDefaults:** felles Aspire-oppsett for health checks, service discovery, HTTP-resiliens og OpenTelemetry.  
 **Heimevernet_Prosjekt.Tests:** xUnit-tester for controllerlogikk og sikkerhetsregler.  
 
+## Sikkerhet
+
+### Roller og tilgangsstyring
+Applikasjonen har tre roller: Administrator, Operatør og Bruker. ASP.NET Core Identity håndterer brukerkontoer, innlogging og roller. Tilgangen styres av ressursbasert autorisasjon:
+
+| Rolle | Ressurser | Behov |
+|---|---|---|
+| Administrator | Full tilgang | Full tilgang |
+| Operatør | Kun lesetilgang | Full tilgang |
+| Bruker | Full tilgang til egne ressurser | – |
+
+Admin-funksjoner, som brukeradministrasjon og rolletildeling, krever administratorrollen. Utlogging krever at man er innlogget.
+
+### Beskyttelse mot vanlige angrep
+* **CSRF:** Alle POST-metoder i alle controllere har `[ValidateAntiForgeryToken]`. En automatisk test feiler hvis noen legger til en POST-metode uten token.
+* **Open redirect:** Etter innlogging brukes bare lokale `returnUrl`. Eksterne eller manipulerte URL-er sender brukeren til hjemmesiden.
+* **Kartlegging av brukere:** Ukjent bruker, feil passord og låst konto gir samme generelle feilmelding, slik at ingen kan finne ut hvilke e-postadresser som er registrert.
+* **Brute force:** Innloggingen ber ASP.NET Core Identity telle mislykkede forsøk, og kontoen låses midlertidig etter X mislykkede forsøk.
+* **E-postbekreftelse:** Nye brukere må bekrefte e-postadressen sin før de får logget inn.
+
+### Data og hemmeligheter
+* **Soft delete:** Ressurser og behov slettes aldri permanent, men skjules fra vanlige spørringer. Historikken beholdes.
+* **Secrets:** SendGrid-nøkkelen ligger i user secrets, aldri i kildekoden eller repoet. I produksjon må connection string, databasebruker og passord lagres som sikre secrets.
+
+### Testdekning
+Sikkerhetsreglene er dekket av automatiske xUnit-tester. Se [Testing scenarioer og resultater](#testing-scenarioer-og-resultater) for hele oversikten.
+
+| Sikkerhetstiltak | Verifisert av test |
+|---|---|
+| Admin-funksjoner krever administratorrolle | Admin-controller uten administratorrolle |
+| CSRF-beskyttelse | POST-metoder i admin-, account- og alle controllere har anti-forfalskningsbeskyttelse |
+| Open redirect | Ekstern eller manipulert URL sender brukeren til hjemmesiden (4/4 tilfeller), lokal URL brukes |
+| Kartlegging av brukere | Ukjent bruker og feil passord gir samme feilmelding |
+| Brute force | Mislykket innlogging aktiverer lockout, låst bruker får generell feilmelding |
+| Innlogging kreves | Logout krever innlogging |
+| Ressursbasert tilgang | Autorisert visning gir ressursen, uautorisert gir `ForbidResult`, listen viser bare lesbare ressurser |
+
 ## Databaseløsning
 Applikasjonen bruker MariaDB som relasjonsdatabase. Entity Framework Core fungerer som ORM og kobler applikasjonen til databasen gjennom `HeimevernetDbContext`. Datatilgang er samlet i repository-klasser, blant annet for ressurser, ressursbehov, ressurstyper og ressursrapporter.
 
@@ -176,7 +213,7 @@ Det ble hovedsakelig påpekt to UX problemer:
 Disse har blitt notert og vil jobber med for å fikse videre i utviklingen.
 
 ### UnitTests
-Testkjøringen inneholdt **31 testkjøringer**. Alle testene bestod: **31 bestått, 0 feilet og 0 hoppet over**.
+Testkjøringen inneholdt **38 testkjøringer**. Alle testene bestod: **38 bestått, 0 feilet og 0 hoppet over**.
 
 | Område | Scenario | Forventet resultat | Resultat |
 |---|---|---|---|
@@ -185,18 +222,24 @@ Testkjøringen inneholdt **31 testkjøringer**. Alle testene bestod: **31 bestå
 | Innlogging | Gyldig innlogging med lokal URL | Brukeren videresendes til lokal URL | Bestått |
 | Innlogging | Ugyldig e-post eller passord | Innloggingsside vises med generell feilmelding | Bestått |
 | Passord | Passordtilbakestilling uten kode eller e-post | `BadRequest` returneres | Bestått |
+| Innlogging | Access denied-side | Standard view returneres | Bestått |
+| Innlogging | Logout | Brukeren logges ut og sendes til innlogging | Bestått |
 | Hjem | GET startsiden | Standard view returneres | Bestått |
 | Kart | GET kartvisning | Standard view returneres | Bestått |
-| Kart | POST kart med gyldige koordinater | Kartvisning returneres med innsendt posisjon | Bestått |
-| Kart | POST kart med ugyldig modell | Standard view returneres uten modell | Bestått |
+| Kart | Permanente markører uten data | Tom `Ok`-respons returneres | Bestått |
+| Kart | Offentlige kriser uten oppdateringer | Tom JSON-liste returneres | Bestått |
 | Feilhåndtering | Feil uten aktiv aktivitet | `TraceIdentifier` brukes som `RequestId` | Bestått |
 | Ressurser | Manglende ressurs-ID | HTTP 404 returneres uten repository-oppslag | Bestått |
 | Ressurser | Autorisert visning av ressurs | Ressurs mappes til korrekt viewmodell | Bestått |
 | Ressurser | Uautorisert visning av ressurs | `ForbidResult` returneres | Bestått |
+| Ressurser | Ressurs-ID finnes ikke | HTTP 404 returneres | Bestått |
+| Ressurser | Autorisert bildevisning | Bildedata returneres som fil med riktig innholdstype | Bestått |
 | Ressurser | Liste over ressurser | Bare lesbare ressurser vises | Bestått |
+| Personvern | GET personvernside | Standard view returneres | Bestått |
 | Sikkerhet | Admin-controller uten administratorrolle | Administratorrolle kreves | Bestått |
 | Sikkerhet | POST-metoder i admin-controller | Alle har anti-forfalskningsbeskyttelse | Bestått |
 | Sikkerhet | POST-metoder i account-controller | Alle har anti-forfalskningsbeskyttelse | Bestått |
+| Sikkerhet | POST-metoder i alle controllere | Alle POST-metoder har anti-forfalskningsbeskyttelse | Bestått |
 | Sikkerhet | Logout | Innlogging kreves | Bestått |
 | Sikkerhet | Innlogging med ekstern eller manipulert URL | Brukeren sendes til hjemmesiden, ikke ekstern URL | Bestått, 4/4 tilfeller |
 | Sikkerhet | Innlogging med lokal URL | Lokal URL brukes etter innlogging | Bestått |
@@ -207,9 +250,10 @@ Testkjøringen inneholdt **31 testkjøringer**. Alle testene bestod: **31 bestå
 | Geografisk avstand | Avstand A til B og B til A | Avstanden er symmetrisk | Bestått |
 | Geografisk avstand | Avstand Oslo–Bergen | Avstanden er mellom 305 og 306 km | Bestått |
 | Geografisk avstand | Antipodale punkter | Avstanden er omtrent halve jordens omkrets | Bestått |
+| Geografisk avstand | Én lengdegrad ved ekvator | Avstanden er omtrent 111–112 km | Bestått |
 | System | Oppstart av applikasjonen | Applikasjonen starter og hjemmesiden svarer vellykket | Bestått |
 
-Den parameteriserte sikkerhetstesten kjøres med fire ulike URL-varianter. Derfor blir det **31 testkjøringer**, selv om oversikten inneholder **28 testmetoder**.
+Den parameteriserte sikkerhetstesten kjøres med fire ulike URL-varianter. Derfor blir det **38 testkjøringer**, selv om oversikten inneholder **35 testmetoder**.
 
 
 ## Vår bruk av KI i prosjektet

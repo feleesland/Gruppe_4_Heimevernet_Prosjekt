@@ -34,10 +34,6 @@ namespace Heimevernet_Prosjekt.Tests.Controller.tests;
 /// </summary>
 public sealed class SecurityTests
 {
-    // ---------------------------------------------------------------
-    // PART 1: Reflection tests. They check that the protections are
-    // ---------------------------------------------------------------
-
     [Fact]
     public void AdminController_RequiresAdminRole()
     {
@@ -87,10 +83,6 @@ public sealed class SecurityTests
                 $"{controllerType.Name}.{method.Name} is a POST action without [ValidateAntiForgeryToken]");
         }
     }
-
-    // ---------------------------------------------------------------
-    // PART 2: Behaviour tests on AccountController.Login (POST).
-    // ---------------------------------------------------------------
 
     // Open redirect: after a successful login, an attacker-controlled
     // returnUrl must NOT send the user to another website.

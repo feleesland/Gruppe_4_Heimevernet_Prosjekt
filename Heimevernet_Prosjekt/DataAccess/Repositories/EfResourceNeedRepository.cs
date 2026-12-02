@@ -213,8 +213,13 @@ public class EfResourceNeedRepository(HeimevernetDbContext dbContext) : IResourc
             .OrderByDescending(log => log.At)
             .ToList();
     }
-    // Rediger: the need and its lines in one save. Lines with requests keep their type and can't be removed,
-    // and the quantity is never lower than how many said yes (help with AI)
+    /// <summary>
+    /// "Rediger:" the need and its lines in one save. Lines with requests keep their type and can't be removed,
+    /// and the quantity is never lower than how many said yes (help with AI)
+    /// </summary>
+    /// <param name="id">The identifier of the resource need to update.</param>
+    /// <param name="model">The model containing the updated resource need and item values.</param>
+    /// <returns>true if the resource need is found and updated; otherwise, false.</returns>
     public bool UpdateWithItems(int id, ReportNeedViewModel model)
     {
         var need = dbContext.ResourceNeeds.Include(n => n.Items).FirstOrDefault(n => n.Id == id);

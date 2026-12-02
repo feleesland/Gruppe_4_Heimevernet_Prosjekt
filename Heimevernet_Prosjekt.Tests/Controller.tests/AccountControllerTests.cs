@@ -109,6 +109,30 @@ public sealed class AccountControllerTests
         Assert.Equal("A password reset code and email address are required.", badRequest.Value);
     }
 
+    [Fact]
+    public void AccessDenied_ReturnsDefaultView()
+    {
+        var controller = CreateController();
+
+        var result = controller.AccessDenied();
+
+        var view = Assert.IsType<ViewResult>(result);
+        Assert.Null(view.ViewName);
+    }
+
+    [Fact]
+    public async Task Logout_SignsOutAndRedirectsToLogin()
+    {
+        var signInManager = CreateSignInManager(CreateUserManager());
+        var controller = CreateController(signInManager: signInManager);
+
+        var result = await controller.Logout();
+
+        var redirect = Assert.IsType<RedirectToActionResult>(result);
+        Assert.Equal(nameof(AccountController.Login), redirect.ActionName);
+        signInManager.Verify(manager => manager.SignOutAsync(), Times.Once);
+    }
+
     private static AccountController CreateController(
         Mock<UserManager<ApplicationUser>>? userManager = null,
         Mock<SignInManager<ApplicationUser>>? signInManager = null)
