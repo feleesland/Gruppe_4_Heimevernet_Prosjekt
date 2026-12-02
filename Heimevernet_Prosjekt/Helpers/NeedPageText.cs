@@ -77,12 +77,10 @@ public static class NeedPageText
 
     // Kontaktpunkt: HasMeeting is true when the need has its own (otherwise it is the same place as the need).
     // MeetingKm is how far it is from the need, with the same GeoDistance as the rest of the site
-    public static bool HasMeeting(ResourceNeedViewModel need) => need.MeetingLatitude != null && need.MeetingLongitude != null;
+    public static bool HasMeeting(ResourceNeedViewModel need) => need.MeetingPosition != null;
 
     public static double? MeetingKm(ResourceNeedViewModel need) =>
-        HasMeeting(need) && need.Latitude != null && need.Longitude != null
-            ? GeoDistance.DistanceInKm(
-                new Coordinate(need.Latitude.Value, need.Longitude.Value),
-                new Coordinate(need.MeetingLatitude!.Value, need.MeetingLongitude!.Value))
+        need.Position is Coordinate place && need.MeetingPosition is Coordinate meeting
+            ? GeoDistance.DistanceInKm(place, meeting)
             : null;
 }

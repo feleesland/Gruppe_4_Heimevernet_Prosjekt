@@ -81,8 +81,8 @@ public class NeedLinesBuilder(
                 .Select(resource => new
                 {
                     Resource = resource,
-                    Distance = need.Latitude != null && need.Longitude != null && resource.Latitude != null && resource.Longitude != null
-                        ? GeoDistance.DistanceInKm(new Coordinate(need.Latitude.Value, need.Longitude.Value), new Coordinate(resource.Latitude.Value, resource.Longitude.Value))
+                    Distance = need.Position is Coordinate needPoint && resource.Position is Coordinate resourcePoint
+                        ? GeoDistance.DistanceInKm(needPoint, resourcePoint)
                         : (double?)null
                 })
                 .OrderBy(x => x.Distance ?? double.MaxValue)

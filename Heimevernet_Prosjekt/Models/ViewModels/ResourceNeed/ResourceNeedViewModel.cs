@@ -24,6 +24,7 @@ namespace Heimevernet_Prosjekt.Models.ViewModels.ResourceNeed
         // Position on the map
         public double? Latitude { get; set; }
         public double? Longitude { get; set; }
+        public Coordinate? Position => Coordinate.From(Latitude, Longitude);
 
         // Address (used to find the position on the map)
         public string? Address { get; set; }
@@ -43,6 +44,7 @@ namespace Heimevernet_Prosjekt.Models.ViewModels.ResourceNeed
         public string? MeetingPointName { get; set; }
         public double? MeetingLatitude { get; set; }
         public double? MeetingLongitude { get; set; }
+        public Coordinate? MeetingPosition => Coordinate.From(MeetingLatitude, MeetingLongitude);
         // Who reported the need, from the account (shown as «Meldt … av Ola · ☎ …») (help with AI)
         public string? ReportedByName { get; set; }
         public string? ReportedByPhone { get; set; }

@@ -165,7 +165,7 @@ namespace Heimevernet_Prosjekt.Controllers
                     id = need.Id,
                     name = need.Name,
                     urgency = need.Urgency.ToString(),
-                    distanceKm = Math.Round(GeoDistance.DistanceInKm(new Coordinate(lat, lng), new Coordinate(need.Latitude!.Value, need.Longitude!.Value)), 1),
+                    distanceKm = Math.Round(GeoDistance.DistanceInKm(new Coordinate(lat, lng), need.Position!.Value), 1),
                     items = need.Items.Select(item => new { type = item.Type, quantity = item.Quantity })
                 });
             return Json(needs);

@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Heimevernet_Prosjekt.Models.Entities
 {
@@ -50,6 +51,10 @@ namespace Heimevernet_Prosjekt.Models.Entities
         // Position on the map
         public double? Latitude { get; set; }
         public double? Longitude { get; set; }
+
+        // The two above as one value (not a column in the database)
+        [NotMapped]
+        public Coordinate? Position => Coordinate.From(Latitude, Longitude);
 
         // When the resource was registered
         public DateTime CreatedAt { get; init; } = DateTime.UtcNow;

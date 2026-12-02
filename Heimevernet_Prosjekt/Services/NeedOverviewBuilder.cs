@@ -105,7 +105,7 @@ public class NeedOverviewBuilder(
 
         // No radius set: 2 km, like the map
         var radiusKm = need.RadiusKm > 0 ? (double)need.RadiusKm : 2;
-        var hasPlace = need.Latitude != null && need.Longitude != null;
+        var hasPlace = need.Position != null;
         var asked = requests
             .Where(r => r.Status == RequestStatus.Godtatt || r.Status == RequestStatus.Sendt)
             .Select(r => r.ResourceId)
@@ -184,14 +184,14 @@ public class NeedOverviewBuilder(
         var open = itemRequests.Count(r => r.Status == RequestStatus.Godtatt || r.Status == RequestStatus.Sendt);
         if (open >= item.Quantity || !hasPlace) return (line, null);
 
-        var needPoint = new Coordinate(need.Latitude!.Value, need.Longitude!.Value);
+        var needPoint = need.Position!.Value;
         var free = data.Resources
             .Where(res => res.Type == item.Type
                 && (string.IsNullOrEmpty(res.Status) || res.Status == "Ledig")
                 && !data.InUse.Contains(res.Id)
                 && !asked.Contains(res.Id)
-                && res.Latitude != null && res.Longitude != null)
-            .Select(res => (res.Id, Km: GeoDistance.DistanceInKm(needPoint, new Coordinate(res.Latitude!.Value, res.Longitude!.Value))))
+                && res.Position != null)
+            .Select(res => (res.Id, Km: GeoDistance.DistanceInKm(needPoint, res.Position!.Value)))
             .ToList();
         var inside = free.Where(x => x.Km <= radiusKm).Select(x => x.Id).ToList();
         line.FreeInside = inside.Count;

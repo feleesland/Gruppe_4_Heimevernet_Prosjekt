@@ -159,7 +159,7 @@ public class EfResourceNeedRepository(HeimevernetDbContext dbContext) : IResourc
             .Select(need => new
             {
                 Need = need,
-                Distance = GeoDistance.DistanceInKm(new Coordinate(latitude, longitude), new Coordinate(need.Latitude!.Value, need.Longitude!.Value))
+                Distance = GeoDistance.DistanceInKm(new Coordinate(latitude, longitude), need.Position!.Value)
             })
             .Where(x => x.Distance <= x.Need.RadiusKm)
             .OrderBy(x => x.Distance)

@@ -1,4 +1,6 @@
-﻿namespace Heimevernet_Prosjekt.Models.Entities
+﻿using System.ComponentModel.DataAnnotations.Schema;
+
+namespace Heimevernet_Prosjekt.Models.Entities
 {
     /// <summary>
     /// A need reported by an operator ("Meld behov"): where, how urgent, when, and the lines with what is needed
@@ -26,6 +28,10 @@
         public double? Latitude { get; set; }
         public double? Longitude { get; set; }
 
+        // The two above as one value (not a column in the database)
+        [NotMapped]
+        public Coordinate? Position => Coordinate.From(Latitude, Longitude);
+
         // When the need was reported
         public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
         // Akutt or Planlagt - decides colour on the map and the answer deadline
@@ -38,6 +44,9 @@
         public string MeetingPointName { get; set; } = string.Empty;
         public double? MeetingLatitude { get; set; }
         public double? MeetingLongitude { get; set; }
+
+        [NotMapped]
+        public Coordinate? MeetingPosition => Coordinate.From(MeetingLatitude, MeetingLongitude);
 
         // When it is needed. Empty NeededFrom = now (Akutt)
         public DateTime? NeededFrom { get; set; }
