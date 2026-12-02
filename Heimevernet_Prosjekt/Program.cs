@@ -16,7 +16,6 @@ builder.AddServiceDefaults();
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
-//builder.Services.AddScoped<IResourceRepository, ResourceRepository>();
 
 // Database, repository, email and login (Identity) - Teacher: Program.cs
 var connectionString = builder.Configuration.GetConnectionString("heimevernetdb");
