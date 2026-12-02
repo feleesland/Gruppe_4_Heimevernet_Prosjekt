@@ -51,6 +51,10 @@ git clone https://github.com/feleesland/Gruppe_4_Heimevernet_Prosjekt.git
 
 Naviger til den nye mappen og kontroller at repositoryet ble klonet, mappen skal innholde blant annet:
 ```
+cd Gruppe_4_Heimevernet_Prosjekt
+```
+
+```
 Heimevernet_Prosjekt.slnx
 Heimevernet_Prosjekt.AppHost
 Heimevernet_Prosjekt
@@ -66,7 +70,7 @@ dotnet restore
 ### Start applikasjonen med Aspire
 Kjør følgende kommando for å starte AppHost-prosjektet:
 ```
-dotnet run --project .\Heimevernet_Prosjekt.AppHost\Heimevernet_Prosjekt.AppHost.csproj
+dotnet run --project ./Heimevernet_Prosjekt.AppHost/Heimevernet_Prosjekt.AppHost.csproj
 ```
 Ved oppstart vil Aspire:
 1. Starte MariaDB i en Docker-container.
