@@ -5,9 +5,11 @@ using static Heimevernet_Prosjekt.Helpers.ResourcePageText;
 
 namespace Heimevernet_Prosjekt.Helpers;
 
-// Eksporter on the resource page (help with AI): the resource, its answers and its loans.
-// CSV gets one row per loan (or the resource alone), JSON everything. Made in the browser by resource-export.js
-// Moved out of Views/Resource/index.cshtml, the same as NeedExport for the need page
+/// <summary>
+/// Eksporter on the resource page (help with AI): the resource, its answers and its loans.
+/// CSV gets one row per loan (or the resource alone), JSON everything. Made in the browser by resource-export.js
+/// Moved out of Views/Resource/index.cshtml, the same as NeedExport for the need page
+/// </summary>
 public static class ResourceExport
 {
     public static Dictionary<string, object?> ExportData(ResourceViewModel resource, string statusText, string availability,

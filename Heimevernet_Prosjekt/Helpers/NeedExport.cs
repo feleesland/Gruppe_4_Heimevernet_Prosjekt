@@ -5,8 +5,10 @@ using static Heimevernet_Prosjekt.Helpers.TimeFormat;
 
 namespace Heimevernet_Prosjekt.Helpers;
 
-// Eksporter on the need page (help with AI): one row per request (a line without requests gets one row of its own).
-// CSV gets the rows; JSON gets the need with the rows inside. Made in the browser by resource-export.js
+/// <summary>
+/// Eksporter on the need page (help with AI): one row per request (a line without requests gets one row of its own).
+/// CSV gets the rows; JSON gets the need with the rows inside. Made in the browser by resource-export.js
+/// </summary>
 public static class NeedExport
 {
     public static Dictionary<string, object?> ExportData(ResourceNeedViewModel need)
