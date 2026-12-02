@@ -31,7 +31,7 @@ Verifisert på Windows og macOS.
   * Last ned fra [git-scm.com](https://git-scm.com/install/)
 * .NET 10 SDK
   * Last ned fra [dotnet.microsoft.com](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
-  * Kontroller at .NET 10.x.x er installert med PowerShell eller Terminal:
+  * Kontroller at .NET 10.x.x er installert med PowerShell på Windows eller Terminal på macOS:
   ```
   dotnet --version
   ```
@@ -79,10 +79,10 @@ Ved oppstart vil Aspire:
 5. Starte Aspire Dashboard på https://localhost:17079.
 Første oppstart kan ta litt tid fordi Docker må laste ned MariaDB-imaget.
 
-For å åpne Aspire-dashboardet, Ctrl+klikk på "Dashboard" som dukker opp i PowerShell vinduet. Man kan også klippe og lime inn lenken ovenfor i en nettleser.
+For å åpne Aspire-dashboardet, Ctrl+klikk/Cmd+klikk på "Dashboard" som dukker opp i PowerShell/Terminal vinduet. Man kan også klippe og lime inn lenken ovenfor i en nettleser.
 
 ### Stoppe applikasjonen
-Trykk Ctrl+C i PowerShell-vinduet der Aspire kjører.
+Trykk Ctrl+C/Cmd+C i PowerShell eller Terminal-vinduet der Aspire kjører.
 
 MariaDB-containeren kan fortsatt finnes i Docker etterpå fordi prosjektet bruker et persistent data volume. Dette gjør at databasedata beholdes ved neste oppstart.
 Se kjørende containere med:
