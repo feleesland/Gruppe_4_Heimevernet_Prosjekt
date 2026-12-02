@@ -48,4 +48,12 @@ public sealed class GeoDistanceTests
 
         Assert.InRange(distance, 20000, 20040);
     }
+
+    [Fact]
+    public void DistanceInKm_ReturnsApproximatelyOneDegreeAtTheEquator()
+    {
+        var distance = GeoDistance.DistanceInKm(new Coordinate(0, 0), new Coordinate(0, 1));
+
+        Assert.InRange(distance, 111, 112);
+    }
 }

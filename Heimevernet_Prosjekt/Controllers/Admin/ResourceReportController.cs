@@ -8,6 +8,8 @@ namespace Heimevernet_Prosjekt.Controllers;
 
 /// <summary>
 /// Provides endpoints for creating and resolving resource reports.
+/// Sends a message to admin; the user must be allowed to see the resource
+/// UserName is the email, so User.Identity.Name is the reporter's email
 /// Messages from operators to admin about a resource ("Meld til admin") - Docs: Role-based authorization
 /// https://learn.microsoft.com/aspnet/core/security/authorization/roles
 /// </summary>
@@ -18,7 +20,6 @@ namespace Heimevernet_Prosjekt.Controllers;
 public class ResourceReportController(IResourceRepository resourceRepository, IResourceReportRepository reportRepository,
     IAuthorizationService authorizationService) : Controller
 {
-    // Sends a message to admin; the user must be allowed to see the resource
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(int resourceId, string? message)
@@ -41,7 +42,6 @@ public class ResourceReportController(IResourceRepository resourceRepository, IR
             return RedirectToAction("Index", "Resource", new { id = resourceId });
         }
 
-        // UserName is the email, so User.Identity.Name is the reporter's email
         reportRepository.Create(
             resourceId,
             User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty,

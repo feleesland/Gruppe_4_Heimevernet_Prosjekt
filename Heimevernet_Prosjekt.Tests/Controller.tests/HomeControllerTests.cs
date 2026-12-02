@@ -51,6 +51,44 @@ public sealed class HomeControllerTests
         Assert.Null(view.ViewName);
     }
 
+    [Fact]
+    public async Task PermanentMapMarkers_WhenDatabaseIsEmpty_ReturnsEmptyOkResult()
+    {
+        using var context = CreateContext();
+        var controller = new HomeController(context);
+
+        var result = await controller.PermanentMapMarkers();
+
+        var ok = Assert.IsType<OkObjectResult>(result);
+        var markers = Assert.IsAssignableFrom<IEnumerable<object>>(ok.Value);
+        Assert.Empty(markers);
+    }
+
+    [Fact]
+    public void Privacy_ReturnsDefaultView()
+    {
+        using var context = CreateContext();
+        var controller = new HomeController(context);
+
+        var result = controller.Privacy();
+
+        var view = Assert.IsType<ViewResult>(result);
+        Assert.Null(view.ViewName);
+    }
+
+    [Fact]
+    public void PublicCrises_WhenThereAreNoUpdates_ReturnsEmptyJsonResult()
+    {
+        using var context = CreateContext();
+        var controller = new HomeController(context);
+
+        var result = controller.PublicCrises();
+
+        var json = Assert.IsType<JsonResult>(result);
+        var crises = Assert.IsAssignableFrom<IEnumerable<object>>(json.Value);
+        Assert.Empty(crises);
+    }
+
 
     [Fact]
     public void Error_UsesTraceIdentifierWhenThereIsNoActivity()

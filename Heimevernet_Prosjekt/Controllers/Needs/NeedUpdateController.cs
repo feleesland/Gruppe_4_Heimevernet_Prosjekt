@@ -6,11 +6,14 @@ using System.Security.Claims;
 
 namespace Heimevernet_Prosjekt.Controllers
 {
-    // "Info til innbyggere" on a need (help with AI): one short public message, shown on the front page and the map for everyone
-    // Needs are the operators' work: only admin and operator - Docs: Role-based authorization
-    // https://learn.microsoft.com/aspnet/core/security/authorization/roles
-    // [ValidateAntiForgeryToken] on all POST methods - Docs: Prevent Cross-Site Request Forgery (XSRF/CSRF) attacks
-    // https://learn.microsoft.com/aspnet/core/security/anti-request-forgery
+    /// <summary>
+    /// Provides administrative actions for publishing, removing, and restoring public updates for resource needs.
+    /// "Info til innbyggere" on a need (help with AI): one short public message, shown on the front page and the map for everyone
+    /// Needs are the operators' work: only admin and operator - Docs: Role-based authorization
+    /// https://learn.microsoft.com/aspnet/core/security/authorization/roles
+    /// [ValidateAntiForgeryToken] on all POST methods - Docs: Prevent Cross-Site Request Forgery (XSRF/CSRF) attacks
+    /// https://learn.microsoft.com/aspnet/core/security/anti-request-forgery
+    /// </summary>
     [Authorize(Roles = RoleNames.Admin + "," + RoleNames.Operator)]
     public class NeedUpdateController : NeedControllerBase
     {
@@ -19,8 +22,14 @@ namespace Heimevernet_Prosjekt.Controllers
         {
         }
 
-        // "Publiser" in "Info til innbyggere": a short public message, shown on the front page and the map (help with AI).
-        // One message per need: a new one replaces the old. «Angre» in the green message puts the old one back
+        /// <summary>
+        /// Publishes an update for a resource need.
+        /// "Publiser" in "Info til innbyggere": a short public message, shown on the front page and the map (help with AI).
+        /// One message per need: a new one replaces the old. «Angre» in the green message puts the old one back
+        /// </summary>
+        /// <param name="needId">The identifier of the resource need.</param>
+        /// <param name="updateText">The update text to publish.</param>
+        /// <returns>An action result that redirects to the resource need.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> PublishUpdate(int needId, string? updateText)
@@ -47,7 +56,12 @@ namespace Heimevernet_Prosjekt.Controllers
             return BackToNeed(needId);
         }
 
-        // «Fjern» in "Info til innbyggere": the need is no longer on the front page (help with AI)
+        /// <summary>
+        /// Removes published updates for the specified need and returns to the need page.
+        /// «Fjern» in "Info til innbyggere": the need is no longer on the front page (help with AI)
+        /// </summary>
+        /// <param name="needId">The identifier of the need.</param>
+        /// <returns>An action result that redirects to the need page.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> RemoveUpdate(int needId)
@@ -72,7 +86,13 @@ namespace Heimevernet_Prosjekt.Controllers
             return BackToNeed(needId);
         }
 
-        // «Angre» after Publiser or Fjern: puts back the text that was there before (empty = nothing was there)
+        /// <summary>
+        /// Restores the previous public message for a need or removes the update from the front page.
+        /// «Angre» after Publiser or Fjern: puts back the text that was there before (empty = nothing was there)
+        /// </summary>
+        /// <param name="needId">The identifier of the need to update.</param>
+        /// <param name="restoreText">The previous public message to restore, or <c>null</c> or empty to remove the update.</param>
+        /// <returns>An action result that redirects to the need or indicates that access is denied.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UndoUpdate(int needId, string? restoreText)

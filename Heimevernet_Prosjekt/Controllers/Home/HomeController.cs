@@ -21,15 +21,17 @@ public class HomeController : Controller
         _context = context;
     }
 
-   
+
     /// <summary>
     /// Displays the front page with active and recently solved crises.The front page, with "Aktive kriser": needs that have "Info til innbyggere", for everyone
     /// Needs without an update are not public. "Nylig løst" = closed the last 7 days
+    /// All updates, newest first per need (a small table, so it is grouped in C#)
+    /// How many said yes per line, for "1 av 3 pÃ¥ plass" (admin and operator only)
+    /// Akutt first, then the newest update. At most 5 active and 3 solved
     /// </summary>
     /// <returns>An action result containing the front page view.</returns>
     public IActionResult Index()
     {
-        // All updates, newest first per need (a small table, so it is grouped in C#)
         var updates = LatestUpdates();
         var ids = updates.Keys.ToList();
         var weekAgo = DateTime.UtcNow.AddDays(-7);
@@ -40,7 +42,6 @@ public class HomeController : Controller
             .Where(need => ids.Contains(need.Id) && (need.ClosedAt == null || need.ClosedAt > weekAgo))
             .ToList();
 
-        // How many said yes per line, for "1 av 3 pÃ¥ plass" (admin and operator only)
         var itemIds = needs.SelectMany(need => need.Items).Select(item => item.Id).ToList();
         var accepted = _context.ResourceRequests
             .AsNoTracking()
@@ -67,7 +68,6 @@ public class HomeController : Controller
             Covered = need.Items.Sum(item => Math.Min(item.Quantity, accepted.GetValueOrDefault(item.Id)))
         }).ToList();
 
-        // Akutt first, then the newest update. At most 5 active and 3 solved
         ViewData["ActiveCrises"] = cards.Where(card => card.ClosedAt == null)
             .OrderBy(card => card.Urgency).ThenByDescending(card => card.LatestAt).Take(5).ToList();
         ViewData["SolvedCrises"] = cards.Where(card => card.ClosedAt != null)
@@ -127,6 +127,10 @@ public class HomeController : Controller
         return View();
     }
 
+    /// <summary>
+    /// Retrieves all permanent map markers.
+    /// </summary>
+    /// <returns>An action result containing the permanent map markers.</returns>
     [HttpGet]
     public async Task<IActionResult> PermanentMapMarkers()
     {
@@ -135,11 +139,19 @@ public class HomeController : Controller
         );
     }
 
+    /// <summary>
+    /// Returns the privacy policy view.
+    /// </summary>
+    /// <returns>A view result that renders the privacy policy page.</returns>
     public IActionResult Privacy()
     {
         return View();
     }
 
+    /// <summary>
+    /// Displays the error page.
+    /// </summary>
+    /// <returns>An action result that renders the error view.</returns>
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {

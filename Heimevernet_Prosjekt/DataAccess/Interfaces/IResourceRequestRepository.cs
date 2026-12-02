@@ -29,8 +29,23 @@ public interface IResourceRequestRepository
 }
 
 /// <summary>
-/// One request as the owner sees it
+/// Represents a request sent to an owner for a resource.
 /// </summary>
+/// <remarks>Includes the meeting point associated with the need, when available.</remarks>
+/// <param name="Id">The unique identifier of the request.</param>
+/// <param name="ResourceName">The name of the requested resource.</param>
+/// <param name="NeedId">The unique identifier of the need.</param>
+/// <param name="NeedName">The name of the need.</param>
+/// <param name="NeedPlace">The place associated with the need.</param>
+/// <param name="Urgency">The urgency of the need.</param>
+/// <param name="NeededFrom">The date and time from which the resource is needed.</param>
+/// <param name="LineType">The type of line associated with the request.</param>
+/// <param name="LineQuantity">The quantity of lines required.</param>
+/// <param name="Status">The current status of the request.</param>
+/// <param name="SentAt">The date and time when the request was sent.</param>
+/// <param name="AnswerBy">The deadline for responding to the request.</param>
+/// <param name="Delivery">The delivery method for the requested resource.</param>
+/// <param name="Comment">Additional information about the request.</param>
 public record OwnerRequest(
     int Id, string ResourceName, int NeedId, string NeedName, string NeedPlace,
     NeedUrgency Urgency, DateTime? NeededFrom, string LineType, int LineQuantity,

@@ -39,6 +39,12 @@ public class ResourceAttributeConfiguration : IEntityTypeConfiguration<ResourceA
     }
 }
 
+/// <summary>
+/// Configures the Entity Framework Core mapping for resource attribute values.
+/// </summary>
+/// <remarks>Maps resource attribute values to the ResourceAttributeValues table, applies a query filter for
+/// deleted resources, enforces required values up to 200 characters, and configures unique resource-question pairs and
+/// related entity deletion behavior.</remarks>
 public class ResourceAttributeValueConfiguration : IEntityTypeConfiguration<ResourceAttributeValue>
 {
     public void Configure(EntityTypeBuilder<ResourceAttributeValue> builder)
